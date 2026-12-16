@@ -62,7 +62,8 @@ export function saleCommissionMmk(items: CommissionItem[], rateBp: number | null
 }
 
 /**
- * Mức cố định MMK/cái chốt vào dòng đơn (`OrderItem.commissionPerUnitMmk`) từ hoa hồng hiện tại của biến thể:
+ * Mức cố định MMK/cái chốt vào dòng đơn (`OrderItem.commissionPerUnitMmk`) từ mức ở Giá bán LÚC ĐẶT
+ * (`OrderItem.priceListCommissionMmk`, P26 Đợt 2 — tạo đơn đọc trực tiếp từ biến thể, gán CTV sau đọc từ dòng đơn):
  * đơn không có CTV → null (không tính); biến thể không đặt mức → null (dòng theo % đơn). Dùng chung khi tạo đơn
  * (`orders/orders.ts`) và khi gán/đổi/bỏ CTV (`affiliates.ts` `assignOrderAffiliate`) — R4.
  */

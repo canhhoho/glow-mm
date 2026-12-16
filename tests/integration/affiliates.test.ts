@@ -606,18 +606,26 @@ describe("Hoa hồng cố định theo sản phẩm (MMK/cái)", () => {
     expect((await getAffiliateOrder(a.id, order.id))!.commission).toMatchObject({ commissionMmk: 3000, baseMmk: 20_000 });
     const forCustomer = await findOrderForCustomer(order.code, "+95 9 7812 3456");
     expect(forCustomer!.items[0]).not.toHaveProperty("commissionPerUnitMmk");
+    expect(forCustomer!.items[0]).not.toHaveProperty("priceListCommissionMmk");
   });
 
-  it("gán / đổi / bỏ CTV: chốt lại mức theo biến thể hiện tại hoặc xoá", async () => {
+  it("gán / đổi / bỏ CTV sau khi đặt: dùng mức ở Giá bán LÚC ĐẶT (P26 Đợt 2), không dùng mức hiện tại; bỏ CTV → xoá", async () => {
     const f = await saleFixture([{ lot: "A", expiryInDays: 400, qty: 5 }]);
+    await prisma.variant.update({ where: { id: f.variantId }, data: { affiliateCommissionMmk: 1200 } });
     const a = await makeAffiliate(f);
+    const b = await makeAffiliate(f, { suffix: "B2" });
     const order = await createOrder(orderInput(f, 1), { userId: null });
-    const level = async () => (await prisma.orderItem.findFirstOrThrow({ where: { orderId: order.id } })).commissionPerUnitMmk;
-    await prisma.variant.update({ where: { id: f.variantId }, data: { affiliateCommissionMmk: 800 } });
+    const item = async () => prisma.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+    expect(await item()).toMatchObject({ priceListCommissionMmk: 1200, commissionPerUnitMmk: null });
+
+    // Shop nâng hoa hồng sau khi khách đặt → gán CTV vẫn theo mức 1.200 lúc đặt.
+    await prisma.variant.update({ where: { id: f.variantId }, data: { affiliateCommissionMmk: 3000 } });
     await assignOrderAffiliate(order.id, a.id, admin(f));
-    expect(await level()).toBe(800);
+    expect((await item()).commissionPerUnitMmk).toBe(1200);
+    await assignOrderAffiliate(order.id, b.id, admin(f));
+    expect((await item()).commissionPerUnitMmk).toBe(1200);
     await assignOrderAffiliate(order.id, null, admin(f));
-    expect(await level()).toBeNull();
+    expect(await item()).toMatchObject({ commissionPerUnitMmk: null, priceListCommissionMmk: 1200 });
   });
 
   it("chi trả theo mức cố định; cấp trên vẫn hưởng % trên tiền hàng", async () => {
