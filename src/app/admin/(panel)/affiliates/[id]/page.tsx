@@ -26,6 +26,7 @@ import { OrderStatusBadge } from "@/components/admin/order-badges";
 import { Badge, DataTable, fieldClass, fieldLabelClass, FilterBar, FilterButton, Notice, Page, PageHeader, Section, Stat, Td } from "@/components/admin/ui";
 import { CopyButton } from "@/components/ctv/copy-button";
 import { cn } from "@/lib/utils";
+import { PhoneLink } from "@/components/admin/phone-link";
 
 const STATES: CommissionState[] = ["pending", "payable", "void"];
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
@@ -225,7 +226,7 @@ export default async function AffiliatePage({ params, searchParams }: PageProps<
               <Td label={t("colDate")} className="whitespace-nowrap">{fmtDate(o.createdAt)}</Td>
               <Td label={t("colCustomer")}>
                 {o.recipientName}
-                <div className="font-mono text-xs text-muted-foreground">{o.recipientPhone}</div>
+                <div className="text-xs"><PhoneLink phone={o.recipientPhone} /></div>
               </Td>
               <Td label={t("colSource")} className="text-xs">{o.affiliateSource && t(`source.${o.affiliateSource}`)}</Td>
               <Td label={t("colGoods")} numeric>{fmtInt(o.commission.baseMmk)}</Td>

@@ -10,6 +10,7 @@ import { OrdersTabs } from "@/components/admin/orders-tabs";
 import { TransitionForm } from "@/components/admin/transition-form";
 import { Badge, DataTable, EmptyState, Page, PageHeader, Section, Td } from "@/components/admin/ui";
 import { fmtDateTime, fmtInt } from "@/lib/format";
+import { PhoneLink } from "@/components/admin/phone-link";
 
 /**
  * QT3 — "Đơn đặt trước": đơn chờ hàng về theo thứ tự đặt; mỗi dòng báo đủ / thiếu theo tồn hiện tại (chia FIFO).
@@ -47,7 +48,7 @@ export default async function PreordersPage() {
           }
         >
           <p className="text-sm text-muted-foreground">
-            {fmtDateTime(o.createdAt)} · {o.recipientName} · {o.recipientPhone} · {t(`method.${o.paymentMethod}`)} · {fmtInt(o.totalMmk)} MMK
+            {fmtDateTime(o.createdAt)} · {o.recipientName} · <PhoneLink phone={o.recipientPhone} /> · {t(`method.${o.paymentMethod}`)} · {fmtInt(o.totalMmk)} MMK
           </p>
           <DataTable stack head={[t("sku"), t("product"), t("qty"), tp("status")]} numeric={[2]}>
             {o.items.map((i) => (

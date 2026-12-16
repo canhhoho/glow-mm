@@ -17,6 +17,7 @@ import { fmtDateTime, fmtDay, fmtInt } from "@/lib/format";
 import { isSafeInternalPath } from "@/lib/safe-path";
 import { vtpPreview } from "@/server/orders/vtp-data";
 import { VtpSingleInfo } from "@/components/admin/vtp-single-info";
+import { PhoneLink } from "@/components/admin/phone-link";
 import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderRecipientSection, OrderRefundSection, OrderReturnSection } from "@/components/admin/order-detail";
 import { RECIPIENT_EDITABLE } from "@/server/orders/recipient";
 import { loadAddressCatalog } from "@/server/locations/locations";
@@ -140,9 +141,9 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           <dt className="text-muted-foreground">{t("recipient")}</dt>
           <dd>{order.recipientName}</dd>
           <dt className="text-muted-foreground">{t("phone")}</dt>
-          <dd className="font-mono">
-            {order.recipientPhone}
-            {order.recipientPhone2 && <span data-testid="order-phone2"> · {order.recipientPhone2}</span>}
+          <dd>
+            <PhoneLink phone={order.recipientPhone} testId="order-phone" />
+            {order.recipientPhone2 && <span data-testid="order-phone2"> · <PhoneLink phone={order.recipientPhone2} /></span>}
           </dd>
           <dt className="text-muted-foreground">{t("address")}</dt>
           <dd>{order.addressText}</dd>

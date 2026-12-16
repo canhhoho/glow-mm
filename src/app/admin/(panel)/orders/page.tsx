@@ -14,6 +14,7 @@ import { ORDER_TAB_STATUSES, OrdersTabs, type OrdersTab } from "@/components/adm
 import { AdvancedFilters, Badge, checkboxClass, ClearFilters, DataTable, DateRangeFields, fieldClass, fieldLabelClass, FilterBar, FilterButton, LinkButton, Page, PageHeader, PageNumbers, SearchInput, Td } from "@/components/admin/ui";
 import { fmtDate, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { PhoneLink } from "@/components/admin/phone-link";
 
 const CHANNELS = ["WEB", "FACEBOOK", "VIBER", "PHONE"] as const;
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
@@ -145,7 +146,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             </Td>
             <Td label={t("colCustomer")}>
               {o.recipientName}
-              <div className="font-mono text-xs text-muted-foreground">{o.recipientPhone}</div>
+              <div className="text-xs"><PhoneLink phone={o.recipientPhone} /></div>
             </Td>
             <Td label={t("colChannel")}>
               {t(`channel.${o.channel}`)}
