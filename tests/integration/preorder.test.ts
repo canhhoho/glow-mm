@@ -105,7 +105,10 @@ describe("Đặt trước (QT3)", () => {
     expect(moved).toMatchObject({ status: "PENDING", preorder: true });
     const res = await prisma.reservation.findMany({ where: { orderId: first.id, status: "ACTIVE" } });
     expect(res.map((r) => r.qty)).toEqual([2]);
-    expect(res[0].expiresAt).not.toBeNull();
+    // P26 Đợt 2: hàng về → giữ hàng không hết hạn; cron huỷ quá hạn không đụng đơn đặt trước đã chuyển xử lý.
+    expect(res[0].expiresAt).toBeNull();
+    await cancelExpiredOrders("COD", new Date(Date.now() + 10 * 86_400_000));
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: first.id } })).status).toBe("PENDING");
     expect(await avail(f.variantId)).toBe(1);
     // Đơn đã chuyển không còn chiếm hạn mức đặt trước.
     expect(await capacity(f.variantId)).toBe(7);

@@ -1373,7 +1373,7 @@
     "pageCount": "Page {page}/{pages} · {total} orders",
     "saveTracking": "Save tracking",
     "trackingSaved": "Tracking updated",
-    "preorderHint": "Pre-order, no stock reserved yet. Once stock is available, click \"Stock arrived — move to processing\" to reserve it and handle it like a new order.",
+    "preorderHint": "Pre-order, no stock reserved yet. Once stock is available, click \"Stock arrived — move to processing\" to reserve it and handle it like a new order. Stock held for a pre-order does not expire (the system will not auto-cancel) — remember to call the customer to confirm.",
     "preorderTag": "Pre-order",
     "estimatedCostShipped": "Handed over. Note: {count} lot(s) shipped with an estimated cost — the order's profit is provisional until the actual cost is known.",
     "estimatedCostOrders": "{count} order(s) shipped lots with an estimated cost — profit is provisional."

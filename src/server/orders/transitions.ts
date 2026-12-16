@@ -7,7 +7,7 @@ import { can, type Role } from "@/server/auth/roles";
 import { postOrderDocumentTx, salesBlockDays } from "@/server/inventory/documents";
 import { inventoryCost } from "@/server/inventory/cost";
 import { InsufficientStockError } from "@/server/inventory/fefo";
-import { getBoolSetting, getNumberSetting } from "@/server/settings";
+import { getBoolSetting } from "@/server/settings";
 import type { Tx } from "@/server/inventory/ledger";
 import { OrderError } from "./errors";
 import { allocateFefo, manifestPicks, orderNeeds } from "./picking";
@@ -79,10 +79,11 @@ export async function transitionInTx(
   const data: Parameters<typeof tx.order.update>[0]["data"] = { status: to };
   switch (name) {
     case "stockArrived": {
-      // QT3: hàng về → giữ hàng như đơn mới (kiểm đủ tồn, khoá dòng); thời hạn giữ tính từ lúc chuyển.
+      // QT3: hàng về → giữ hàng như đơn mới (kiểm đủ tồn, khoá dòng). P26 Đợt 2: giữ KHÔNG hết hạn — khách đã chờ
+      // nhiều ngày, không để cron huỷ đơn chỉ vì nhân viên chưa kịp gọi trong 24 giờ; đơn nằm ở "Chờ xác nhận" đến khi
+      // nhân viên xác nhận hoặc huỷ tay.
       const items = await tx.orderItem.findMany({ where: { orderId: order.id }, select: { variantId: true, qty: true } });
-      const hours = await getNumberSetting(order.paymentMethod === "COD" ? "cod.confirmHours" : "reservation.transferHours");
-      await reserveForOrder(tx, { orderId: order.id, items, expiresAt: new Date(opts.now.getTime() + hours * 3_600_000) }, opts);
+      await reserveForOrder(tx, { orderId: order.id, items, expiresAt: null }, opts);
       break;
     }
     case "confirmPrepayment":

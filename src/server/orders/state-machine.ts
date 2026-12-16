@@ -2,7 +2,8 @@
  * Máy trạng thái đơn hàng — NƠI DUY NHẤT định nghĩa chuyển trạng thái hợp lệ. Thuần, không phụ thuộc DB.
  *
  * PENDING → PAYMENT_CONFIRMED | COD_CONFIRMED (chuẩn bị giao) → SHIPPING → COMPLETED.
- * QT3: đơn đặt trước AWAITING_STOCK (không giữ hàng) → `stockArrived` → PENDING (giữ hàng như đơn mới) hoặc huỷ.
+ * QT3: đơn đặt trước AWAITING_STOCK (không giữ hàng) → `stockArrived` → PENDING (giữ hàng KHÔNG hết hạn — P26 Đợt 2,
+ * cron không tự huỷ) hoặc huỷ.
  * 21/11/2026: khách chuyển khoản trước cho đơn đặt trước → `confirmPrepayment` (vẫn AWAITING_STOCK, đã thanh toán);
  * hàng về → `stockArrivedPaid` → PAYMENT_CONFIRMED (giữ hàng không hết hạn, không qua PENDING để cron hết hạn không huỷ đơn đã trả).
  * Xuất kho FEFO khi bàn giao vận chuyển. PACKING chỉ còn cho đơn cũ đã xuất kho.
