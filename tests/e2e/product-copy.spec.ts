@@ -202,6 +202,9 @@ test("QT1b/QT2: tạo SP → nhập hàng từ bước 2 (điền sẵn, khối 
   await line.getByRole("spinbutton", { name: /^Vận chuyển/ }).fill("1200");
   await line.getByRole("spinbutton", { name: /^CTV/ }).fill("1000");
   await expect(vnd.getByRole("checkbox", { name: "Gửi duyệt ngay" })).toBeChecked();
+  // P26 Q2: "Duyệt luôn" tick sẵn cho người có quyền duyệt — bỏ tick ở đây để kiểm luồng gửi duyệt → duyệt tay.
+  await expect(vnd.getByRole("checkbox", { name: "Duyệt luôn" })).toBeChecked();
+  await vnd.getByRole("checkbox", { name: "Duyệt luôn" }).uncheck();
   await vnd.getByRole("button", { name: /^Lưu giá/ }).click();
   await expect(vnd.getByText(/Đã áp dụng 1 giá/)).toBeVisible({ timeout: 30_000 });
 
