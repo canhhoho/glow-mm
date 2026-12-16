@@ -2838,5 +2838,37 @@
     "pageStatus": "Trang {page}/{pages} · {total} dòng",
     "prevPage": "Trang trước",
     "nextPage": "Trang sau"
+  },
+  "TrackingImport": {
+    "title": "Nhập mã vận đơn hàng loạt",
+    "description": "Dán từ Excel / file VTP: mỗi dòng một đơn gồm mã đơn và mã vận đơn (cách nhau bằng tab, dấu phẩy hoặc khoảng trắng). Tối đa 200 dòng.",
+    "back": "Danh sách đơn",
+    "text": "Mã đơn và mã vận đơn",
+    "carrier": "Đơn vị vận chuyển (cho đơn bàn giao mới)",
+    "check": "Kiểm tra",
+    "apply": "Áp dụng {count} đơn",
+    "confirm": "Bàn giao vận chuyển (xuất kho) {ship} đơn và cập nhật mã cho {update} đơn?",
+    "hint": "Đơn đang Chuẩn bị giao → bàn giao vận chuyển + gán mã (xuất kho như nút \"Đã bàn giao vận chuyển\"). Đơn đang giao → chỉ cập nhật mã. Bấm Kiểm tra để xem trước, chưa có gì thay đổi.",
+    "colLine": "Dòng",
+    "colCode": "Mã đơn",
+    "colTracking": "Mã vận đơn",
+    "colAction": "Sẽ làm",
+    "action": {
+      "ship": "Bàn giao + gán mã (xuất kho)",
+      "update": "Cập nhật mã (đang là {current})",
+      "unchanged": "Không đổi",
+      "not_found": "Không tìm thấy đơn",
+      "status": "Đơn đang ở bước {status} — không nhập mã được"
+    },
+    "parse": "Dòng {line}: không đọc được (cần đúng hai cột: mã đơn, mã vận đơn) — {raw}",
+    "duplicate": "Dòng {line}: mã đơn lặp lại, bỏ qua — {raw}",
+    "tooMany": "Quá 200 dòng — chia nhỏ rồi dán lại.",
+    "nothing": "Không có đơn nào cần xử lý.",
+    "result": "Đã xử lý {done}/{total} đơn",
+    "done": {
+      "ship": "đã bàn giao + gán mã",
+      "update": "đã cập nhật mã"
+    },
+    "link": "Nhập mã vận đơn"
   }
 }

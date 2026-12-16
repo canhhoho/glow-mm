@@ -2838,5 +2838,37 @@
     "pageStatus": "Page {page}/{pages} · {total} entries",
     "prevPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "TrackingImport": {
+    "title": "Bulk tracking numbers",
+    "description": "Paste from Excel / the VTP file: one order per line with the order code and the tracking number (separated by tab, comma or space). Up to 200 lines.",
+    "back": "Orders",
+    "text": "Order code and tracking number",
+    "carrier": "Carrier (for newly handed-over orders)",
+    "check": "Check",
+    "apply": "Apply to {count} orders",
+    "confirm": "Hand over to the carrier (issue stock) for {ship} orders and update tracking for {update} orders?",
+    "hint": "Orders being prepared → handed over to the carrier with the tracking number (stock is issued, same as \"Handed to carrier\"). Orders already shipping → tracking number updated only. Check shows a preview; nothing changes yet.",
+    "colLine": "Line",
+    "colCode": "Order code",
+    "colTracking": "Tracking no.",
+    "colAction": "Will do",
+    "action": {
+      "ship": "Hand over + set tracking (issue stock)",
+      "update": "Update tracking (currently {current})",
+      "unchanged": "No change",
+      "not_found": "Order not found",
+      "status": "Order is {status} — tracking cannot be entered"
+    },
+    "parse": "Line {line}: could not read (need exactly two columns: order code, tracking number) — {raw}",
+    "duplicate": "Line {line}: duplicate order code, skipped — {raw}",
+    "tooMany": "More than 200 lines — split and paste again.",
+    "nothing": "No orders to process.",
+    "result": "Processed {done}/{total} orders",
+    "done": {
+      "ship": "handed over + tracking set",
+      "update": "tracking updated"
+    },
+    "link": "Enter tracking numbers"
   }
 }

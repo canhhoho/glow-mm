@@ -32,7 +32,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     affiliateId: str(sp.affiliate),
     ...optionalRange(sp), locationId: str(sp.locationId), page: pageNumber(sp.page), shippingDays: Number(sp.shippingDays) || undefined,
   };
-  const [t, tc, tcod, result, affiliates, locations] = await Promise.all([getTranslations("Orders"), getTranslations("Common"), getTranslations("Cod"), listOrdersPageAdmin(filter), affiliateOptions(), sellableLocations()]);
+  const [t, tc, tcod, tt, result, affiliates, locations] = await Promise.all([getTranslations("Orders"), getTranslations("Common"), getTranslations("Cod"), getTranslations("TrackingImport"), listOrdersPageAdmin(filter), affiliateOptions(), sellableLocations()]);
   const orders = result.orders;
   const pageHref = (page: number) => { const params = new URLSearchParams(); for (const [key,value] of Object.entries(sp)) { if (key !== "page") for (const v of Array.isArray(value) ? value : value ? [value] : []) params.append(key,v); } params.set("page",String(page)); return `/admin/orders?${params}`; };
   const tabStatus = ORDER_TAB_STATUSES.find((s) => s === filter.status);
@@ -47,6 +47,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           <>
           {can(user.role, "orders:reconcile-cod") && <LinkButton href="/admin/orders/cod">{tcod("title")}</LinkButton>}
           {can(user.role, "orders:ship") && <LinkButton href="/admin/orders/export">{t("exportVtp")}</LinkButton>}
+          {can(user.role, "orders:ship") && <LinkButton href="/admin/orders/tracking">{tt("link")}</LinkButton>}
           {can(user.role, "orders:create") && (
             <LinkButton href="/admin/orders/new" variant="primary" icon="new">
               {t("new")}
