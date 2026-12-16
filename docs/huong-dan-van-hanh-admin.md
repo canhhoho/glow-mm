@@ -99,7 +99,7 @@ Menu đầy đủ (mỗi người chỉ thấy các mục mình có quyền):
 ```
 Bước 1 Tạo sản phẩm → Bước 2 Kho bán & hàng → Bước 3 Giá bán → Bước 4 Duyệt → Bước 5 Đăng bán
 
-> **19/11/2026 — ba nghiệp vụ tách riêng:** *Tạo sản phẩm* (hồ sơ, không cần tồn) · *Nhập kho* (hàng thật, phiếu, giá vốn — không tự đăng bán) · *Đăng bán* (giá hợp lệ + duyệt — không bắt buộc đã có hàng). Hai nhánh: **có hàng** = tạo SP → nhập kho → giá → duyệt/đăng → bán; **đặt trước** = tạo SP → gán kho bán (bước 2) → nhập **giá mua hiện tại** ở trang Giá bán → duyệt/đăng (đặt trước mặc định bật) → khách đặt (đơn Chờ hàng) → hàng về → nhập kho → xử lý đơn.
+> **19/11/2026 — ba nghiệp vụ tách riêng:** *Tạo sản phẩm* (hồ sơ, không cần tồn) · *Nhập kho* (hàng thật, phiếu, giá vốn — không tự đăng bán) · *Đăng bán* (giá hợp lệ + duyệt — không bắt buộc đã có hàng). Hai nhánh: **có hàng** = tạo SP → nhập kho → giá → duyệt/đăng → bán; **đặt trước** = tạo SP → gán kho bán (bước 2) → nhập **giá mua hiện tại** ở trang Giá bán → bật **Đặt trước** cho SP (SP mới mặc định **tắt**, 16/12/2026) → duyệt/đăng → khách đặt (đơn Chờ hàng) → hàng về → nhập kho → xử lý đơn.
 ```
 
 **Luồng 2 — một đơn hàng** (chi tiết: [mục 10](#10-đơn-hàng) và [mục 11](#11-đối-soát-tiền-cod))
@@ -130,7 +130,7 @@ Làm theo vai trò. Mục ghi "(QTV)" chỉ Quản trị viên mới thấy.
 - [ ] **COD chờ gọi xác nhận**: gọi khách ngay trong ngày — đơn không được xác nhận sau thời gian giữ hàng (mặc định 24 giờ) sẽ **tự huỷ** ([mục 10.3](#103-giữ-hàng-và-tự-huỷ-quá-hạn)).
 - [ ] **Chờ nhận chuyển khoản**: đối chiếu tài khoản ngân hàng, đúng số tiền mới bấm **Đã nhận tiền**.
 - [ ] **Đơn quá hạn giữ hàng** và **Đang giao từ 7 ngày**: xử lý hoặc hỏi hãng vận chuyển.
-- [ ] (QTV) Mở **Tài khoản › Khách hàng**: có **Yêu cầu đặt lại mật khẩu** thì kiểm tra và **Xác nhận** hoặc **Từ chối** ([mục 13.2](#132-khách-hàng)).
+- [ ] (QTV) Khách nhắn quên mật khẩu → xác minh chủ số điện thoại rồi **Đặt lại mật khẩu** (mật khẩu tạm) ở **Tài khoản › Khách hàng** ([mục 13.2](#132-khách-hàng)).
 - [ ] (QTV) Mở **Cộng tác viên › Đơn đăng ký** nếu huy hiệu có số.
 
 ### 2.2. Trong ngày
@@ -246,15 +246,12 @@ Hàng nhập về được ghi theo **lô** (số lô, hạn dùng, giá mua). B
 ### 4.5. Phiếu kho: Nháp và Ghi sổ
 
 - **Nháp**: lưu để kiểm tra, **chưa ảnh hưởng tồn**. Phiếu nhập nháp sửa được (**Sửa phiếu**); mọi phiếu nháp có thể **Huỷ phiếu**.
-- **Ghi sổ** 📦⛔: tồn thay đổi thật. Sổ kho chỉ được **ghi thêm**, không sửa hay xoá. Phiếu đã ghi sổ không sửa được — muốn sửa sai hãy tạo phiếu **Điều chỉnh** ([mục 8.3](#83-chuyển-kho-xuất-kho-và-điều-chỉnh)).
+- **Ghi sổ** 📦⛔: tồn thay đổi thật. Sổ kho chỉ được **ghi thêm**, không sửa hay xoá. Phiếu đã ghi sổ không sửa được — muốn sửa sai hãy tạo phiếu **Điều chỉnh**; phiếu **nhập** sai thì **Đảo phiếu nhập** rồi nhập lại ([mục 8.3](#83-chuyển-kho-xuất-kho-và-điều-chỉnh)).
 - Tồn kho **không bao giờ âm**: hệ thống từ chối phiếu làm tồn âm.
 
 ### 4.6. Giá vốn
 
-Mỗi lô có giá vốn theo thứ tự ưu tiên:
-1. **Thực tế** — từ phân bổ chi phí chuyến hàng, hoặc cột **Phí đưa về kho** trong Excel.
-2. **Tạm tính** — giá mua × tỷ giá + cước ước tính × khối lượng.
-3. **Thiếu giá vốn**.
+**Giá vốn lô = giá mua × tỷ giá lúc ghi sổ** (16/11/2026 — không còn phí đưa về kho; lô MMK: giá vốn = giá mua). Lô nhập nhiều lần = bình quân theo số lượng các lần nhập **còn hiệu lực** (phiếu nhập đã đảo không tính). Lô cũ không có giá vốn hiện **Thiếu giá vốn**.
 
 Báo cáo lợi nhuận dùng giá vốn của lô lúc xuất. Xem thêm `docs/gia-von-tam-tinh.md`.
 
@@ -299,9 +296,8 @@ Chỉ **Quản trị viên** làm các việc trong mục này.
    - **Tên sản phẩm** — gõ bằng ngôn ngữ admin đang dùng. Muốn thêm tên ngôn ngữ khác, bấm **+ Thêm Tên tiếng Myanmar** (hoặc **+ Thêm Tên tiếng Anh**). Chỉ điền một tên cũng được; tên còn lại tự chép theo khi lưu.
    - **Thương hiệu** — chọn trong danh sách hoặc gõ tên mới (hiện "Thương hiệu mới — sẽ được tạo khi lưu").
    - **Danh mục** — bắt buộc.
-   - **Kho** — chỉ hiện khi có nhiều hơn một kho bán.
    - **Phân loại (dung tích/màu)** — gõ từng loại, bấm Enter hoặc dấu phẩy để thêm (ví dụ "Đỏ", "50ml"). Để trống nếu chỉ có một loại → hệ thống tạo "Tiêu chuẩn".
-   - *(Không bắt buộc, 21/11/2026)* khối **Kho bán & giá mua**: chọn **Kho bán** → hiện bảng theo từng phân loại để điền **Giá mua/đv** (VND với kho nhập Việt Nam, MMK với kho mua tại Myanmar) và **SL dự kiến nhập** — giống các cột cùng tên của file Excel. Để trống thì làm ở bước 2 như cũ. Combo không có khối này (lấy kho của thành phần).
+   - Khối **Kho bán & giá mua**: **Kho bán bắt buộc** (16/12/2026; chỉ có một kho bán thì chọn sẵn — combo lấy kho của thành phần). Chọn kho → hiện bảng theo từng phân loại để điền **Giá mua/đv** (VND với kho nhập Việt Nam, MMK với kho mua tại Myanmar) và **SL dự kiến nhập** (không bắt buộc) — giống các cột cùng tên của file Excel.
 3. Bấm **Tạo sản phẩm**.
 
 **Sao chép từ sản phẩm cũ:** mở khối **Sao chép từ sản phẩm cũ**, chọn **Sản phẩm nguồn**, bấm **Nạp thông tin** (điền sẵn tên, thương hiệu, danh mục, phân loại). Hoặc bấm **Nhân bản** ở trang một sản phẩm. Khi tạo, hệ thống chép mô tả, ảnh và thiết lập; **không chép giá, hoa hồng CTV, lãi cố định và tồn kho**.
@@ -409,7 +405,7 @@ Thương hiệu được **tạo khi bạn gõ tên mới** (ở form sản ph�
 ### 5.7. Đặt trước khi hết hàng (bước 2)
 
 Khối **Đặt trước khi hết hàng** (đang nhận / đã tắt) nằm ở tab **Tồn & nhập hàng** — bước 2 "Kho bán & hàng" (20/11/2026, trước ở khối Đăng bán):
-- Mặc định **bật**: sản phẩm hết hàng vẫn cho **khách đặt trên web** (đơn vào trạng thái **Chờ hàng về**, không giữ hàng). Tắt bằng cách bỏ chọn **Cho đặt trước khi hết hàng** → **Lưu đặt trước**.
+- **SP mới mặc định tắt** (16/12/2026, SP cũ giữ nguyên) — chỉ bật cho SP chắc chắn có hàng về. Khi bật: sản phẩm hết hàng vẫn cho **khách đặt trên web** (đơn vào trạng thái **Chờ hàng về**, không giữ hàng). Bật/tắt bằng ô **Cho đặt trước khi hết hàng** → **Lưu đặt trước**.
 - **Hạn mức (cái)** từng biến thể: để trống thì dùng ô **Hạn mức đặt trước mặc định mỗi phân loại (cái, 0 = không nhận)** ở Cấu hình cửa hàng (mặc định 20; **0 = không nhận**). Trang sản phẩm hiện "Đang chờ hàng: {n} cái".
 - Mọi đơn (khách trên web, nhân viên, CTV tạo tay — 19/11/2026) thiếu hàng mà còn hạn mức đều thành đơn đặt trước. Combo không đặt trước được.
 
@@ -436,7 +432,7 @@ Xử lý đơn đặt trước: [mục 10.9](#109-đơn-đặt-trước).
 
 **Mục đích:** tạo nhiều sản phẩm cùng lúc, cập nhật thông tin/giá sản phẩm đã có, và nhập tồn đầu kỳ.
 
-**Ai làm được:** Quản trị viên. Quyền cần có tuỳ nội dung file: sửa giá/hoa hồng CTV cần quyền quản lý giá; có cột số lượng cần quyền nhập kho; **Duyệt luôn** cần quyền duyệt.
+**Ai làm được:** Quản trị viên. Quyền cần có tuỳ nội dung file: cột giá mua cần quyền quản lý giá; **Duyệt luôn** cần quyền duyệt.
 
 **Cần chuẩn bị trước:** Danh mục · Kho bán · Tỷ giá (khi nhập tồn hàng VND). Thiếu tỷ giá: "Cần thiết lập tỷ giá đang có hiệu lực (Giá bán › tab Tỷ giá) trước khi nhập tồn hàng VND."
 
@@ -444,7 +440,7 @@ Xử lý đơn đặt trước: [mục 10.9](#109-đơn-đặt-trước).
 
 **Sản phẩm › Danh sách sản phẩm › Nhập Excel** (trang "Nhập từ Excel / CSV"). Có hai file:
 - **Tải file mẫu trống** → `mau-nhap-san-pham.xlsx`: để **tạo sản phẩm mới**.
-- **Tải danh sách sản phẩm hiện có (để cập nhật)** → `san-pham-hien-co-YYYYMMDD.xlsx`: có sẵn dữ liệu hiện tại và SKU; cột **Giá bán (MMK)** và **Hoa hồng CTV** chỉ có nếu bạn có quyền quản lý giá.
+- **Tải danh sách sản phẩm hiện có (để cập nhật)** → `san-pham-hien-co-YYYYMMDD.xlsx`: có sẵn dữ liệu hiện tại và SKU. File **không có** cột giá bán / hoa hồng CTV — giá chỉ đặt ở trang Giá bán ([mục 7](#7-giá-bán-và-tỷ-giá)).
 
 Nút **Xuất Excel** ở danh sách sản phẩm cũng tải danh sách hiện có.
 
@@ -460,17 +456,15 @@ Dấu * = bắt buộc khi tạo sản phẩm mới.
 | Thương hiệu * | Chọn hoặc gõ tên mới (tự tạo thương hiệu) |
 | Danh mục * | Tên hoặc mã danh mục — danh mục phải có sẵn |
 | Phân loại (dung tích/màu) | Màu/dung tích. Trống = "Tiêu chuẩn" |
-| Giá bán (MMK) | 💰 Điền = đặt giá (> 0) cho SKU có sẵn **và SKU mới**; **trống = giữ nguyên** (kể cả giá đang chờ duyệt). SKU mới để trống → giá 0, lưu nháp. Cần quyền quản lý giá |
 | Khối lượng (g) | Số nguyên gam. Kho Hàng nhập VN bắt buộc có trước khi gửi duyệt/đăng |
-| Hoa hồng CTV (MMK/cái) | 💰 Số tiền cố định/cái. Trống = giữ nguyên (SKU mới: không có hoa hồng). SP đã duyệt: chờ duyệt **cùng giá**. Không xoá được qua Excel |
 | Mô tả Myanmar / Mô tả tiếng Anh | Tuỳ chọn |
 | Cách dùng, Thành phần, Bảo quản, Hạn sau mở nắp (tháng) | Tuỳ chọn; hạn sau mở nắp tối đa 120 tháng. **Đây là nơi duy nhất sửa các trường này** (form sản phẩm không có ô) |
 | Kho bán | Mã kho (19/11/2026: **không còn tự lấy kho mặc định**). **Bắt buộc** với sản phẩm chưa có kho khi dòng có SL dự kiến nhập > 0 hoặc Giá mua; sản phẩm chưa có kho được **gán kho này khi xác nhận** (kể cả dòng chỉ tạo sản phẩm). Không đổi được kho của sản phẩm đã có |
-| Có hạn dùng | "Có" (mặc định) hoặc "Không" |
 | SKU | **Trống = tạo mới; có SKU đã tồn tại = cập nhật sản phẩm đó** |
 | SL dự kiến nhập (tên cũ "Số lượng nhập") | 19/11/2026: **số lượng dự kiến nhập** của phân loại (số nguyên ≥ 0; **0 vẫn ghi 0**; trống = giữ số cũ, SP mới = 0). **Không tạo phiếu, không lô, không đổi tồn** — khi hàng về, phiếu nhập kho điền sẵn số này ([8.2](#82-phiếu-nhập-kho)). Âm, số lẻ, chữ → báo lỗi. Nhiều dòng cùng SKU (file cũ) → cộng dồn |
 | Giá mua/đv | Giá mua thật theo kho: **VND** (kho hàng nhập VN) / **MMK** (kho mua tại Myanmar) → **cập nhật giá mua hiện tại của phân loại** (dùng để đặt giá, kể cả hàng đặt trước; phiếu nhập điền sẵn giá này). Cột tiền khác kho → lỗi |
-| Phí đưa về kho (VND/đv) | Chỉ kho VND. Điền số (kể cả **0** = không phát sinh phí) → giá vốn thực tế = giá mua + phí. **Để trống = chưa biết** → lô **chưa có giá vốn** (không tự coi là 0; đơn dùng lô này không bàn giao được đến khi có giá vốn tạm/thực tế) |
+
+**Cột cũ bị bỏ qua** (file cũ còn cột thì xem trước hiện lưu ý, không chặn): **Giá bán (MMK)**, **Hoa hồng CTV** (16/11/2026 — đặt ở trang Giá bán; SKU mới giá 0, lưu nháp), **Phí đưa về kho** (giá vốn = giá mua × tỷ giá), **Có hạn dùng** (hạn dùng đang tắt).
 
 Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nhận. Tối đa **2 MB** và **5000 dòng** mỗi lần.
 
@@ -480,15 +474,14 @@ Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nh�
 2. Ở trang nhập: chọn file → bấm **Xem trước**. **Xem trước chỉ đọc, chưa lưu gì.** Từ 18/11/2026, file .xlsx **có nhiều sheet** hiện ô **Sheet nhập dữ liệu** để chọn sheet cần nhập (chỉ liệt kê sheet đang hiện; file một sheet và file CSV chọn sẵn). Kết quả ghi rõ "Xem trước sheet: …"; đổi sheet thì xem trước lại, không cần chọn lại file.
 3. Đọc kết quả: tóm tắt số dòng tạo mới / cập nhật / không đổi / lỗi, kèm "{n} phân loại ghi SL dự kiến nhập · {m} dòng cập nhật giá mua"; từng dòng có nhãn **Tạo mới** / **Cập nhật** / **Không đổi**. Mục **Cần sửa trong file trước khi nhập:** là lỗi bắt buộc sửa; mục **Lưu ý:** là cảnh báo.
 4. Sửa file và **Xem trước** lại cho đến khi hết lỗi.
-5. Chọn tuỳ chọn: **Gửi duyệt ngay** (đã tick sẵn) và **Duyệt luôn** (chỉ người có quyền duyệt; không bao giờ tự đăng sản phẩm mới).
+5. Chọn tuỳ chọn: **Gửi duyệt ngay** (đã tick sẵn) và **Duyệt luôn** (chỉ người có quyền duyệt; **tick sẵn** từ 16/12/2026 — bỏ tick nếu muốn người khác duyệt; không bao giờ tự đăng sản phẩm mới).
 6. Bấm **Xác nhận nhập**. Nút bị khoá khi còn lỗi ("Chưa thể xác nhận vì file còn lỗi…"). Hệ thống kiểm tra lại toàn bộ trong một lần ghi duy nhất.
 
 ### 6.4. Điều gì thay đổi
 
 - **SKU có sẵn** → cập nhật. **Ô trống = giữ nguyên** (không xoá được dữ liệu bằng Excel). Không đổi kho, không sửa combo.
-- **SKU mới hoặc không có SKU** → tạo sản phẩm **ẩn, chưa duyệt** 👁 (khách chưa thấy), giá = cột Giá bán (trống → 0, lưu nháp). Nếu tên trùng sản phẩm đã có, hệ thống cảnh báo "đã có sản phẩm cùng tên … Muốn cập nhật sản phẩm đó thì điền SKU của nó."
-- **Sản phẩm đã duyệt:** nội dung, giá **và hoa hồng CTV** đổi qua Excel đi vào **bản đang sửa** chờ duyệt ([9.4](#94-sửa-sản-phẩm-đã-duyệt)) — giá và hoa hồng có hiệu lực cùng lúc khi duyệt; khối lượng áp dụng ngay. Ô giá để trống **không** đụng tới giá đang chờ duyệt.
-- **Tải "danh sách sản phẩm hiện có"** ghi giá / hoa hồng **hiệu lực** (đang chờ duyệt nếu có) → tải về rồi nhập lại không sửa gì sẽ không đổi giá.
+- **SKU mới hoặc không có SKU** → tạo sản phẩm **ẩn, chưa duyệt** 👁 (khách chưa thấy), giá 0 (lưu nháp) — đặt giá ở trang Giá bán. Nếu tên trùng sản phẩm đã có, hệ thống cảnh báo "đã có sản phẩm cùng tên … Muốn cập nhật sản phẩm đó thì điền SKU của nó."
+- **Sản phẩm đã duyệt:** nội dung đổi qua Excel đi vào **bản đang sửa** chờ duyệt ([9.4](#94-sửa-sản-phẩm-đã-duyệt)); khối lượng áp dụng ngay. Excel không đổi giá / hoa hồng.
 - **Excel chỉ là giai đoạn tạo sản phẩm (19/11/2026):** bảng xem trước ghi dưới nhãn trạng thái từng dòng: **"Chỉ hồ sơ sản phẩm"**, **"Hồ sơ sản phẩm · giá mua … · SL dự kiến nhập N"**. Cột **Số lô / Loại hàng / Hạn sử dụng / Ngày sản xuất** của file cũ được bỏ qua kèm lưu ý (file mẫu mới không còn các cột này). File "danh sách sản phẩm hiện có" điền sẵn Giá mua hiện tại và SL dự kiến nhập (0 = để trống).
 - 📦 **Excel không tạo phiếu nhập:** hộp kết quả ghi "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi." kèm link **Tạo phiếu nhập kho**. Khi hàng về, tạo phiếu ở [8.2](#82-phiếu-nhập-kho) — số lượng và giá mua được điền sẵn.
 - **Gửi duyệt ngay** bỏ qua sản phẩm chưa đủ điều kiện (vd chưa có giá): "Chưa gửi được {n} sản phẩm (chưa đủ điều kiện): … Giá bán ≤ 0". Đặt giá ([mục 7](#7-giá-bán-và-tỷ-giá)) rồi gửi duyệt.
@@ -591,7 +584,9 @@ Giá bán MMK = Giá bán VND ÷ tỷ giá (VND cho 1 MMK) + Vận chuyển (MMK
    - **Giá mua NCC (VND)**: tự hiện theo lô đã chọn (là giá mua, **không phải** tổng giá vốn về kho).
    - Điền **Lãi mong muốn (VND/sp)**, **Vận chuyển (MMK/sp)**, **CTV (MMK/sp)** (gợi ý lấy từ lần thủ công trước / cước tính giá gần nhất).
    - **Giá bán VND** và **Giá bán cuối (MMK)** tự tính; giá cuối **không sửa tay**. Muốn đổi giá thì đổi lãi / vận chuyển / CTV.
-4. Tuỳ chọn **Gửi duyệt ngay** / **Duyệt luôn**, rồi bấm **Lưu giá**.
+4. Tuỳ chọn **Gửi duyệt ngay** / **Duyệt luôn** (tick sẵn cho người có quyền duyệt), rồi bấm **Lưu giá**.
+
+**Áp hàng loạt (16/12/2026):** bấm bút chì ở các dòng cần đổi (hoặc **Sửa tất cả dòng**), điền **Lãi / Vận chuyển / CTV** ở thanh phía trên bảng rồi bấm **Áp cho N dòng đang sửa** — ô để trống giữ nguyên; chỉ điền ô, công thức không đổi; kiểm cột Giá bán rồi mới **Lưu giá**. SKU chưa có kho bán được liệt kê ở thông báo đầu trang — bấm SKU để mở trang sản phẩm và gán kho.
 
 **Lưu ý**
 - **CTV** nhập ở đây là **hoa hồng CTV của SKU** cho đơn có CTV — nguồn duy nhất của hoa hồng bán hàng (18/11/2026); trống = không có hoa hồng.
@@ -653,10 +648,10 @@ Dòng bị bỏ qua khi xem trước: "Thiếu giá mua đã ghi sổ", "Thiếu
 3. **Bước 2 — Nhập thông số nhập kho:**
    - **Chuyến hàng** (nếu hàng thuộc một chuyến VN → MM), **Lý do / ghi chú**.
    - **Giá trị chung** để điền nhanh: **Số lô chung** (điền sẵn **NK + ngày tạo phiếu**, dạng `NK<yymmdd>`, sửa được), **Hạn dùng chung**, **Ngày SX chung**, **Loại tồn chung**; **Cước tạm tính VN → MM (MMK/kg)**.
-   - Mỗi dòng: **Số lượng**, **Số lô**, **Hạn dùng** (hoặc **Chưa biết hạn · Chưa được bán**), **Ngày SX**, **Giá mua/đv (VND)** hoặc **(MMK)** tuỳ kho, **Phí về kho (VND/đv)** (chỉ hàng VND, tuỳ chọn: **0** = không phát sinh → giá vốn thực tế; **trống** = chưa biết → dùng giá vốn tạm theo cước tạm tính, không có thì thiếu giá vốn), **Loại tồn** (bán được / Tester/quà), **Khối lượng (g)** (chỉ điền cho biến thể đang trống khối lượng), **+ Lô** để thêm lô thứ hai.
+   - Mỗi dòng: **Số lượng**, **Số lô**, **Hạn dùng** (hoặc **Chưa biết hạn · Chưa được bán**), **Ngày SX**, **Giá mua/đv (VND)** hoặc **(MMK)** tuỳ kho, **Loại tồn** (bán được / Tester/quà), **Khối lượng (g)** (chỉ điền cho biến thể đang trống khối lượng), **+ Lô** để thêm lô thứ hai.
    - **Gợi ý điền sẵn (sửa được):** **Số lượng** = SL dự kiến nhập của phân loại (0 vẫn hiện 0 — phải sửa thành số thực nhập), **Giá mua** = giá mua hiện tại (chưa có → giá lần nhập gần nhất). **Ghi sổ** phiếu → SL dự kiến nhập của các phân loại trong phiếu về **0**.
    - Có thể **Dán từ Excel** với các cột: SKU · Số lượng · Số lô · Hạn dùng · Giá mua (VND) · [Ngày SX] · [SELLABLE/TESTER].
-4. Bấm **Lưu nháp** → phiếu ở trạng thái **Nháp**. Phiếu nháp còn **Sửa phiếu** được — trang sửa điền lại **giá mua và phí về kho của chính dòng** (không lấy bình quân của lô); lưu lại mà không đổi giá mua thì giữ tỷ giá đã chốt (vd từ Excel).
+4. Bấm **Lưu nháp** → phiếu ở trạng thái **Nháp**. Phiếu nháp còn **Sửa phiếu** được — trang sửa điền lại **giá mua của chính dòng** (không lấy bình quân của lô); lưu lại mà không đổi giá mua thì giữ tỷ giá đã chốt (vd từ Excel).
 5. Kiểm tra lại trên trang phiếu — **một bảng**: Sản phẩm (tên, SKU dòng phụ) · Số lô · Hạn dùng (ngày / **Chưa biết** = lô chưa ghi hạn / **Không áp dụng** = hàng không có hạn) · Số lượng nhập · Giá mua/đv · **Tồn hiện tại → Dự kiến** (theo SKU × loại tồn tại kho nhập, cộng mọi lô; nhiều lô cùng SKU nằm chung một dòng). Kho nhập và loại tồn (nếu mọi dòng giống nhau) ghi ở đầu phiếu; phiếu có cả hàng bán và tester thì mỗi dòng có nhãn loại tồn. Phiếu đã ghi sổ không hiện cột dự kiến. Rồi bấm **Ghi sổ** (hỏi "Ghi sổ phiếu {code}? Tồn kho sẽ thay đổi và không hoàn tác được.").
 
 **Kết quả:** 📦⛔ tồn tăng; phiếu thành **Đã ghi sổ**. Giá mua và tỷ giá được chốt vào lô 💰: các lần tính giá sau dùng giá của phiếu nhập đã ghi sổ gần nhất. Nếu có đơn đặt trước đang chờ, phiếu cảnh báo "Có {count} đơn đặt trước đang chờ hàng trong phiếu này." kèm link **Mở danh sách đơn đặt trước**.
@@ -691,7 +686,8 @@ Tất cả: **Lưu nháp** → **Ghi sổ** ⛔📦.
 
 - **Chọn hàng trên phiếu Chuyển / Xuất / Điều chỉnh (18/11/2026):** mỗi dòng có 3 ô liên kết — **Tên sản phẩm** (gõ để hiện gợi ý), **SKU** (gợi ý trong SP đã chọn; gõ đúng SKU trước thì tự điền tên SP và phân loại), **Phân loại** (chỉ các phân loại của SP; SP một phân loại tự chọn). Đổi SP/SKU/phân loại thì ô **Lô** tự lọc lại theo biến thể và lô đã chọn bị bỏ. Tên SP gõ không khớp gợi ý → báo ngay, không lưu được.
 - **Phiếu nháp sai:** phiếu **Nhập** có nút **Sửa phiếu**. Phiếu **Xuất / Chuyển / Điều chỉnh** bấm **Huỷ và tạo lại**: form tạo phiếu mở sẵn các dòng của phiếu nháp; khi lưu, phiếu mới được tạo và phiếu nháp cũ bị huỷ cùng lúc (lỗi thì phiếu cũ giữ nguyên).
-- **Phiếu đã ghi sổ** không sửa, không xoá. Sai **số lượng**: tạo phiếu **Điều chỉnh** (hoặc phiếu chuyển/xuất ngược lại). Phiếu điều chỉnh **chỉ đổi tồn** — giá mua, tỷ giá, phí về kho và số lượng dùng để tính giá vốn lô / phân bổ chuyến **không đổi**. Sai giá, tỷ giá hoặc phí về kho trên phiếu nhập đã ghi sổ: báo quản trị; hiện chưa có chức năng sửa/đảo phiếu nhập đã ghi sổ (cần thiết kế riêng).
+- **Phiếu đã ghi sổ** không sửa, không xoá. Phiếu **chuyển / xuất / điều chỉnh** sai: tạo phiếu **Điều chỉnh** (hoặc chuyển/xuất ngược lại) — phiếu điều chỉnh **chỉ đổi tồn**, không đổi giá vốn lô.
+- **Đảo phiếu nhập (16/12/2026)** — phiếu **nhập** đã ghi sổ bị sai (số lượng, giá mua, lô, kho): trang phiếu → khối **Đảo phiếu nhập (nhập sai)** → ghi **Lý do** → **Đảo phiếu nhập** (Quản trị viên, Quản lý kho). Hệ thống lập phiếu **Điều chỉnh** trừ đúng từng lô × số lượng của phiếu, hai phiếu có link tới nhau; giá vốn lô tính lại **không gồm** phiếu đã đảo. Ô **Tạo phiếu nhập nháp chép các dòng cũ** (tick sẵn) mở ngay nháp để sửa rồi **Ghi sổ** lại. Chỉ đảo được **trọn phiếu, một lần**, khi hàng của phiếu còn nguyên trong kho và không đang giữ cho đơn ("Không đảo được: hàng của phiếu đã bán, chuyển hoặc xuất một phần…" → dùng phiếu Điều chỉnh cho phần còn lại; "…đang giữ cho đơn…" → xử lý đơn trước). Giá mua hiện tại của phân loại cập nhật khi phiếu nhập lại được ghi sổ.
 - Danh sách chọn: ô **đi** gồm cả kho đã ngừng dùng (dọn tồn cũ, có nhãn); ô **đến** và vị trí điều chỉnh chỉ kho đang dùng. Biến thể đã tắt / sản phẩm ngừng kinh doanh **còn tồn** vẫn chọn được (có nhãn) để xử lý nốt; việc này không mở lại quyền bán.
 
 Lỗi hay gặp khi ghi sổ: "Tồn không đủ…"; "Không đủ hàng: cần x, khả dụng y"; "Không thể lấy hàng đang giữ cho đơn — SKU: chỉ xuất được n, còn lại đang giữ cho đơn …" (hàng bạn định xuất đang được giữ cho đơn khác); "Lô X hết hạn hoặc chưa biết hạn — không chuyển vào kho bán …".
@@ -1059,10 +1055,10 @@ Trên danh sách, mỗi dòng có biểu tượng: bút chì **Sửa**, ổ kho�
 
 **Tài khoản › Khách hàng** (Quản trị viên). Khách đăng nhập web bằng **số điện thoại + mật khẩu**.
 
-**Yêu cầu đặt lại mật khẩu** (khối đầu trang, huy hiệu ở menu): khách quên mật khẩu tự gõ mật khẩu mới ở trang web; yêu cầu **chờ bạn duyệt**.
-1. Kiểm tra bạn tin đúng chủ số điện thoại (nên gọi xác nhận).
-2. **Xác nhận** → mật khẩu mới có hiệu lực, khách bị đăng xuất khỏi mọi thiết bị (**không** mở khoá tài khoản đã khoá). Hoặc **Từ chối** → mật khẩu cũ giữ nguyên.
-3. Yêu cầu hết hạn sau **7 ngày**. Lỗi: "Yêu cầu đã được xử lý"; "Yêu cầu đã hết hạn — khách cần gửi lại".
+**Khách quên mật khẩu (16/12/2026):** trang web **không còn** ô tự đổi mật khẩu (ai biết số điện thoại cũng đổi được). Trang "Quên mật khẩu" hướng dẫn khách nhắn cửa hàng (Viber/Messenger) kèm số đã đăng ký.
+1. Xác minh đúng chủ số điện thoại (gọi lại số đó, hỏi tên / đơn gần nhất).
+2. Mở khách → **Đặt lại mật khẩu** (mật khẩu tạm ≥ 8 ký tự) → báo khách; khách đăng nhập rồi đổi mật khẩu ở **Tài khoản › Hồ sơ**.
+3. Khối **khách vừa đổi mật khẩu** ở đầu trang chỉ còn các bản ghi cũ (trước 16/12/2026), tự ẩn sau 7 ngày.
 
 **Danh sách:** thống kê **Trong danh sách**, **Đang dùng**, **Đã khoá**; ô **Tìm (SĐT, email, tên)**; hiện tối đa 100 tài khoản mới nhất. Mở khách để **Lưu** tên/số điện thoại ("Đổi số thì khách đăng nhập bằng số mới."), **Đặt lại mật khẩu** (mật khẩu tạm ≥ 8 ký tự), **Khoá/Mở khoá**, **Xoá tài khoản** — chỉ xoá được khi khách **chưa có đơn** ("Khách đã có đơn hàng; hãy khoá tài khoản để giữ lịch sử.").
 
@@ -1182,7 +1178,8 @@ Xem [10.10](#1010-đánh-giá-của-khách).
 
 | Thao tác | Vì sao không hoàn tác | Nếu lỡ tay |
 |---|---|---|
-| **Ghi sổ** phiếu kho | Sổ kho chỉ ghi thêm | Tạo phiếu **Điều chỉnh** hoặc **Chuyển kho** ngược lại ([8.3](#83-chuyển-kho-xuất-kho-và-điều-chỉnh)) |
+| **Ghi sổ** phiếu kho | Sổ kho chỉ ghi thêm | Phiếu nhập: **Đảo phiếu nhập**; phiếu khác: **Điều chỉnh** hoặc **Chuyển kho** ngược lại ([8.3](#83-chuyển-kho-xuất-kho-và-điều-chỉnh)) |
+| **Đảo phiếu nhập** | Phiếu điều chỉnh ghi sổ ngay; mỗi phiếu nhập chỉ đảo một lần | Nhập lại bằng phiếu nhập mới |
 | **Đã bàn giao vận chuyển** | Xuất kho thật | Nếu hàng trả về: **Trả hàng** ([10.6](#106-bàn-giao-giao-thành-công-huỷ-và-trả-hàng)) |
 | **Ghi nhận trả hàng**, **Nhập lại kho bán**, **Huỷ hàng** | Phiếu kho ghi sổ ngay | Phiếu điều chỉnh |
 | **Xác nhận tiền đã về cửa hàng** / **Đóng ngoại lệ COD** | Không có nút sửa | Liên hệ kỹ thuật viên **[CHƯA XÁC MINH — không có công cụ sửa trên giao diện]** |
@@ -1238,7 +1235,7 @@ Nếu gặp trang lỗi chung của hệ thống (không phải thông báo nghi
 - **Trang xem nhật ký thao tác toàn hệ thống.** Hệ thống có ghi lại hành động, nhưng chỉ xem được lịch sử trên trang sản phẩm (thẻ **Nhật ký**, **Lịch sử giá**), các bảng tính giá, và **Lịch sử** của từng đơn.
 - **Trang quản lý thương hiệu** (thương hiệu tự tạo/tự xoá — [5.6](#56-thương-hiệu)).
 - **Lịch hiển thị theo ngày cho sản phẩm** (chỉ banner và bộ sưu tập có).
-- **Quên mật khẩu tự phục vụ cho nhân viên** (nhờ quản trị viên **Đặt mật khẩu tạm**). Khách thì có.
+- **Quên mật khẩu tự phục vụ** cho nhân viên và (từ 16/12/2026) khách: nhờ quản trị viên **Đặt mật khẩu tạm** ([13.1](#131-nhân-viên), [13.2](#132-khách-hàng)).
 - **Nút hoàn tiền cho khách**; hoàn tiền làm ngoài hệ thống.
 - **Chuyển tiền thật** cho CTV hay đối soát tự động với ngân hàng/hãng: hệ thống chỉ **ghi nhận**.
 - **Tính phí ship** (luôn bằng 0; hãng thu khi giao).
