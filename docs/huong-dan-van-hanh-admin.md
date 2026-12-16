@@ -809,7 +809,7 @@ Bước 5: **Bật hiển thị trên web** (chỉ hiện khi các bước trư�
 
 Tình trạng thanh toán: **Chưa trả**, **Chờ xác nhận thanh toán**, **Đã thanh toán**, **Đã hoàn tiền**.
 
-Trang danh sách **Đơn hàng › Danh sách đơn** có bộ lọc: ngoài cùng là **Từ ngày / Đến ngày**, ô tìm và trạng thái; các lọc khác (thanh toán, kênh, kho, CTV, **Đang giao quá (ngày)**, **Chờ xác nhận quá hạn giữ hàng**) nằm trong **Bộ lọc nâng cao** (tự mở khi đang dùng — 20/11/2026). Mở một đơn để xem chi tiết, các nút trong khối **Thao tác**, các khối **Vận chuyển**, **Phiếu kho** (link tới phiếu xuất/trả) và **Lịch sử** (ai làm gì, lúc nào; đơn khách tự đặt ghi "Khách tự đặt", việc hệ thống tự làm ghi "Hệ thống").
+Trang danh sách **Đơn hàng › Danh sách đơn** có bộ lọc: ngoài cùng là **Từ ngày / Đến ngày**, ô tìm và trạng thái; các lọc khác (thanh toán, kênh, kho, CTV, **Đang giao quá (ngày)**, **Chờ xác nhận quá hạn giữ hàng**, **Chỉ đơn cần hoàn tiền**) nằm trong **Bộ lọc nâng cao** (tự mở khi đang dùng — 20/11/2026). **SĐT khách bấm vào là gọi** (17/12/2026; ở danh sách đơn, trang đơn, Đơn đặt trước, đơn của CTV). Mở một đơn để xem chi tiết, các nút trong khối **Thao tác**, các khối **Vận chuyển**, **Phiếu kho** (link tới phiếu xuất/trả) và **Lịch sử** (ai làm gì, lúc nào; đơn khách tự đặt ghi "Khách tự đặt", việc hệ thống tự làm ghi "Hệ thống").
 
 ### 10.2. Tạo đơn thủ công
 
@@ -844,6 +844,7 @@ Trang danh sách **Đơn hàng › Danh sách đơn** có bộ lọc: ngoài cù
 
 - Đơn **Chờ xác nhận** giữ hàng theo **Giữ hàng chờ chuyển khoản (giờ)** (đơn chuyển khoản) và **Tự huỷ COD chưa xác nhận sau (giờ)** (đơn COD), mặc định **24 giờ** mỗi loại (1–168), đổi ở [15.1](#151-cấu-hình-cửa-hàng).
 - Hết hạn mà chưa xác nhận → hệ thống **tự huỷ** đơn (lý do "Quá hạn gọi xác nhận COD" hoặc "Quá hạn chuyển khoản", người thực hiện "Hệ thống"). Việc này do tác vụ chạy định kỳ mỗi 15 phút **[CHƯA XÁC MINH — phụ thuộc lịch chạy tự động trên server]**.
+- **Đơn đặt trước** đã bấm **Hàng đã về — chuyển xử lý** giữ hàng **không thời hạn** (17/12/2026) — hệ thống **không tự huỷ**; nhân viên gọi khách rồi xác nhận hoặc huỷ tay.
 - Trang đơn hiện **Giữ hàng đến** với giờ cụ thể hoặc **Không thời hạn**; đơn trễ có nhãn **Quá hạn** và lọc được bằng **Chờ xác nhận quá hạn giữ hàng** (trong Bộ lọc nâng cao).
 - Nếu bạn xác nhận khi đã quá hạn nhưng đơn chưa bị tự huỷ, hệ thống **kiểm lại tồn**; hết hàng thì báo "Không đủ hàng".
 
@@ -878,23 +879,24 @@ Lỗi khác: "Tồn kho vừa thay đổi — tải lại phiếu rồi in lại
 4. Số tiền COD trong file = tổng đơn nếu là COD chưa thanh toán, ngược lại 0.
 5. **Tải Excel VTP ({count} đơn)**.
 
-Xuất file **không** chuyển đơn sang **Đang giao** và **không** trừ kho. Với từng đơn lẻ, khối **Thông tin tạo đơn lẻ VTP** có **Sao chép**, **Sao chép toàn bộ**, **Tải thông tin đơn (.txt)**.
+Xuất file **không** chuyển đơn sang **Đang giao** và **không** trừ kho, nhưng **đánh dấu đơn "Đã xuất VTP"** (17/12/2026, nhãn ở danh sách đơn và trang đơn). Lần xuất sau, trang chỉ **chọn sẵn đơn chưa xuất**; đơn đã xuất vẫn hiện (nhãn "Đã xuất VTP …") và tick tay được nếu cần xuất lại — tránh tạo vận đơn trùng trên VTP. Với từng đơn lẻ, khối **Thông tin tạo đơn lẻ VTP** có **Sao chép**, **Sao chép toàn bộ**, **Tải thông tin đơn (.txt)**.
 
 ### 10.6. Bàn giao, giao thành công, huỷ và trả hàng
 
 **Bàn giao vận chuyển** — nút **Đã bàn giao vận chuyển** (từ **Chuẩn bị giao**)
 - Cần **Đơn vị vận chuyển**; **Mã vận đơn** không bắt buộc (sửa sau bằng **Lưu vận đơn**).
+- **Nhiều đơn cùng lúc kèm mã vận đơn** (17/12/2026): **Đơn hàng › Nhập mã vận đơn** (nút ở danh sách đơn; Quản trị viên, Nhân viên đơn hàng). Dán từ Excel / file VTP, mỗi dòng **mã đơn** và **mã vận đơn** (cách nhau bằng tab, dấu phẩy hoặc khoảng trắng; tối đa 200 dòng), điền **Đơn vị vận chuyển** (mặc định VTP) → **Kiểm tra** để xem trước (chưa đổi gì): đơn **Chuẩn bị giao** → "Bàn giao + gán mã (xuất kho)"; đơn **Đang giao** → "Cập nhật mã"; dòng sai / đơn không tìm thấy / sai trạng thái → báo lỗi, bỏ qua. Bấm **Áp dụng {n} đơn** (hộp hỏi xác nhận) → ⛔📦 các đơn Chuẩn bị giao được **bàn giao và xuất kho** y như nút **Đã bàn giao vận chuyển**; kết quả "Đã xử lý {done}/{total} đơn" từng dòng.
 - ⛔📦 **Xuất kho thật**: lấy lô theo FEFO (hoặc đúng lô đã chốt trên phiếu lấy hàng), bỏ qua lô dưới ngưỡng ngừng bán, trừ từng thành phần của combo, mỗi kho một phiếu **Xuất kho**, ghi giá vốn từng lô cho báo cáo lợi nhuận. Không hoàn tác được; nếu khách trả hàng, dùng chức năng **Trả hàng**.
 - **Lô chưa có giá vốn** (cả thực tế lẫn tạm tính) → **không bàn giao được** (16/11): "Không bàn giao được: lô sắp xuất chưa có giá vốn … SKU · lô". Vào trang lô bấm **Tính giá vốn tạm**, hoặc phân bổ chi phí chuyến hàng, rồi bàn giao lại. Phiếu lấy hàng ghi sẵn "Thiếu giá vốn — chưa bàn giao được" cạnh lô đó.
 - **Lô dùng giá vốn tạm** → vẫn bàn giao, hiện lưu ý "… lô xuất đang dùng giá vốn tạm — lợi nhuận của đơn là tạm tính" (bàn giao hàng loạt: "… đơn xuất lô đang dùng giá vốn tạm").
 
 **Giao thành công** — nút **Giao thành công** (đơn COD: **Giao thành công · Đã thu tiền**), từ **Đang giao**
 - Chỉ bấm khi khách đã nhận hàng và (COD) hãng đã thu tiền: "Chỉ hoàn tất khi khách đã nhận hàng và tiền COD đã được thu."
-- 💰 Đơn COD: thanh toán thành **Đã thanh toán** và đơn xuất hiện ở **Đối soát COD** ([mục 11](#11-đối-soát-tiền-cod)). Bắt đầu tính thời gian chờ hoa hồng CTV ([12.3](#123-cách-tính-hoa-hồng)).
+- 💰 Đơn COD: thanh toán thành **Đã thanh toán** và đơn xuất hiện ở **Đối soát COD** ([mục 11](#11-đối-soát-tiền-cod)). Bắt đầu tính thời gian chờ hoa hồng CTV ([12.3](#123-cách-tính-hoa-hồng)); hoa hồng của đơn COD chỉ **đến hạn** sau khi tiền COD được đối soát về cửa hàng.
 
 **Huỷ đơn** (nút đỏ **Huỷ đơn**, tuỳ chọn **Lý do**) — được khi đơn ở **Chờ hàng về**, **Chờ xác nhận**, **Chuẩn bị giao**; không huỷ được khi **Đang giao**.
 - Hộp hỏi "Huỷ đơn này và nhả hàng đang giữ?". 📦 Nhả hàng đã giữ.
-- 💰 **Không tự hoàn tiền**: đơn chuyển khoản đã nhận tiền mà huỷ vẫn ghi **Đã thanh toán** — bạn tự hoàn tiền cho khách ngoài hệ thống. Hệ thống **không có nút hoàn tiền riêng** ngoài biểu mẫu trả hàng.
+- 💰 **Không tự hoàn tiền**: đơn chuyển khoản đã nhận tiền mà huỷ vẫn ghi **Đã thanh toán**, có nhãn đỏ **Cần hoàn tiền** (trang đơn nhắc trước khi huỷ). Bạn chuyển trả tiền cho khách ngoài hệ thống rồi **ghi nhận** ở khối **Hoàn tiền** ([10.11](#1011-hoàn-tiền-cho-khách)).
 - Huỷ hàng loạt không có (cố ý).
 
 **Trả hàng** — khối **Trả hàng** ở trang đơn (đơn **Đang giao** hoặc **Hoàn tất**; mọi vai trò)
@@ -919,7 +921,7 @@ Lỗi: "Chỉ trả hàng cho đơn đang giao hoặc đã hoàn tất"; "Trả 
 
 - **Người trả cước:** **Người nhận trả cước** (mặc định; đơn khách tự đặt luôn thế) hoặc **Cửa hàng trả cước**. Đổi bằng **Lưu người trả cước** — chỉ khi đơn ở **Chuẩn bị giao**.
 - **Phí ship luôn bằng 0** trên đơn mới: hệ thống **không tính phí ship**, hãng VTP thu của người nhận khi giao ("Phí ship do đơn vị vận chuyển thu khi giao"). Dòng "Phí ship" chỉ còn trên đơn cũ có phí.
-- **Địa chỉ** chọn theo danh mục VTP Myanmar 3 cấp **Vùng / Bang → Huyện → Thị trấn** + địa chỉ chi tiết. Chỉ chọn được thị trấn đang bật **Đang giao**.
+- **Địa chỉ** chọn theo danh mục VTP Myanmar 3 cấp **Vùng / Bang → Huyện → Thị trấn** + địa chỉ chi tiết. Chỉ chọn được thị trấn đang bật **Đang giao**. Sửa sau khi tạo đơn (trước bàn giao): [10.12](#1012-sửa-thông-tin-giao-nhận).
 
 ### 10.9. Đơn đặt trước
 
@@ -936,15 +938,30 @@ Lỗi: "Chỉ trả hàng cho đơn đang giao hoặc đã hoàn tất"; "Trả 
 **Khách chuyển khoản trước (21/11/2026):** đơn đặt trước chuyển khoản được trả tiền ngay khi còn chờ hàng.
 1. Đối chiếu tài khoản ngân hàng; đúng số tiền thì bấm **Đã nhận tiền trước** (ở **Đơn đặt trước** hoặc trang đơn). Đơn vẫn **Chờ hàng về**, có nhãn **Đã trả trước**; khách thấy "đã nhận tiền chuyển khoản".
 2. Hàng về và đơn **Đủ hàng** → bấm **Hàng đã về — chuẩn bị giao (đã trả trước)**: giữ hàng **không hết hạn**, đơn sang **Chuẩn bị giao** (bỏ qua Chờ xác nhận), rồi bàn giao vận chuyển như đơn thường.
-3. Huỷ đơn đã trả trước: hoàn tiền cho khách ngoài hệ thống như đơn đã thanh toán khác.
+3. Huỷ đơn đã trả trước: chuyển trả tiền cho khách rồi ghi nhận ở khối **Hoàn tiền** ([10.11](#1011-hoàn-tiền-cho-khách)).
 
 Muốn bỏ đơn đặt trước: **Huỷ đơn** ở trang đơn.
+
+Từ 17/12/2026, sau **Hàng đã về — chuyển xử lý** hàng giữ cho đơn **không hết hạn**: hệ thống không tự huỷ đơn khách đã chờ nhiều ngày; nhớ gọi khách xác nhận hoặc huỷ tay.
 
 ### 10.10. Đánh giá của khách
 
 **Đơn hàng › Đánh giá** (Quản trị viên, Nhân viên đơn hàng): ba thẻ **Chờ duyệt**, **Đã đăng**, **Đã từ chối**; nút **Đăng** / **Từ chối**. 👁 Đánh giá đã đăng hiện ngay trên trang sản phẩm. Có thể đổi quyết định bằng cách chuyển sang thẻ còn lại. Khách chỉ đánh giá được sản phẩm trong đơn đã hoàn tất, mỗi sản phẩm một lần.
 
 ---
+
+### 10.11. Hoàn tiền cho khách
+
+(17/12/2026) Đơn **chuyển khoản đã nhận tiền** rồi bị **huỷ** hoặc **trả hết hàng** mà chưa ghi nhận hoàn tiền → nhãn **Cần hoàn tiền** (danh sách đơn, trang đơn), ô **Cần hoàn tiền** ở **Tổng quan**, lọc **Chỉ đơn cần hoàn tiền** (Bộ lọc nâng cao). **Ai làm được:** Quản trị viên, Nhân viên đơn hàng.
+1. Chuyển trả tiền cho khách (ngân hàng / ví) ngoài hệ thống.
+2. Ở trang đơn, khối **Hoàn tiền**: kiểm **Số tiền đã hoàn (MMK)** (mặc định tổng đơn, không vượt tổng đơn), điền **Ghi chú (kênh, mã giao dịch)** → **Ghi nhận đã hoàn tiền** (hộp hỏi xác nhận).
+3. 💰 Thanh toán thành **Đã hoàn tiền**; khối Hoàn tiền hiện "Đã hoàn … MMK · thời điểm · ghi chú"; **Lịch sử** ghi lại. Không sửa / huỷ được ghi nhận này.
+
+Trả hàng có tick **Đã hoàn tiền cho khách** khi trả hết cũng ghi cùng thông tin (số tiền = tiền hàng đã trả). Đơn **COD** không dùng khối này — xử lý ở **Đối soát COD** (ngoại lệ, [11.3](#113-trường-hợp-ngoại-lệ-đơn-có-trả-hànghoàn-tiền)).
+
+### 10.12. Sửa thông tin giao nhận
+
+(17/12/2026) Khách báo sai tên / SĐT / địa chỉ: ở trang đơn mở khối **Sửa thông tin giao nhận** (đơn **Chờ hàng về**, **Chờ xác nhận**, **Chuẩn bị giao**; Quản trị viên, Nhân viên đơn hàng). Sửa **Tên người nhận**, **SĐT**, **SĐT phụ**, **Vùng / Huyện / Thị trấn**, **Địa chỉ**, **Ghi chú** → **Lưu thông tin giao nhận**. Kiểm như lúc tạo đơn (SĐT Myanmar hợp lệ, thị trấn đang giao); **Lịch sử** ghi "Sửa thông tin giao nhận". Đã in nhãn thì **in lại**; đã xuất file VTP thì sửa cả trên VTP. Sau khi bàn giao vận chuyển không sửa được nữa ("Đơn đã bàn giao vận chuyển hoặc đã đóng — không sửa thông tin giao nhận được").
 
 ## 11. Đối soát tiền COD
 
@@ -1007,7 +1024,7 @@ Bấm **Giao thành công · Đã thu tiền** chỉ ghi nhận **khách đã tr
 ### 12.3. Cách tính hoa hồng
 
 - **Cơ sở tính** = tiền hàng **thực giữ** = (số lượng − số lượng trả) × đơn giá. **Phí ship không tính.**
-- **Hoa hồng người bán (từ 18/11/2026)** = Σ hoa hồng CTV theo sản phẩm × số lượng giữ. Hoa hồng theo sản phẩm là ô **CTV (MMK/sp)** ở trang Giá bán ([7.3](#73-thủ-công--kho-hàng-nhập-vn-công-thức-vnd)) hoặc cột Excel. **Sản phẩm để trống = không có hoa hồng.** Không còn % hoa hồng theo từng CTV. Mức được **chốt vào đơn** lúc tạo đơn / gắn CTV; đổi mức ở Giá bán sau đó chỉ áp cho đơn mới.
+- **Hoa hồng người bán (từ 18/11/2026)** = Σ hoa hồng CTV theo sản phẩm × số lượng giữ. Hoa hồng theo sản phẩm là ô **CTV (MMK/sp)** ở trang Giá bán ([7.3](#73-thủ-công--kho-hàng-nhập-vn-công-thức-vnd)) hoặc cột Excel. **Sản phẩm để trống = không có hoa hồng.** Không còn % hoa hồng theo từng CTV. Mức được **chốt vào đơn lúc khách đặt** (17/12/2026: kể cả đơn chưa có CTV — gán CTV sau vẫn dùng mức lúc đặt, không dùng mức hiện tại); đổi mức ở Giá bán sau đó chỉ áp cho đơn mới.
 - **Hoa hồng tầng trên** = % cấp trên × **toàn bộ** tiền hàng giữ (không xét hoa hồng theo sản phẩm). **Cửa hàng trả**, không trừ vào CTV bán. % tầng trên chốt vào đơn, chỉnh được trên đơn chưa chi trả.
 - Đơn tạo **trước 18/11/2026** đã chốt % CTV vẫn tính như cũ (% cho dòng không có hoa hồng cố định) và vẫn chỉnh được % đó trên đơn.
 
@@ -1015,7 +1032,7 @@ Bấm **Giao thành công · Đã thu tiền** chỉ ghi nhận **khách đã tr
 - Người bán: 5.000 × 1 = **5.000** (B không có hoa hồng). Cấp trên: 2% × 110.000 = **2.200**.
 - Sau đó khách trả 1 cái B: người bán vẫn **5.000**; cấp trên 2% × 80.000 = **1.600**.
 
-**Trạng thái:** **Chờ** (đơn chưa hoàn tất, hoặc còn trong thời gian chờ) → **Đến hạn** (sau **Hoa hồng đến hạn sau khi đơn hoàn thành (ngày)**, mặc định 7 ngày kể từ **Hoàn tất**) → **Đã trả**. **Không tính** = đơn huỷ hoặc trả hàng trước khi hoàn tất.
+**Trạng thái:** **Chờ** (đơn chưa hoàn tất, hoặc còn trong thời gian chờ, hoặc **đơn COD chưa đối soát tiền**) → **Đến hạn** (sau **Hoa hồng đến hạn sau khi đơn hoàn thành (ngày)**, mặc định 7 ngày kể từ **Hoàn tất**; **đơn COD còn phải xác nhận tiền đã về cửa hàng** ở **Đối soát COD** — Q4, 16/12/2026) → **Đã trả**. **Không tính** = đơn huỷ hoặc trả hàng trước khi hoàn tất.
 
 **Gán CTV vào đơn:** ở trang đơn, khối **Cộng tác viên** → chọn → **Lưu CTV** (chọn **— Không gán CTV —** để bỏ). Không đổi được nếu "Đơn đã chi trả hoa hồng — không đổi CTV được." hoặc "Đơn đã huỷ — không đổi CTV được.". Chỉ Quản trị viên sửa được riêng **% hoa hồng CTV** và **% tầng trên** của đơn → **Lưu %** (hoa hồng tính lại ngay).
 
@@ -1191,7 +1208,8 @@ Xem [10.10](#1010-đánh-giá-của-khách).
 | Slug sau lần **đăng bán** đầu | Link khách đã dùng | Không đổi được |
 | Kho đã có sổ kho | Chỉ **Ngừng dùng**; không xoá, không đổi cách tính giá | Tạo kho mới |
 | **Xoá danh mục**, **Xoá tài khoản** | Mất hẳn | Tạo lại |
-| **Huỷ đơn** | Hàng được nhả; **không tự hoàn tiền** | Tạo đơn mới; hoàn tiền ngoài hệ thống |
+| **Huỷ đơn** | Hàng được nhả; **không tự hoàn tiền** | Tạo đơn mới; chuyển trả tiền rồi ghi nhận ở khối **Hoàn tiền** ([10.11](#1011-hoàn-tiền-cho-khách)) |
+| **Ghi nhận đã hoàn tiền**, **Áp dụng** nhập mã vận đơn hàng loạt | Không sửa/huỷ được; bàn giao = xuất kho | Kiểm bước **Kiểm tra** trước khi Áp dụng |
 
 Cách an toàn: dùng **Lưu nháp** trước khi **Ghi sổ**; **Xem trước** trước khi **Xác nhận nhập** Excel hoặc **Áp dụng giá**; kiểm số liệu hai lần trước khi bấm các nút ⛔.
 
@@ -1236,7 +1254,7 @@ Nếu gặp trang lỗi chung của hệ thống (không phải thông báo nghi
 - **Trang quản lý thương hiệu** (thương hiệu tự tạo/tự xoá — [5.6](#56-thương-hiệu)).
 - **Lịch hiển thị theo ngày cho sản phẩm** (chỉ banner và bộ sưu tập có).
 - **Quên mật khẩu tự phục vụ** cho nhân viên và (từ 16/12/2026) khách: nhờ quản trị viên **Đặt mật khẩu tạm** ([13.1](#131-nhân-viên), [13.2](#132-khách-hàng)).
-- **Nút hoàn tiền cho khách**; hoàn tiền làm ngoài hệ thống.
+- **Chuyển tiền hoàn cho khách**: hệ thống chỉ **ghi nhận** đã hoàn ([10.11](#1011-hoàn-tiền-cho-khách)); hoàn tiền một phần cho đơn còn giữ hàng chưa có.
 - **Chuyển tiền thật** cho CTV hay đối soát tự động với ngân hàng/hãng: hệ thống chỉ **ghi nhận**.
 - **Tính phí ship** (luôn bằng 0; hãng thu khi giao).
 - **Gõ đè giá cuối ở chế độ Thủ công kho VND** (giá luôn theo công thức; muốn giá tròn / khuyến mãi thì đổi lãi, hoặc nhập thẳng qua Excel).
