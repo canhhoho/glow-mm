@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { login, openAdminGroup } from "./helpers";
+import { login } from "./helpers";
 
 // P17: khách đăng ký / đăng nhập bằng SĐT + mật khẩu (không OTP); quên mật khẩu → nhắn cửa hàng, admin đặt mật khẩu tạm (P26 Q1).
 
