@@ -2126,6 +2126,8 @@
     "Content.noLinkNotice",
     "Content.hrefHint",
     "Alerts.noteNoExpiry",
-    "Alerts.planned"
+    "Alerts.planned",
+    "Products.moveStranded",
+    "Products.moveTransfer"
   ]
 }

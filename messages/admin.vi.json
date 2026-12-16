@@ -709,7 +709,7 @@
     "warehouseNoneShort": "Chưa nhập hàng",
     "moveTo": "Chuyển sang kho",
     "bulkMove": "Đổi kho",
-    "moveConfirm": "Đổi kho cho {count} sản phẩm đã chọn? Hàng còn ở kho cũ cần tạo phiếu chuyển kho sang kho mới để bán tiếp.",
+    "moveConfirm": "Đổi kho cho {count} sản phẩm đã chọn? SP đang giữ hàng cho đơn sẽ không đổi được. Hàng còn ở kho cũ cần tạo phiếu chuyển kho sang kho mới để bán tiếp.",
     "moveDone": "Đã đổi kho cho {count} sản phẩm.",
     "allBrands": "Mọi thương hiệu",
     "allCategories": "Mọi danh mục",
@@ -1117,7 +1117,9 @@
       "product_image_delete": "Xoá ảnh",
       "product_preorder": "Cài đặt đặt trước",
       "product_approve_backfill": "Hệ thống duyệt khi chuyển đổi"
-    }
+    },
+    "moveStranded": "{count} SKU còn hàng ở kho cũ nên chưa bán được: {skus}. Tạo phiếu chuyển kho sang kho mới để bán tiếp.",
+    "moveTransfer": "Tạo phiếu chuyển kho"
   },
   "Orders": {
     "exportVtp": "Xuất Excel VTP",

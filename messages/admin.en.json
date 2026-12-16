@@ -709,7 +709,7 @@
     "warehouseNoneShort": "Not received",
     "moveTo": "Move to warehouse",
     "bulkMove": "Change warehouse",
-    "moveConfirm": "Change warehouse for {count} selected products? Stock left in the old warehouse needs a transfer to the new one before it sells.",
+    "moveConfirm": "Change warehouse for {count} selected products? Stock left in the old warehouse needs a transfer to the new one before it sells. Products holding stock for orders can not be moved.",
     "moveDone": "Changed warehouse for {count} products.",
     "allBrands": "All brands",
     "allCategories": "All categories",
@@ -1117,7 +1117,9 @@
       "product_image_delete": "Image deleted",
       "product_preorder": "Pre-order settings",
       "product_approve_backfill": "Approved by system on migration"
-    }
+    },
+    "moveStranded": "{count} SKUs still have stock in the old warehouse and cannot be sold yet: {skus}. Create a transfer to the new warehouse to keep selling.",
+    "moveTransfer": "Create a transfer"
   },
   "Orders": {
     "exportVtp": "Export VTP Excel",

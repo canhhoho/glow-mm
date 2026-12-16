@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db";
 import { createDocument, postDocument } from "@/server/inventory/documents";
 import { createWarehouse, setWarehouseActive, updateWarehouse } from "@/server/inventory/warehouses";
-import { moveProductsToWarehouse } from "@/server/catalog/product-delete";
+import { moveProductsToWarehouse, strandedStockSkus } from "@/server/catalog/product-delete";
 import { saveProduct } from "@/server/catalog/products";
 import { getProductForEdit } from "@/server/catalog/admin-queries";
 import { createOrder } from "@/server/orders/orders";
@@ -40,6 +40,7 @@ describe("Kho của sản phẩm", () => {
 
     expect(await moveProductsToWarehouse([f.productId], f.chi.id, f.userId)).toBe(1);
     expect(await avail(f.variantId)).toBe(0); // hàng còn nằm ở kho cũ
+    expect(await strandedStockSkus([f.productId])).toEqual([`IT-${f.tag}`]); // P26: nhắc tạo phiếu chuyển
 
     const tf = await createDocument(
       { type: "TRANSFER", fromId: f.mm.id, toId: f.chi.id, lines: [{ variantId: f.variantId, qty: 4 }] },
@@ -47,6 +48,16 @@ describe("Kho của sản phẩm", () => {
     );
     await postDocument(tf.id, f.userId);
     expect(await avail(f.variantId)).toBe(4);
+    expect(await strandedStockSkus([f.productId])).toEqual([]);
+  });
+
+  it("P26: SP đang giữ hàng cho đơn → không đổi kho được; huỷ đơn rồi đổi được", async () => {
+    const f = await saleFixture([{ lot: "A", expiryInDays: 400, qty: 4 }]);
+    const order = await createOrder(orderInput(f, 2), { userId: null });
+    await expect(moveProductsToWarehouse([f.productId], f.chi.id, f.userId)).rejects.toThrow(new RegExp(`đang giữ hàng cho đơn.*IT-${f.tag} \\(${order.code}\\)`));
+    expect((await prisma.product.findUniqueOrThrow({ where: { id: f.productId } })).stockLocationId).toBe(f.mm.id);
+    await transitionOrder(order.id, "cancel", admin(f), { reason: "test" });
+    expect(await moveProductsToWarehouse([f.productId], f.chi.id, f.userId)).toBe(1);
   });
 
   it("đơn có hàng của hai kho: bàn giao tạo một phiếu xuất cho mỗi kho", async () => {
