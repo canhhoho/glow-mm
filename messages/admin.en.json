@@ -102,7 +102,12 @@
       "colProfitMmk": "Profit (MMK)",
       "formulaMmk": "Myanmar warehouse: MMK selling price = MMK purchase price + MMK profit + affiliate commission, rounded up to a multiple of {round} MMK. No exchange rate; no shipping (customers pay local delivery).",
       "incompleteMmk": "Fill in purchase price, profit, commission",
-      "unplacedLead": "{count} SKUs have no sales warehouse yet, so they cannot be priced. Click a SKU to open the product (Stock & receiving tab) and assign a warehouse:"
+      "unplacedLead": "{count} SKUs have no sales warehouse yet, so they cannot be priced. Click a SKU to open the product (Stock & receiving tab) and assign a warehouse:",
+      "bulkEditAll": "Edit all rows",
+      "bulkField": "{field} — apply to rows being edited",
+      "bulkKeep": "keep",
+      "bulkApply": "Apply to {count} rows being edited",
+      "bulkHint": "Pick rows with the pencil button (or \"Edit all rows\"), fill the fields to change, then Apply — blank fields stay as they are. Check the Price column before saving."
     }
   },
   "Nav": {

@@ -102,7 +102,12 @@
       "colProfitMmk": "Lãi (MMK)",
       "formulaMmk": "Kho mua tại Myanmar: Giá bán MMK = giá mua MMK + lãi MMK + CTV, làm tròn lên bội số {round} MMK. Không dùng tỷ giá; không có vận chuyển (khách tự trả phí chở nội địa).",
       "incompleteMmk": "Điền giá mua, lãi, CTV",
-      "unplacedLead": "{count} SKU chưa có kho bán nên chưa đặt giá được. Bấm từng SKU để mở trang sản phẩm (tab Tồn & nhập hàng) và gán kho bán:"
+      "unplacedLead": "{count} SKU chưa có kho bán nên chưa đặt giá được. Bấm từng SKU để mở trang sản phẩm (tab Tồn & nhập hàng) và gán kho bán:",
+      "bulkEditAll": "Sửa tất cả dòng",
+      "bulkField": "{field} — áp cho các dòng đang sửa",
+      "bulkKeep": "giữ nguyên",
+      "bulkApply": "Áp cho {count} dòng đang sửa",
+      "bulkHint": "Chọn dòng bằng nút bút chì (hoặc \"Sửa tất cả dòng\"), điền ô cần đổi rồi bấm Áp — ô để trống giữ nguyên. Kiểm tra cột Giá bán rồi mới Lưu giá."
     }
   },
   "Nav": {

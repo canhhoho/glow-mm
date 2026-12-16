@@ -44,5 +44,15 @@ test("Giá bán (desktop): bảng theo kho và quy đổi ngầm ngay trên danh
   await expect(line.getByRole("spinbutton", { name: /^Giá mua \(VND\)/ })).toBeEditable();
   await expect(line.getByRole("combobox", { name: /^Lô nguồn/ }).locator("option").first()).toHaveText("Giá mua hiện tại");
   await expect(page).toHaveURL(/selling-prices\?q=/);
+  // P26 (Q6): áp hàng loạt cho dòng đang sửa — ô trống giữ nguyên, chỉ điền ô trên trình duyệt (chưa lưu).
+  const bulk = vnd.getByTestId("manual-bulk");
+  await bulk.getByRole("spinbutton", { name: "CTV (MMK) — áp cho các dòng đang sửa" }).fill("1500");
+  await bulk.getByRole("button", { name: "Áp cho 1 dòng đang sửa" }).click();
+  await expect(line.getByRole("spinbutton", { name: /^CTV/ })).toHaveValue("1500");
+  await expect(line.getByRole("spinbutton", { name: /^Lãi/ })).toHaveValue("30000");
+  // Giá mua 7 chữ số đọc đủ trong ô (P26: trước bị cắt).
+  const purchase = line.getByRole("spinbutton", { name: /^Giá mua \(VND\)/ });
+  await purchase.fill("1600000");
+  expect(await purchase.evaluate((el: HTMLInputElement) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.screenshot({ path: "test-results/screens/selling-prices-manual-desktop.png", fullPage: true });
 });

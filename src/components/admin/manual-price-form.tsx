@@ -79,6 +79,17 @@ export function ManualPriceForm({
   const lotText = (s?: ManualRow["sources"][number]) =>
     s && t("lotOption", { lot: s.lotNo, doc: s.documentCode, date: s.postedAt ? fmtDate(new Date(s.postedAt)) : "—", price: fmtInt(lotPrice(s)), currency: mmk ? "MMK" : "VND" });
   const set = (id: string, patch: Partial<RowState>) => setState((s) => ({ ...s, [id]: { ...s[id], ...patch } }));
+  // P26 (Q6): áp cùng lãi / vận chuyển / CTV cho mọi dòng đang sửa (bút chì hoặc "Sửa tất cả"); ô trống = giữ nguyên.
+  // Chỉ điền ô trên trình duyệt — công thức giữ nguyên, máy chủ tính lại khi lưu.
+  const [bulk, setBulk] = useState({ profit: "", ship: "", ctv: "" });
+  const bulkPatch = Object.fromEntries(
+    (["profit", "ship", "ctv"] as const).filter((k) => !(mmk && k === "ship") && whole(bulk[k]) != null).map((k) => [k, String(whole(bulk[k]))]),
+  ) as Partial<RowState>;
+  const bulkInvalid = (["profit", "ship", "ctv"] as const).some((k) => bulk[k].trim() !== "" && whole(bulk[k]) == null);
+  const applyBulk = () => {
+    if (editing.length === 0 || Object.keys(bulkPatch).length === 0 || bulkInvalid) return;
+    setState((s) => ({ ...s, ...Object.fromEntries(editing.map((id) => [id, { ...s[id], ...bulkPatch }])) }));
+  };
 
   const computed = useMemo(
     () =>
@@ -124,8 +135,9 @@ export function ManualPriceForm({
   const colProfit = mmk ? t("colProfitMmk") : t("colProfit");
   // Kho Myanmar không có cột Vận chuyển → chia lại độ rộng.
   const cols = mmk
-    ? ["md:w-[26%]", "md:w-[11%]", "md:w-[20%]", "md:w-[11%]", "md:w-[11%]", "md:w-[12%]", "md:w-[9%]"]
-    : ["md:w-[23%]", "md:w-[9%]", "md:w-[18%]", "md:w-[11%]", "md:w-[10%]", "md:w-[10%]", "md:w-[11%]", "md:w-[8%]"];
+    ? ["md:w-[23%]", "md:w-[14%]", "md:w-[18%]", "md:w-[12%]", "md:w-[11%]", "md:w-[13%]", "md:w-[9%]"]
+    : // P26: cột Giá mua đủ 7–8 chữ số (giá VND như 1.600.000 trước bị cắt thành "1600(").
+      ["md:w-[20%]", "md:w-[13%]", "md:w-[15%]", "md:w-[11%]", "md:w-[10%]", "md:w-[10%]", "md:w-[12%]", "md:w-[9%]"];
   const head = [
     t("colProduct"),
     colPurchase,
@@ -165,6 +177,46 @@ export function ManualPriceForm({
         </details>
       </div>
       {!mmk && rate && !rate.current && <Notice tone="warning" className="basis-full">{t("oldRate")}</Notice>}
+      {/* P26 (Q6): áp hàng loạt cho các dòng đang sửa. Không có name → không gửi kèm form (payload là JSON ẩn ở trên). */}
+      <div className="flex min-w-0 basis-full flex-wrap items-end gap-x-3 gap-y-2 rounded-lg border border-dashed px-3 py-2 text-sm" data-testid="manual-bulk">
+        <Button type="button" variant="outline" size="sm" onClick={() => setEditing(rows.map((r) => r.variantId))} disabled={editing.length === rows.length}>
+          {t("bulkEditAll")}
+        </Button>
+        {(["profit", "ship", "ctv"] as const)
+          .filter((k) => !(mmk && k === "ship"))
+          .map((k) => {
+            const label = k === "profit" ? colProfit : k === "ship" ? t("colShip") : t("colCtv");
+            const bad = bulk[k].trim() !== "" && whole(bulk[k]) == null;
+            return (
+              <label key={k} className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">{label}</span>
+                <input
+                  aria-label={t("bulkField", { field: label })}
+                  aria-invalid={bad || undefined}
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={bulk[k]}
+                  placeholder={t("bulkKeep")}
+                  onChange={(e) => setBulk((b) => ({ ...b, [k]: e.target.value }))}
+                  onKeyDown={(e) => {
+                    // Enter trong ô áp hàng loạt = bấm "Áp", không gửi form lưu giá.
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      applyBulk();
+                    }
+                  }}
+                  className={cn(fieldClass, "w-32 text-right tabular-nums", bad && "border-destructive")}
+                />
+              </label>
+            );
+          })}
+        <Button type="button" size="sm" onClick={applyBulk} disabled={editing.length === 0 || Object.keys(bulkPatch).length === 0 || bulkInvalid}>
+          {t("bulkApply", { count: editing.length })}
+        </Button>
+        <span className="basis-full text-xs text-muted-foreground">{t("bulkHint")}</span>
+      </div>
       <DataTable
         stack
         dense
