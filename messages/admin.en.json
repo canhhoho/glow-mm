@@ -1290,7 +1290,8 @@
       "pick_required": "Print the pick slip (Lock lots & print) before handover",
       "cost_missing": "Cannot hand over: the lot to be issued has no cost yet. Check that the lot's receipt is posted with a purchase price and exchange rate, then hand over again",
       "refund_not_due": "This order does not need a refund (only paid bank-transfer orders that were cancelled / fully returned)",
-      "refund_too_much": "Refund amount cannot exceed the order total"
+      "refund_too_much": "Refund amount cannot exceed the order total",
+      "edit_locked": "The order has been handed to the carrier or closed — delivery details can no longer be edited"
     },
     "ret": {
       "title": "Return items",
@@ -1392,6 +1393,13 @@
       "cancelHint": "This order is paid: after cancelling, refund the customer and record it in the Refund section.",
       "badge": "Refund needed",
       "filter": "Refund needed only"
+    },
+    "recipientEdit": {
+      "title": "Edit delivery details",
+      "hint": "Editable until the order is handed to the carrier. Reprint the shipping label if it was already printed; if the order was already exported to VTP, update it on VTP as well.",
+      "submit": "Save delivery details",
+      "saved": "Delivery details saved",
+      "name": "Recipient name"
     }
   },
   "Settings": {

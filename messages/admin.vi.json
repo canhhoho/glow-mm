@@ -1290,7 +1290,8 @@
       "pick_required": "Cần in phiếu soạn (Chốt lô & In) trước khi bàn giao",
       "cost_missing": "Không bàn giao được: lô sắp xuất chưa có giá vốn. Kiểm tra phiếu nhập của lô đã ghi sổ, có giá mua và tỷ giá, rồi bàn giao lại",
       "refund_not_due": "Đơn không cần hoàn tiền (chỉ đơn chuyển khoản đã nhận tiền rồi huỷ / trả hết hàng)",
-      "refund_too_much": "Số tiền hoàn không được lớn hơn tổng đơn"
+      "refund_too_much": "Số tiền hoàn không được lớn hơn tổng đơn",
+      "edit_locked": "Đơn đã bàn giao vận chuyển hoặc đã đóng — không sửa thông tin giao nhận được"
     },
     "ret": {
       "title": "Trả hàng",
@@ -1392,6 +1393,13 @@
       "cancelHint": "Đơn đã nhận tiền: huỷ xong cần chuyển trả tiền cho khách và ghi nhận ở khối Hoàn tiền.",
       "badge": "Cần hoàn tiền",
       "filter": "Chỉ đơn cần hoàn tiền"
+    },
+    "recipientEdit": {
+      "title": "Sửa thông tin giao nhận",
+      "hint": "Sửa được đến trước khi bàn giao vận chuyển. Sửa xong in lại nhãn giao hàng nếu đã in; đơn đã xuất file VTP thì sửa cả trên hệ thống VTP.",
+      "submit": "Lưu thông tin giao nhận",
+      "saved": "Đã lưu thông tin giao nhận",
+      "name": "Tên người nhận"
     }
   },
   "Settings": {

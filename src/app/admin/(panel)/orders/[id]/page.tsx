@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Printer } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePagePermission } from "@/server/auth/session";
 import { can } from "@/server/auth/roles";
 import { isPhoneEmail } from "@/server/auth/customer-policy";
@@ -17,7 +17,9 @@ import { fmtDateTime, fmtDay, fmtInt } from "@/lib/format";
 import { isSafeInternalPath } from "@/lib/safe-path";
 import { vtpPreview } from "@/server/orders/vtp-data";
 import { VtpSingleInfo } from "@/components/admin/vtp-single-info";
-import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderRefundSection, OrderReturnSection } from "@/components/admin/order-detail";
+import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderRecipientSection, OrderRefundSection, OrderReturnSection } from "@/components/admin/order-detail";
+import { RECIPIENT_EDITABLE } from "@/server/orders/recipient";
+import { loadAddressCatalog } from "@/server/locations/locations";
 
 export default async function OrderPage({ params, searchParams }: PageProps<"/admin/orders/[id]">) {
   const user = await requirePagePermission("orders:view");
@@ -32,6 +34,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
     canAssign ? affiliateOptions() : [],
   ]);
   if (!order) notFound();
+  const canEditRecipient = RECIPIENT_EDITABLE.includes(order.status) && can(user.role, "orders:create");
+  const catalog = canEditRecipient ? await loadAddressCatalog(await getLocale()) : null;
 
   // "returned" chỉ qua form Trả hàng (kèm phiếu nhập hàng trả vào Chờ kiểm tra).
   const transitions = availableTransitions(order).filter(
@@ -188,6 +192,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           )}
         </dl>
       </Section>
+
+      {catalog && <OrderRecipientSection order={order} catalog={catalog} />}
 
       {/* 20/11/2026 (audit): Hàng + tổng tiền ngay sau khách / địa chỉ — thông tin lõi khi xác nhận / soạn đơn; phí ship, CTV xếp sau. */}
       <OrderItemsSection order={order} />

@@ -1,7 +1,9 @@
 import { RotateCcw } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { getOrderAdmin, quarantineLocations } from "@/server/orders/admin-queries";
-import { recordRefundAction, returnItemsAction } from "@/server/orders/actions";
+import { recordRefundAction, returnItemsAction, updateOrderRecipientAction } from "@/server/orders/actions";
+import type { AddressCatalog } from "@/server/locations/locations";
+import { AddressPicker } from "@/components/address-picker";
 import { assignOrderAffiliateAction, setOrderCommissionRatesAction } from "@/server/affiliates/actions";
 import type { affiliateOptions } from "@/server/affiliates/affiliates";
 import { bpToPercent, hasFixedCommission, splitCommissions } from "@/server/affiliates/commission";
@@ -63,6 +65,55 @@ export async function OrderRefundSection({ order, canRecord }: { order: Order; c
           )}
         </>
       )}
+    </Section>
+  );
+}
+
+/** P26 Đợt 2 — sửa thông tin giao nhận trước khi bàn giao (`updateOrderRecipientAction`, cùng ô kiểm với tạo đơn). */
+export async function OrderRecipientSection({ order, catalog }: { order: Order; catalog: AddressCatalog }) {
+  const t = await getTranslations("Orders");
+  return (
+    <Section title={t("recipientEdit.title")} collapsible testId="order-recipient-edit">
+      <p className="text-xs text-muted-foreground">{t("recipientEdit.hint")}</p>
+      <ActionForm action={updateOrderRecipientAction} submitLabel={t("recipientEdit.submit")} okText={t("recipientEdit.saved")} className="grid gap-3 sm:grid-cols-2">
+        <input type="hidden" name="orderId" value={order.id} />
+        <label className={fieldLabelClass}>
+          <span className="text-muted-foreground">{t("recipientEdit.name")}</span>
+          <input name="name" required maxLength={100} defaultValue={order.recipientName} className={fieldClass} />
+        </label>
+        <label className={fieldLabelClass}>
+          <span className="text-muted-foreground">{t("phone")}</span>
+          <input name="phone" type="tel" inputMode="tel" required defaultValue={order.recipientPhone} className={fieldClass} />
+        </label>
+        <label className={fieldLabelClass}>
+          <span className="text-muted-foreground">{t("phone2")}</span>
+          <input name="phone2" type="tel" inputMode="tel" defaultValue={order.recipientPhone2 ?? ""} className={fieldClass} />
+        </label>
+        <AddressPicker
+          catalog={catalog}
+          labels={{
+            state: t("state"),
+            district: t("district"),
+            township: t("township"),
+            chooseState: t("chooseState"),
+            chooseDistrict: t("chooseDistrict"),
+            chooseTownship: t("chooseTownship"),
+          }}
+          defaultTownshipId={order.townshipId}
+          name="townshipId"
+          fieldClass={fieldClass}
+          labelClass={fieldLabelClass}
+          textClass="text-muted-foreground"
+        />
+        <label className={cn(fieldLabelClass, "sm:col-span-2")}>
+          <span className="text-muted-foreground">{t("address")}</span>
+          <input name="addressLine" required minLength={3} maxLength={500} defaultValue={order.addressText} className={fieldClass} />
+        </label>
+        <label className={cn(fieldLabelClass, "sm:col-span-2")}>
+          <span className="text-muted-foreground">{t("note")}</span>
+          <input name="note" maxLength={500} defaultValue={order.note ?? ""} className={fieldClass} />
+        </label>
+      </ActionForm>
     </Section>
   );
 }

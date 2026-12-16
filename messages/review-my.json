@@ -2154,6 +2154,12 @@
     "Orders.refund.cancelHint",
     "Orders.refund.badge",
     "Orders.refund.filter",
-    "Dashboard.refundDue"
+    "Dashboard.refundDue",
+    "Orders.err.edit_locked",
+    "Orders.recipientEdit.title",
+    "Orders.recipientEdit.hint",
+    "Orders.recipientEdit.submit",
+    "Orders.recipientEdit.saved",
+    "Orders.recipientEdit.name"
   ]
 }

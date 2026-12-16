@@ -23,7 +23,9 @@ export type OrderErrorCode =
   | "invalid_affiliate"
   /** P26 Đợt 2: ghi nhận hoàn tiền cho đơn không ở trạng thái cần hoàn / số tiền vượt tổng đơn. */
   | "refund_not_due"
-  | "refund_too_much";
+  | "refund_too_much"
+  /** P26 Đợt 2: sửa thông tin giao nhận khi đơn đã bàn giao / đã đóng. */
+  | "edit_locked";
 
 export class OrderError extends Error {
   constructor(
