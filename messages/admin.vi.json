@@ -1592,9 +1592,10 @@
       "unknown": "Chưa biết hạn"
     },
     "note": "Ngừng bán khi còn < {block} ngày, cảnh báo < {warn} ngày. Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt.",
-    "reorderHint": "Nên đặt = bán/ngày × (thời gian về + số ngày cần đủ) + tồn an toàn − còn bán được. Hàng đã nhập vào kho bán đã nằm trong “còn bán được”; cột “Tồn ở vị trí khác” chỉ để xem, chưa bán được cho tới khi chuyển về kho bán.",
+    "reorderHint": "Nên đặt = bán/ngày × (thời gian về + số ngày cần đủ) + tồn an toàn − còn bán được − đang đặt (SL dự kiến nhập). Hàng đã nhập vào kho bán đã nằm trong “còn bán được”; cột “Tồn ở vị trí khác” chỉ để xem, chưa bán được cho tới khi chuyển về kho bán. Chỉ tính SP đã từng nhập hàng.",
     "other": "Tồn ở vị trí khác (chưa tính)",
-    "noteNoExpiry": "Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt."
+    "noteNoExpiry": "Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt.",
+    "planned": "Đang đặt (SL dự kiến nhập)"
   },
   "Reports": {
     "slowMoved": "Hàng bán chậm đã chuyển sang trang Cảnh báo kho.",

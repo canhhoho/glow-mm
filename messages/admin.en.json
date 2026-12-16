@@ -1592,9 +1592,10 @@
       "unknown": "Unknown expiry"
     },
     "note": "Stop selling below {block} days, warn below {warn} days. Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings.",
-    "reorderHint": "Suggested order = sales/day × (lead time + days of cover) + safety stock − sellable. Goods received into the sales warehouse are already in “sellable”; the “Stock elsewhere” column is for reference only and is not sellable until moved to the sales warehouse.",
+    "reorderHint": "Suggested order = sales/day × (lead time + days of cover) + safety stock − sellable − on order (planned receive). Goods received into the sales warehouse are already in “sellable”; the “Stock elsewhere” column is for reference only and is not sellable until moved to the sales warehouse. Only products that have been received are counted.",
     "other": "Stock elsewhere (not counted)",
-    "noteNoExpiry": "Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings."
+    "noteNoExpiry": "Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings.",
+    "planned": "On order (planned receive)"
   },
   "Reports": {
     "slowMoved": "Slow movers moved to the Stock alerts page.",

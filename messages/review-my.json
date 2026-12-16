@@ -2125,6 +2125,7 @@
     "Content.noLink",
     "Content.noLinkNotice",
     "Content.hrefHint",
-    "Alerts.noteNoExpiry"
+    "Alerts.noteNoExpiry",
+    "Alerts.planned"
   ]
 }
