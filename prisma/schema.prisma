@@ -309,8 +309,8 @@ model Product {
   /// Lần đầu đăng bán — phân biệt "đã ẩn" với "chưa từng bán"; khoá slug sau lần đăng đầu.
   firstPublishedAt DateTime?
   changeRequest    ProductChangeRequest?
-  /// QT3: hết hàng thì nhận đặt trước (mặc định bật; tắt riêng SP không muốn nhận).
-  preorderEnabled  Boolean               @default(true)
+  /// QT3: hết hàng thì nhận đặt trước. P26 (16/12/2026): mặc định TẮT — bật riêng SP chắc chắn có hàng về.
+  preorderEnabled  Boolean               @default(false)
   createdAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
   translations     ProductTranslation[]

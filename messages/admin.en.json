@@ -893,7 +893,7 @@
     },
     "block": {
       "editInfo": "Edit product details",
-      "notReceived": "Not received yet: {skus}",
+      "notReceived": "Not received yet: {skus}. Receive stock, or turn on \"Pre-order\" below to sell before the goods arrive.",
       "notReceivedPreorder": "Not received yet: {skus} — selling as pre-order (toggle in Pre-order below). Create a receipt when goods arrive.",
       "receivedAll": "Every option has a posted receipt or transfer.",
       "warehouseTitle": "No sales warehouse yet",
@@ -973,7 +973,7 @@
       "title": "Pre-order when out of stock",
       "on": "on",
       "off": "off",
-      "help": "When out of stock, customers can still order up to each variant's limit (blank = default {n} units, set in Settings). Bundles cannot be pre-ordered.",
+      "help": "Pre-order is OFF by default for new products — turn it on only for products you are sure will arrive. When on: out-of-stock items can still be ordered, up to each variant's limit (blank = default {n}, set in Settings). Combos cannot be pre-ordered.",
       "enabled": "Allow pre-orders when out of stock",
       "limit": "Limit (units)",
       "waiting": "Waiting for stock: {n} units",

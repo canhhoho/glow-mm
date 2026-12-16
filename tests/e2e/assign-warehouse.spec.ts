@@ -27,8 +27,17 @@ test("SP chưa nhập hàng: bước 2 có ô chọn kho bán; gán xong hết l
   await box.getByRole("button", { name: "Gán kho" }).click();
   await expect(page.getByTestId("assign-warehouse")).toHaveCount(0, { timeout: 15_000 });
   await expect(page.getByTestId("issue-NO_WAREHOUSE")).toHaveCount(0);
-  // 19/11/2026: chưa nhập hàng + đặt trước đang bật (mặc định) → bước "Kho bán & hàng" xong theo nhánh bán đặt trước.
+  // P26 (16/12/2026): SP mới mặc định TẮT đặt trước → chưa nhập hàng thì bước 2 còn "Cần làm"; bật đặt trước riêng SP này.
   const stepStock = page.getByTestId("product-steps").getByTestId("step-stock");
+  await expect(stepStock).toHaveAttribute("data-state", "todo");
+  const pre = page.getByTestId("preorder-settings");
+  await expect(pre.locator("summary")).toContainText("đã tắt");
+  await pre.locator("summary").click();
+  await pre.getByLabel("Cho đặt trước khi hết hàng").check();
+  await pre.getByRole("button", { name: "Lưu đặt trước" }).click();
+  await expect(pre.getByText("Đã lưu cài đặt đặt trước")).toBeVisible();
+  await page.reload();
+  // Chưa nhập hàng + đặt trước đã bật → bước "Kho bán & hàng" xong theo nhánh bán đặt trước.
   // Không còn "Cần làm" (có thể "Có lưu ý" vì SP mới chưa có khối lượng — cảnh báo không chặn).
   await expect(stepStock).toHaveAttribute("data-state", /done|warn/);
   await expect(stepStock).toContainText("Bán đặt trước (chưa có hàng)");

@@ -893,7 +893,7 @@
     },
     "block": {
       "editInfo": "Sửa thông tin sản phẩm",
-      "notReceived": "Chưa nhập hàng: {skus}",
+      "notReceived": "Chưa nhập hàng: {skus}. Nhập hàng, hoặc bật \"Đặt trước\" bên dưới nếu muốn bán trước khi hàng về.",
       "notReceivedPreorder": "Chưa nhập hàng: {skus} — đang bán đặt trước (bật/tắt ở mục Đặt trước bên dưới). Hàng về thì tạo phiếu nhập.",
       "receivedAll": "Mọi phân loại đã có phiếu nhập hoặc chuyển kho đã ghi sổ.",
       "warehouseTitle": "Chưa có kho bán",
@@ -973,7 +973,7 @@
       "title": "Đặt trước khi hết hàng",
       "on": "đang nhận",
       "off": "đã tắt",
-      "help": "Hết hàng thì khách vẫn đặt được, tối đa theo hạn mức của từng loại (để trống = mặc định {n} cái, đặt ở Cài đặt). Combo không nhận đặt trước.",
+      "help": "SP mới mặc định TẮT đặt trước — chỉ bật cho SP chắc chắn có hàng về. Khi bật: hết hàng thì khách vẫn đặt được, tối đa theo hạn mức của từng loại (để trống = mặc định {n} cái, đặt ở Cài đặt). Combo không nhận đặt trước.",
       "enabled": "Cho đặt trước khi hết hàng",
       "limit": "Hạn mức (cái)",
       "waiting": "Đang chờ hàng: {n} cái",
