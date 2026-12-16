@@ -64,7 +64,6 @@
       "back": "Selling prices",
       "empty": "No SKU selected — go back to Selling prices and tick the SKUs to price.",
       "truncated": "Only the first 200 SKUs are shown — select fewer.",
-      "unplaced": "Cannot price products without a sales warehouse yet: {skus}. Assign the warehouse in step 2 of the product page (no receipt needed).",
       "groupVnd": "{name} — imported from VN (VND formula)",
       "groupMmk": "{name} — bought in Myanmar (MMK prices)",
       "noRate": "No exchange rate yet — add one first.",
@@ -102,7 +101,8 @@
       "currentPurchase": "Current purchase price",
       "colProfitMmk": "Profit (MMK)",
       "formulaMmk": "Myanmar warehouse: MMK selling price = MMK purchase price + MMK profit + affiliate commission, rounded up to a multiple of {round} MMK. No exchange rate; no shipping (customers pay local delivery).",
-      "incompleteMmk": "Fill in purchase price, profit, commission"
+      "incompleteMmk": "Fill in purchase price, profit, commission",
+      "unplacedLead": "{count} SKUs have no sales warehouse yet, so they cannot be priced. Click a SKU to open the product (Stock & receiving tab) and assign a warehouse:"
     }
   },
   "Nav": {
@@ -855,9 +855,9 @@
     "newCombo": "New combo",
     "created": "Product created. Next, step 2: receive stock.",
     "create": {
-      "stockTitle": "Warehouse & purchase price (optional)",
-      "stockHint": "Same as the Warehouse / Purchase price / Planned quantity columns of the Excel file. Leave empty to set them in step 2 on the product page. Planned quantity creates no document and does not change stock — receipts prefill it.",
-      "noWarehouse": "— Choose later —",
+      "stockTitle": "Sales warehouse & purchase price",
+      "stockHint": "Sales warehouse is required (it decides VND or MMK purchase price and where goods are received). Purchase price / planned quantity are optional — same as the Excel columns. Planned quantity does not create a receipt or change stock — the receipt form suggests it.",
+      "noWarehouse": "— Choose a sales warehouse —",
       "variantCol": "Variant",
       "comboTitle": "New combo",
       "intro": "Step 1/5 — basic details only. Price, images, description and visibility come in later steps on the product page.",

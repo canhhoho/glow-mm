@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { clearProductWarehouse, login, pickCreateWarehouse } from "./helpers";
 
 // 18/11/2026: SP chưa nhập hàng → gán kho bán ngay ở bước 2 trang SP (để bán đặt trước), không phải sang danh sách "Đổi kho".
 test("SP chưa nhập hàng: bước 2 có ô chọn kho bán; gán xong hết lỗi 'Chưa có kho bán'", async ({ page }) => {
@@ -10,9 +10,12 @@ test("SP chưa nhập hàng: bước 2 có ô chọn kho bán; gán xong hết l
   await form.getByRole("textbox", { name: "Tên sản phẩm", exact: true }).fill(`Đặt trước E2E ${tag}`);
   await form.getByRole("combobox", { name: "Thương hiệu", exact: true }).fill(`E2E Brand ${tag}`);
   await form.getByRole("combobox", { name: "Danh mục", exact: true }).selectOption({ index: 1 });
+  await pickCreateWarehouse(form);
   await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/?]+\?created=1$/);
   const productId = new URL(page.url()).pathname.split("/").pop()!;
+  // P26: form bắt buộc kho bán → dựng SP chưa có kho như khi nhập Excel không có cột Kho.
+  await clearProductWarehouse(productId);
 
   await page.goto(`/admin/products/${productId}?tab=stock`);
   const box = page.getByTestId("assign-warehouse");

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import { login } from "./helpers";
+import { login, pickCreateWarehouse } from "./helpers";
 
 // Đợt 3: chi tiết SP = đầu trang + 4 tab theo URL + điều kiện đăng bán; SP ngừng kinh doanh không có lối tắt ngõ cụt.
 
@@ -46,6 +46,7 @@ test("SP ngừng kinh doanh: banner + Khôi phục, không có Nhập hàng / đ
   await form.getByRole("textbox", { name: "Tên sản phẩm", exact: true }).fill(`Lưu trữ E2E ${tag}`);
   await form.getByRole("combobox", { name: "Thương hiệu", exact: true }).fill(`E2E Brand ${tag}`);
   await form.getByRole("combobox", { name: "Danh mục", exact: true }).selectOption({ index: 1 });
+  await pickCreateWarehouse(form);
   await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/?]+\?created=1$/);
   const productId = new URL(page.url()).pathname.split("/").pop()!;

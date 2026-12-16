@@ -64,7 +64,6 @@
       "back": "Giá bán",
       "empty": "Chưa chọn SKU nào — quay lại trang Giá bán và tick các SKU cần đặt giá.",
       "truncated": "Chỉ hiện 200 SKU đầu tiên — chọn ít SKU hơn.",
-      "unplaced": "Chưa đặt giá được cho SP chưa có kho bán: {skus}. Gán kho bán ở bước 2 trang sản phẩm (không cần nhập hàng).",
       "groupVnd": "{name} — hàng nhập VN (công thức VND)",
       "groupMmk": "{name} — hàng mua tại Myanmar (giá MMK)",
       "noRate": "Chưa có tỷ giá — thêm tỷ giá trước.",
@@ -102,7 +101,8 @@
       "currentPurchase": "Giá mua hiện tại",
       "colProfitMmk": "Lãi (MMK)",
       "formulaMmk": "Kho mua tại Myanmar: Giá bán MMK = giá mua MMK + lãi MMK + CTV, làm tròn lên bội số {round} MMK. Không dùng tỷ giá; không có vận chuyển (khách tự trả phí chở nội địa).",
-      "incompleteMmk": "Điền giá mua, lãi, CTV"
+      "incompleteMmk": "Điền giá mua, lãi, CTV",
+      "unplacedLead": "{count} SKU chưa có kho bán nên chưa đặt giá được. Bấm từng SKU để mở trang sản phẩm (tab Tồn & nhập hàng) và gán kho bán:"
     }
   },
   "Nav": {
@@ -855,9 +855,9 @@
     "newCombo": "Tạo combo",
     "created": "Đã tạo sản phẩm. Làm tiếp bước 2: nhập kho.",
     "create": {
-      "stockTitle": "Kho bán & giá mua (không bắt buộc)",
-      "stockHint": "Giống cột Kho bán / Giá mua / SL dự kiến nhập của file Excel. Để trống thì làm ở bước 2 trên trang sản phẩm. SL dự kiến nhập không tạo phiếu, không đổi tồn — phiếu nhập kho gợi ý sẵn số này.",
-      "noWarehouse": "— Chọn sau —",
+      "stockTitle": "Kho bán & giá mua",
+      "stockHint": "Kho bán bắt buộc (quyết định giá mua theo VND hay MMK và hàng nhập vào kho nào). Giá mua / SL dự kiến nhập không bắt buộc — giống cột của file Excel. SL dự kiến nhập không tạo phiếu, không đổi tồn — phiếu nhập kho gợi ý sẵn số này.",
+      "noWarehouse": "— Chọn kho bán —",
       "variantCol": "Phân loại",
       "comboTitle": "Tạo combo",
       "intro": "Bước 1/5 — chỉ cần thông tin cơ bản. Giá, ảnh, mô tả và hiển thị làm ở các bước sau trên trang sản phẩm.",
