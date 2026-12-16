@@ -96,8 +96,8 @@ export function TrackingImportForm() {
             return (
               <tr key={r.line} data-testid="tracking-row">
                 <Td className="tabular-nums">{r.line}</Td>
-                <Td label={t("colCode")} className="font-mono text-xs">{r.code}</Td>
-                <Td label={t("colTracking")} className="font-mono text-xs">{r.trackingNo}</Td>
+                <Td label={t("colCode")}><span className="font-mono text-xs">{r.code}</span></Td>
+                <Td label={t("colTracking")}><span className="font-mono text-xs">{r.trackingNo}</span></Td>
                 <Td label={t("colAction")} className={cn(r.action === "error" && "text-destructive")}>
                   {result ? (result.ok ? t(`done.${result.action!}`) : <span className="text-destructive">{result.message}</span>) : actionText(r)}
                 </Td>

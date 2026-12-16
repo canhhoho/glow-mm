@@ -30,6 +30,7 @@ test("sửa giao nhận trước bàn giao → nhập mã vận đơn hàng lo�
   await edit.locator("summary").click();
   await edit.getByLabel("Tên người nhận").fill("Ops Khach Moi");
   await edit.getByLabel("Ghi chú").fill("Gọi trước 30 phút");
+  await edit.screenshot({ path: "test-results/screens/order-recipient-edit.png" });
   await edit.getByRole("button", { name: "Lưu thông tin giao nhận" }).click();
   await expect(edit.getByText("Đã lưu thông tin giao nhận")).toBeVisible();
   await page.reload();
