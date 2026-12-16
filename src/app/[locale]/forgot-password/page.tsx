@@ -7,7 +7,8 @@ import type { StoreLocale } from "@/i18n/routing";
 import { localePrefix } from "@/lib/site";
 import { emailAuthEnabled } from "@/lib/env";
 import { AuthCard } from "@/components/store/auth-card";
-import { ForgotPasswordForm, PhoneResetRequestForm } from "@/components/store/auth-forms";
+import { ForgotPasswordForm } from "@/components/store/auth-forms";
+import { ContactLinks } from "@/components/store/contact-links";
 import { PageSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -21,8 +22,8 @@ export default function ForgotPasswordPage(props: PageProps<"/[locale]/forgot-pa
 }
 
 /**
- * Quên mật khẩu: khách nhập SĐT + mật khẩu mới → yêu cầu chờ cửa hàng xác nhận trên web admin (luôn có).
- * Khi bật gửi email (P14b) còn thêm cách gửi link đặt lại qua email.
+ * Quên mật khẩu — P26 Q1 (16/12/2026): không còn tự đổi bằng SĐT. Trang hướng dẫn nhắn cửa hàng (nút Viber/Messenger
+ * nếu có cấu hình); admin xác minh rồi đặt mật khẩu tạm. Khi bật gửi email (P14b) vẫn có link đặt lại qua email.
  */
 async function ForgotContent({ params }: PageProps<"/[locale]/forgot-password">) {
   const { locale } = (await params) as { locale: StoreLocale };
@@ -33,7 +34,8 @@ async function ForgotContent({ params }: PageProps<"/[locale]/forgot-password">)
   const t = await getTranslations({ locale, namespace: "Auth" });
   return (
     <AuthCard title={t("forgotTitle")} intro={t("forgotPhoneIntro")}>
-      <PhoneResetRequestForm />
+      <p className="text-sm" data-testid="forgot-contact">{t("forgotContact")}</p>
+      <ContactLinks locale={locale} />
       {emailOn && (
         <details className="rounded-lg border border-border p-3">
           <summary className="min-h-11 cursor-pointer content-center text-sm text-accent-foreground">{t("forgotByEmail")}</summary>

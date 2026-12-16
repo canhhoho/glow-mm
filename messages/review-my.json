@@ -97,7 +97,6 @@
     "Auth.registerTitle",
     "Auth.registerWithEmail",
     "Auth.resetDone",
-    "Auth.resetRequested",
     "Auth.resetTitle",
     "Auth.savePassword",
     "Auth.sendLink",
@@ -105,7 +104,6 @@
     "Auth.signInLink",
     "Auth.submitLogin",
     "Auth.submitRegister",
-    "Auth.submitResetRequest",
     "Auth.verified",
     "Cart.preorderLimit",
     "Cart.preorderLine",
@@ -200,7 +198,8 @@
     "Search.allProducts",
     "Search.backHome",
     "Search.clearFilters",
-    "Track.tooMany"
+    "Track.tooMany",
+    "Auth.forgotContact"
   ],
   "admin": [
     "Affiliates.access",
