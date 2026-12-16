@@ -56,6 +56,10 @@ test("admin: tạo CTV, gán vào đơn, đơn hoàn tất rồi ghi nhận chi 
   await expect(page.getByTestId("order-status")).toContainText("Đang giao");
   await page.getByRole("button", { name: "Giao thành công · Đã thu tiền" }).click();
   await expect(page.getByTestId("order-status")).toContainText("Hoàn tất");
+  // Q4 (P26): đơn COD chỉ tính hoa hồng đến hạn khi tiền COD đã đối soát về cửa hàng.
+  await page.getByLabel("Mã giao dịch / bảng đối soát").fill("VTP-E2E");
+  await page.getByRole("button", { name: "Xác nhận tiền đã về cửa hàng" }).click();
+  await expect(page.getByText("Đã ghi nhận đối soát COD")).toBeVisible();
 
   // Hạn giữ 0 ngày → hoa hồng đến hạn ngay; ghi nhận chi trả.
   await setHoldDays(page, 0);

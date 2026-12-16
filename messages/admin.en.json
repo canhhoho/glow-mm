@@ -1419,7 +1419,7 @@
         "salesWindowDays": "Sales velocity window (last days)"
       },
       "affiliate": {
-        "holdDays": "Commission becomes payable after order completion (days)",
+        "holdDays": "Commission becomes payable after order completion (days; COD orders also wait for reconciliation)",
         "uplineRateBp": "Upline share of their recruits' orders (%)",
         "defaultRateBp": "Default sales commission for new affiliates (%)"
       },
@@ -1966,7 +1966,7 @@
     "statPending": "Pending commission",
     "statPayable": "Payable",
     "statPaid": "Paid",
-    "holdHint": "Commission becomes payable {days} days after the order is completed (see Settings).",
+    "holdHint": "Commission becomes payable {days} days after the order is completed (see Settings). COD orders also need the COD money reconciled.",
     "due": "Payable now",
     "dueEmpty": "Nothing payable yet.",
     "dueSummary": "{count} orders · total {amount} MMK",
@@ -2143,7 +2143,7 @@
     "payoutInfoHint": "To change your payout details, contact the shop.",
     "accountTitle": "Account",
     "orderCreated": "Order created. The shop will call the customer to confirm.",
-    "holdHint": "Commission becomes payable {days} days after the order is completed (the return window).",
+    "holdHint": "Commission becomes payable {days} days after the order is completed (the return window). Cash-on-delivery orders become payable once the COD money reaches the shop.",
     "join": {
       "title": "Become an affiliate",
       "subtitle": "Open the invite link an affiliate sent you to sign up.",

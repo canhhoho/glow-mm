@@ -53,6 +53,10 @@ test("tuyến dưới: đơn của CTV cấp dưới → cấp trên thấy hoa 
   await expect(page.getByTestId("order-status")).toContainText("Đang giao");
   await page.getByRole("button", { name: "Giao thành công · Đã thu tiền" }).click();
   await expect(page.getByTestId("order-status")).toContainText("Hoàn tất");
+  // Q4 (P26): đơn COD chỉ tính hoa hồng đến hạn khi tiền COD đã đối soát về cửa hàng.
+  await page.getByLabel("Mã giao dịch / bảng đối soát").fill("VTP-E2E");
+  await page.getByRole("button", { name: "Xác nhận tiền đã về cửa hàng" }).click();
+  await expect(page.getByText("Đã ghi nhận đối soát COD")).toBeVisible();
 
   await setHoldDays(page, 0);
   try {

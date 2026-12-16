@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/server/orders/state-machine";
+import type { OrderStatus, PaymentMethod } from "@/server/orders/state-machine";
 
 /**
  * Hoa hồng CTV (P10) — hàm thuần, tính lại mỗi lần xem (không lưu sẵn).
@@ -6,7 +6,9 @@ import type { OrderStatus } from "@/server/orders/state-machine";
  * - Hoa hồng người bán = Σ (SL − SL trả) × mức cố định của dòng (chốt lúc gắn CTV, theo biến thể)
  *   + floor(tiền hàng các dòng không có mức cố định × % chốt trên đơn); % tính bằng phần vạn (1000 = 10%).
  * - Hoa hồng tầng trên luôn = floor(toàn bộ căn cứ × % tầng trên), không theo mức cố định của SP.
- * - Trạng thái: `pending` (đơn chưa xong / còn trong hạn giữ), `payable` (đã qua hạn giữ), `void` (huỷ / trả trước khi xong).
+ * - Trạng thái: `pending` (đơn chưa xong / còn trong hạn giữ / COD chưa đối soát), `payable` (đã qua hạn giữ), `void` (huỷ / trả trước khi xong).
+ * - Q4 (P26 16/12/2026): đơn COD hoàn tất chỉ đến hạn khi tiền COD đã đối soát về cửa hàng (`codRemittedAt`)
+ *   VÀ đã qua hạn giữ; đơn chuyển khoản giữ như cũ.
  * - Còn phải trả = hoa hồng − đã trả cho đơn đó; có thể âm (khách trả hàng sau khi đã chi) → trừ vào kỳ sau.
  */
 
@@ -26,6 +28,9 @@ export type CommissionItem = {
 export type CommissionOrder = {
   status: OrderStatus;
   completedAt: Date | null;
+  paymentMethod: PaymentMethod;
+  /** Thời điểm đối soát tiền COD về cửa hàng (null = chưa về). */
+  codRemittedAt: Date | null;
   commissionRateBp: number | null;
   items: CommissionItem[];
   /** Tổng các dòng chi trả đã ghi cho đơn này. */
@@ -81,11 +86,13 @@ export function hasFixedCommission(items: CommissionItem[]): boolean {
 }
 
 export function commissionState(
-  o: Pick<CommissionOrder, "status" | "completedAt">,
+  o: Pick<CommissionOrder, "status" | "completedAt" | "paymentMethod" | "codRemittedAt">,
   opts: { now: Date; holdDays: number },
 ): CommissionState {
   if (o.status === "CANCELLED") return "void";
   if (!o.completedAt) return o.status === "RETURNED" ? "void" : "pending";
+  // Q4: đơn COD hoàn tất mà tiền chưa về cửa hàng → chưa đến hạn (đơn trả hàng giữ như cũ để phần thu hồi không bị treo).
+  if (o.status === "COMPLETED" && o.paymentMethod === "COD" && !o.codRemittedAt) return "pending";
   return o.completedAt.getTime() + opts.holdDays * DAY_MS <= opts.now.getTime() ? "payable" : "pending";
 }
 

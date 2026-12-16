@@ -1419,7 +1419,7 @@
         "salesWindowDays": "Tính tốc độ bán trong (ngày gần nhất)"
       },
       "affiliate": {
-        "holdDays": "Hoa hồng đến hạn sau khi đơn hoàn thành (ngày)",
+        "holdDays": "Hoa hồng đến hạn sau khi đơn hoàn thành (ngày; đơn COD còn chờ đối soát tiền)",
         "uplineRateBp": "Cấp trên hưởng trên đơn của CTV mình tuyển (%)",
         "defaultRateBp": "% bán hàng mặc định khi duyệt CTV mới (%)"
       },
@@ -1966,7 +1966,7 @@
     "statPending": "Hoa hồng chờ",
     "statPayable": "Đến hạn trả",
     "statPaid": "Đã trả",
-    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (chỉnh ở Cài đặt).",
+    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (chỉnh ở Cài đặt). Đơn COD còn phải đối soát tiền COD về cửa hàng.",
     "due": "Đến hạn trả",
     "dueEmpty": "Chưa có hoa hồng đến hạn.",
     "dueSummary": "{count} đơn · tổng {amount} MMK",
@@ -2143,7 +2143,7 @@
     "payoutInfoHint": "Muốn đổi thông tin nhận tiền, liên hệ shop.",
     "accountTitle": "Tài khoản",
     "orderCreated": "Đã tạo đơn. Shop sẽ gọi khách xác nhận.",
-    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (thời gian khách đổi trả).",
+    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (thời gian khách đổi trả). Đơn thu tiền khi nhận hàng (COD) đến hạn sau khi tiền COD đã về cửa hàng.",
     "join": {
       "title": "Đăng ký làm cộng tác viên",
       "subtitle": "Mở link mời do CTV gửi để đăng ký.",

@@ -307,6 +307,8 @@ const orderForCommission = {
   completedAt: true,
   status: true,
   paymentStatus: true,
+  paymentMethod: true,
+  codRemittedAt: true,
   recipientName: true,
   recipientPhone: true,
   recipientPhone2: true,
