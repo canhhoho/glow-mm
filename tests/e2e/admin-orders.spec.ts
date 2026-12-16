@@ -64,6 +64,8 @@ test("đơn thủ công (Facebook, COD): tạo → xác nhận → bàn giao (FE
   await page.goto(orderUrl);
   await expectStatus(page, "Chuẩn bị giao");
   await expectStatus(page, "Chưa trả");
+  // P26 Đợt 2: xuất file xong đơn được đánh dấu "Đã xuất VTP" (lần xuất sau không chọn sẵn).
+  await expectStatus(page, "Đã xuất VTP");
 
   // Danh sách: tìm theo mã đơn.
   await page.goto(`/admin/orders?q=${code}`);

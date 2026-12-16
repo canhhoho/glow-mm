@@ -1400,7 +1400,8 @@
       "submit": "Lưu thông tin giao nhận",
       "saved": "Đã lưu thông tin giao nhận",
       "name": "Tên người nhận"
-    }
+    },
+    "vtpExported": "Đã xuất VTP"
   },
   "Settings": {
     "description": "Quản lý tài khoản và các thiết lập vận hành của cửa hàng.",
@@ -2345,7 +2346,9 @@
     "copied": "Đã sao chép",
     "copyFallback": "Chọn nội dung trong ô rồi nhấn Ctrl+C để sao chép.",
     "downloadInfo": "Tải thông tin đơn (.txt)",
-    "payerFromOrder": "Theo từng đơn đã lưu"
+    "payerFromOrder": "Theo từng đơn đã lưu",
+    "exportedAt": "Đã xuất VTP {time}",
+    "exportedHint": "{count} đơn đã xuất file VTP trước đây nên không được chọn sẵn — tick nếu cần xuất lại."
   },
   "Cod": {
     "review": "Mở đối soát",

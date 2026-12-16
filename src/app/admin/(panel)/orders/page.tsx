@@ -170,6 +170,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
               <div className="flex flex-col items-start gap-1">
                 <OrderStatusBadge status={o.status} />
                 {o.overdue && <Badge tone="danger">{t("overdue")}</Badge>}
+                {o.vtpExportedAt && PREPARING_STATUSES.some((s) => s === o.status) && <Badge>{t("vtpExported")}</Badge>}
               </div>
             </Td>
           </tr>

@@ -2160,6 +2160,9 @@
     "Orders.recipientEdit.hint",
     "Orders.recipientEdit.submit",
     "Orders.recipientEdit.saved",
-    "Orders.recipientEdit.name"
+    "Orders.recipientEdit.name",
+    "VtpExport.exportedAt",
+    "VtpExport.exportedHint",
+    "Orders.vtpExported"
   ]
 }

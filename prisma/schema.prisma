@@ -1051,6 +1051,8 @@ model Order {
   refundedAt        DateTime?
   refundedMmk       Int?
   refundNote        String?
+  /// P26 Đợt 2: lần cuối đơn được xuất vào file VTP (trang Xuất VTP chỉ chọn sẵn đơn chưa xuất).
+  vtpExportedAt     DateTime?
   /// Thời điểm chuyển sang COMPLETED — mốc tính hạn giữ hoa hồng CTV.
   completedAt       DateTime?
   createdById       String?

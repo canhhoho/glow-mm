@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveVtpAddress } from "@/server/orders/vtp-data";
 
-const mocks = vi.hoisted(() => ({ user: vi.fn(), orders: vi.fn(), workbook: vi.fn() }));
+const mocks = vi.hoisted(() => ({ user: vi.fn(), orders: vi.fn(), workbook: vi.fn(), mark: vi.fn() }));
 vi.mock("@/server/auth/session", () => ({ getStaffUser: mocks.user }));
-vi.mock("@/server/orders/vtp-queries", () => ({ vtpOrders: mocks.orders }));
+vi.mock("@/server/orders/vtp-queries", () => ({ vtpOrders: mocks.orders, markVtpExported: mocks.mark }));
 vi.mock("@/server/orders/vtp-workbook", () => ({ createVtpWorkbook: mocks.workbook }));
 import { POST } from "@/app/api/admin/orders/vtp-export/route";
 
@@ -39,12 +39,15 @@ describe("API xuất VTP", () => {
     expect(response.headers.get("Content-Type")).toContain("spreadsheetml.sheet");
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(mocks.workbook.mock.calls[0][0][0].slice(9, 12)).toEqual([100, 50000, 50000]);
+    // P26 Đợt 2: xuất xong đánh dấu đơn đã xuất VTP.
+    expect(mocks.mark).toHaveBeenCalledWith(["one"], "staff");
   });
 
   it("chặn đơn không còn chuẩn bị giao hoặc ID trùng", async () => {
     mocks.orders.mockResolvedValue([]);
     expect((await request()).status).toBe(409);
     expect(mocks.workbook).not.toHaveBeenCalled();
+    expect(mocks.mark).not.toHaveBeenCalled();
     expect((await request({ ...body, orders: [selection, selection] })).status).toBe(400);
   });
 

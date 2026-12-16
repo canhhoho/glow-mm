@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getStaffUser } from "@/server/auth/session";
 import { can } from "@/server/auth/roles";
 import { yangonDayKey } from "@/lib/time";
-import { vtpOrders } from "@/server/orders/vtp-queries";
+import { markVtpExported, vtpOrders } from "@/server/orders/vtp-queries";
 import { vtpRow } from "@/server/orders/vtp-data";
 import { createVtpWorkbook } from "@/server/orders/vtp-workbook";
 
@@ -25,6 +25,8 @@ export async function POST(request: Request) {
     const byId = new Map(orders.map((o) => [o.id, o]));
     const rows = input.data.orders.map((o, index) => vtpRow(byId.get(o.id)!, { ...input.data, ...o }, index));
     const bytes = await createVtpWorkbook(rows);
+    // P26 Đợt 2: đánh dấu đã xuất để lần sau không chọn lại (vẫn chọn tay được nếu cần xuất lại).
+    await markVtpExported(ids, user.id);
     return new Response(new Uint8Array(bytes), { headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="VTP-orders-${yangonDayKey(new Date())}.xlsx"`,

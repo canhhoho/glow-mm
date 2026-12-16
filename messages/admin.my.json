@@ -1400,7 +1400,8 @@
       "submit": "ပို့ဆောင်ရေး အချက်အလက် သိမ်းရန်",
       "saved": "ပို့ဆောင်ရေး အချက်အလက် သိမ်းပြီး",
       "name": "လက်ခံသူအမည်"
-    }
+    },
+    "vtpExported": "VTP သို့ ထုတ်ပြီး"
   },
   "Settings": {
     "description": "အကောင့်များနှင့် ဆိုင်လည်ပတ်မှု ဆက်တင်များကို စီမံရန်။",
@@ -2345,7 +2346,9 @@
     "copied": "ကူးယူပြီး",
     "copyFallback": "Select the field value and press Ctrl+C to copy.",
     "downloadInfo": "Download order information (.txt)",
-    "payerFromOrder": "အော်ဒါအလိုက် သိမ်းထားသော ပို့ခပေးသူ"
+    "payerFromOrder": "အော်ဒါအလိုက် သိမ်းထားသော ပို့ခပေးသူ",
+    "exportedAt": "VTP သို့ ထုတ်ပြီး {time}",
+    "exportedHint": "အော်ဒါ {count} ခုကို VTP ဖိုင်သို့ ယခင်က ထုတ်ပြီးဖြစ်၍ ကြိုမရွေးထားပါ — ပြန်ထုတ်ရန် လိုလျှင် အမှန်ခြစ်ပါ။"
   },
   "Cod": {
     "review": "တိုက်စစ်ရန်",

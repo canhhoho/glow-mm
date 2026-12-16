@@ -86,6 +86,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
         <PaymentStatusBadge status={order.paymentStatus} />
         {order.overdue && <Badge tone="danger">{t("overdue")}</Badge>}
         {order.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
+        {order.vtpExportedAt && <Badge>{`${t("vtpExported")} · ${fmtDateTime(order.vtpExportedAt)}`}</Badge>}
       </div>
       {/* Hành động tiếp theo hợp lệ (chuyển trạng thái) nằm ngay dưới trạng thái, trước các khối thông tin. */}
       {/* Đơn hoàn tất chỉ còn trả hàng → không hiện "Không còn thao tác nào" ngay trên form Trả hàng. */}

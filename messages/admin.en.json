@@ -1400,7 +1400,8 @@
       "submit": "Save delivery details",
       "saved": "Delivery details saved",
       "name": "Recipient name"
-    }
+    },
+    "vtpExported": "Exported to VTP"
   },
   "Settings": {
     "description": "Manage accounts and store operating preferences.",
@@ -2345,7 +2346,9 @@
     "copied": "Copied",
     "copyFallback": "Select the field value and press Ctrl+C to copy.",
     "downloadInfo": "Download order information (.txt)",
-    "payerFromOrder": "Use saved payer per order"
+    "payerFromOrder": "Use saved payer per order",
+    "exportedAt": "Exported to VTP {time}",
+    "exportedHint": "{count} orders were already exported to VTP, so they are not preselected — tick them if you need to export again."
   },
   "Cod": {
     "review": "Review",
