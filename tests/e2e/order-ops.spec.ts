@@ -82,7 +82,8 @@ test("đơn chuyển khoản đã nhận tiền rồi huỷ → cần hoàn ti�
   await refund.getByLabel("Ghi chú (kênh, mã giao dịch)").fill("KBZPay E2E");
   page.once("dialog", (d) => d.accept());
   await refund.getByRole("button", { name: "Ghi nhận đã hoàn tiền" }).click();
-  await expect(refund.getByText("Đã ghi nhận hoàn tiền")).toBeVisible();
+  // Lưu xong form được thay bằng dòng kết quả.
+  await expect(refund).toContainText("Đã hoàn");
   await page.screenshot({ path: "test-results/screens/order-refund.png", fullPage: true });
   await page.reload();
   await expect(page.getByTestId("order-refund")).toContainText("KBZPay E2E");

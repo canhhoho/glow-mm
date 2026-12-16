@@ -56,7 +56,8 @@ test("tuyến dưới: đơn của CTV cấp dưới → cấp trên thấy hoa 
   // Q4 (P26): đơn COD chỉ tính hoa hồng đến hạn khi tiền COD đã đối soát về cửa hàng.
   await page.getByLabel("Mã giao dịch / bảng đối soát").fill("VTP-E2E");
   await page.getByRole("button", { name: "Xác nhận tiền đã về cửa hàng" }).click();
-  await expect(page.getByText("Đã ghi nhận đối soát COD")).toBeVisible();
+  // Lưu xong form đối soát biến mất (đơn đã đối soát) → kiểm trạng thái thay vì câu báo thành công.
+  await expect(page.getByRole("region", { name: "Đối soát tiền COD" })).toContainText("Đã về cửa hàng");
 
   await setHoldDays(page, 0);
   try {

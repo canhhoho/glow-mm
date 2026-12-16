@@ -1444,7 +1444,7 @@
         "salesWindowDays": "Tính tốc độ bán trong (ngày gần nhất)"
       },
       "affiliate": {
-        "holdDays": "Hoa hồng đến hạn sau khi đơn hoàn thành (ngày; đơn COD còn chờ đối soát tiền)",
+        "holdDays": "Hoa hồng đến hạn sau khi đơn hoàn thành (ngày)",
         "uplineRateBp": "Cấp trên hưởng trên đơn của CTV mình tuyển (%)",
         "defaultRateBp": "% bán hàng mặc định khi duyệt CTV mới (%)"
       },

@@ -1444,7 +1444,7 @@
         "salesWindowDays": "Sales velocity window (last days)"
       },
       "affiliate": {
-        "holdDays": "Commission becomes payable after order completion (days; COD orders also wait for reconciliation)",
+        "holdDays": "Commission becomes payable after order completion (days)",
         "uplineRateBp": "Upline share of their recruits' orders (%)",
         "defaultRateBp": "Default sales commission for new affiliates (%)"
       },
