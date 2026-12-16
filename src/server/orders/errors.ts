@@ -20,7 +20,10 @@ export type OrderErrorCode =
   | "invalid_file"
   | "proof_not_allowed"
   | "checkout_disabled"
-  | "invalid_affiliate";
+  | "invalid_affiliate"
+  /** P26 Đợt 2: ghi nhận hoàn tiền cho đơn không ở trạng thái cần hoàn / số tiền vượt tổng đơn. */
+  | "refund_not_due"
+  | "refund_too_much";
 
 export class OrderError extends Error {
   constructor(

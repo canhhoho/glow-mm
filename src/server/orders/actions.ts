@@ -19,6 +19,7 @@ import { transitionOrder } from "./transitions";
 import { remitCod, settleCodException } from "./cod";
 import { setShippingPayer } from "./shipping-payer";
 import { updateTracking } from "./tracking";
+import { recordRefund } from "./refunds";
 
 /** Server Action cho admin đơn hàng. Quyền luôn kiểm ở đây (requirePermission) và lần nữa trong domain. */
 
@@ -98,6 +99,19 @@ export async function setShippingPayerAction(_prev: ActionState, formData: FormD
     revalidatePath("/admin/orders/export");
     return { ok: "saved" };
   } catch (e) { return { error: await message(e) }; }
+}
+
+/** P26 Đợt 2: ghi nhận đã hoàn tiền cho khách (đơn chuyển khoản đã thu rồi huỷ / trả hết hàng). */
+export async function recordRefundAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const orderId = String(formData.get("orderId"));
+  try {
+    const user = await requirePermission("orders:confirm-payment");
+    await recordRefund(Object.fromEntries(formData), { userId: user.id, role: user.role });
+  } catch (e) { return { error: await message(e) }; }
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  return { ok: "refunded" };
 }
 
 export async function transitionOrderAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

@@ -1047,6 +1047,10 @@ model Order {
   codRemittanceRef  String?
   codAdjustmentMmk  Int?
   codSettlementNote String?
+  /// P26 Đợt 2: hoàn tiền cho khách (đơn chuyển khoản đã thu rồi huỷ / trả hết hàng) — ghi nhận tay ở trang đơn.
+  refundedAt        DateTime?
+  refundedMmk       Int?
+  refundNote        String?
   /// Thời điểm chuyển sang COMPLETED — mốc tính hạn giữ hoa hồng CTV.
   completedAt       DateTime?
   createdById       String?

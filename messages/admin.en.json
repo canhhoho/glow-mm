@@ -308,7 +308,8 @@
       "reviewHint": "Check readiness and approve",
       "publish": "Publish",
       "publishHint": "Show the product on the website"
-    }
+    },
+    "refundDue": "Refunds due"
   },
   "Role": {
     "ADMIN": "Administrator",
@@ -1287,7 +1288,9 @@
       "invalid_form": "Order details are invalid — check the fields",
       "pick_mismatch": "The pick slip no longer matches (lot short / past cut-off or order changed) — reprint the pick slip",
       "pick_required": "Print the pick slip (Lock lots & print) before handover",
-      "cost_missing": "Cannot hand over: the lot to be issued has no cost yet. Check that the lot's receipt is posted with a purchase price and exchange rate, then hand over again"
+      "cost_missing": "Cannot hand over: the lot to be issued has no cost yet. Check that the lot's receipt is posted with a purchase price and exchange rate, then hand over again",
+      "refund_not_due": "This order does not need a refund (only paid bank-transfer orders that were cancelled / fully returned)",
+      "refund_too_much": "Refund amount cannot exceed the order total"
     },
     "ret": {
       "title": "Return items",
@@ -1376,7 +1379,20 @@
     "preorderHint": "Pre-order, no stock reserved yet. Once stock is available, click \"Stock arrived — move to processing\" to reserve it and handle it like a new order. Stock held for a pre-order does not expire (the system will not auto-cancel) — remember to call the customer to confirm.",
     "preorderTag": "Pre-order",
     "estimatedCostShipped": "Handed over. Note: {count} lot(s) shipped with an estimated cost — the order's profit is provisional until the actual cost is known.",
-    "estimatedCostOrders": "{count} order(s) shipped lots with an estimated cost — profit is provisional."
+    "estimatedCostOrders": "{count} order(s) shipped lots with an estimated cost — profit is provisional.",
+    "refund": {
+      "title": "Refund",
+      "due": "This order was paid by bank transfer but has been cancelled / returned — transfer the money back to the customer, then record it here.",
+      "amount": "Amount refunded (MMK)",
+      "note": "Note (channel, transaction ID)",
+      "submit": "Record refund",
+      "confirm": "Confirm the money has been transferred back to the customer?",
+      "saved": "Refund recorded",
+      "done": "Refunded {amount} MMK · {time} · {note}",
+      "cancelHint": "This order is paid: after cancelling, refund the customer and record it in the Refund section.",
+      "badge": "Refund needed",
+      "filter": "Refund needed only"
+    }
   },
   "Settings": {
     "description": "Manage accounts and store operating preferences.",

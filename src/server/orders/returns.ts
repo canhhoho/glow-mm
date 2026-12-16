@@ -80,12 +80,16 @@ export async function returnItems(orderId: string, raw: unknown, actor: { userId
         { now },
       );
 
-      const after = await tx.orderItem.findMany({ where: { orderId: order.id }, select: { qty: true, returnedQty: true } });
+      const after = await tx.orderItem.findMany({ where: { orderId: order.id }, select: { qty: true, returnedQty: true, unitPriceMmk: true } });
       const fullyReturned = after.every((i) => i.returnedQty >= i.qty);
       const note = `Trả hàng ${summary.join(", ")} — ${input.reason}${input.refunded ? " (đã hoàn tiền)" : ""}`;
       if (fullyReturned) {
         await transitionInTx(tx, order.id, "returned", actor, { note }, { now, blockDays, viaReturn: true });
-        if (input.refunded) await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED" } });
+        // P26 Đợt 2: cùng các cột với ghi nhận hoàn tiền ở trang đơn (`refunds.ts`) — số tiền = tiền hàng đã trả lại.
+        if (input.refunded) {
+          const refundedMmk = after.reduce((s, i) => s + i.returnedQty * i.unitPriceMmk, 0);
+          await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "REFUNDED", refundedAt: now, refundedMmk, refundNote: input.reason } });
+        }
       } else {
         await tx.orderStatusHistory.create({
           data: { orderId: order.id, fromStatus: order.status, toStatus: order.status, userId: actor.userId, note, createdAt: now },

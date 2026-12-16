@@ -27,6 +27,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     channel: str(sp.channel),
     q: str(sp.q),
     overdue: sp.overdue === "1",
+    refund: sp.refund === "1",
     affiliateId: str(sp.affiliate),
     ...optionalRange(sp), locationId: str(sp.locationId), page: pageNumber(sp.page), shippingDays: Number(sp.shippingDays) || undefined,
   };
@@ -35,7 +36,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const pageHref = (page: number) => { const params = new URLSearchParams(); for (const [key,value] of Object.entries(sp)) { if (key !== "page") for (const v of Array.isArray(value) ? value : value ? [value] : []) params.append(key,v); } params.set("page",String(page)); return `/admin/orders?${params}`; };
   const tabStatus = ORDER_TAB_STATUSES.find((s) => s === filter.status);
   const activeTab: OrdersTab | null = tabStatus ?? (filter.status ? null : "all");
-  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
+  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.refund || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
 
   return (
     <Page>
@@ -78,7 +79,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           </select>
         )}
         {/* 20/11/2026 (audit): lọc phụ thu gọn như danh sách SP; tự mở khi đang dùng. */}
-        <AdvancedFilters label={t("advancedFilters")} open={!!(filter.locationId || filter.shippingDays || filter.paymentMethod || filter.channel || filter.affiliateId || filter.overdue)}>
+        <AdvancedFilters label={t("advancedFilters")} open={!!(filter.locationId || filter.shippingDays || filter.paymentMethod || filter.channel || filter.affiliateId || filter.overdue || filter.refund)}>
           <select name="paymentMethod" defaultValue={filter.paymentMethod ?? ""} aria-label={t("paymentMethod")} className={cn(fieldClass, "w-auto")}>
             <option value="">{t("allPaymentMethods")}</option>
             <option value="COD">{t("method.COD")}</option>
@@ -107,6 +108,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           <label className="flex h-9 items-center gap-1.5 text-sm">
             <input type="checkbox" name="overdue" value="1" defaultChecked={filter.overdue} className={checkboxClass} />
             {t("overdueOnly")}
+          </label>
+          <label className="flex h-9 items-center gap-1.5 text-sm">
+            <input type="checkbox" name="refund" value="1" defaultChecked={filter.refund} className={checkboxClass} />
+            {t("refund.filter")}
           </label>
         </AdvancedFilters>
         <FilterButton>{tc("filter")}</FilterButton>
@@ -154,6 +159,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
               <div className="flex flex-col items-start gap-1">
                 <span className="text-xs">{t(`method.${o.paymentMethod}`)}</span>
                 <PaymentStatusBadge status={o.paymentStatus} />
+                {o.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
               </div>
             </Td>
             <Td label={t("colTotal")} className="text-right tabular-nums whitespace-nowrap">

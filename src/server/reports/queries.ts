@@ -4,6 +4,7 @@ import { addDays, dayRange, yangonDayKey, yangonDayStart } from "@/lib/time";
 import { loadVariantStock } from "@/server/alerts/queries";
 import { salesBlockDays } from "@/server/inventory/documents";
 import { bundleDefs } from "@/server/orders/availability";
+import { REFUND_DUE_WHERE } from "@/server/orders/refunds";
 import { getNumberSetting } from "@/server/settings";
 import { commissionBaseMmk, commissionMmk, saleCommissionMmk } from "@/server/affiliates/commission";
 import { itemProfit } from "./profit";
@@ -209,7 +210,7 @@ export async function inboundShipments() {
 
 /** Việc cần làm cho nhân viên (dashboard). */
 export async function workQueue(now = new Date()) {
-  const [byStatus, overdue, longShipping] = await Promise.all([
+  const [byStatus, overdue, longShipping, refundDue] = await Promise.all([
     prisma.order.groupBy({
       by: ["status", "paymentMethod"],
       where: { status: { in: ["AWAITING_STOCK", "PENDING", "PAYMENT_CONFIRMED", "COD_CONFIRMED", "PACKING", "SHIPPING"] } },
@@ -219,6 +220,7 @@ export async function workQueue(now = new Date()) {
       where: { status: "PENDING", reservations: { some: { status: "ACTIVE", expiresAt: { lte: now } } } },
     }),
     prisma.order.count({ where: { status: "SHIPPING", deliveries: { some: { shippedAt: { lte: new Date(now.getTime() - 7 * 86400000) } } } } }),
+    prisma.order.count({ where: REFUND_DUE_WHERE }),
   ]);
   const count = (pred: (r: (typeof byStatus)[number]) => boolean) =>
     byStatus.filter(pred).reduce((s, r) => s + r._count, 0);
@@ -231,5 +233,7 @@ export async function workQueue(now = new Date()) {
     shipping: count((r) => r.status === "SHIPPING"),
     overdue,
     longShipping,
+    /** P26 Đợt 2: đơn chuyển khoản đã thu rồi huỷ / trả hết hàng, chưa ghi nhận hoàn tiền. */
+    refundDue,
   };
 }

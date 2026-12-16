@@ -2140,6 +2140,20 @@
     "Docs.reverseSubmit",
     "Docs.reverseConfirm",
     "Docs.reversalOf",
-    "Docs.reversedBy"
+    "Docs.reversedBy",
+    "Orders.err.refund_not_due",
+    "Orders.err.refund_too_much",
+    "Orders.refund.title",
+    "Orders.refund.due",
+    "Orders.refund.amount",
+    "Orders.refund.note",
+    "Orders.refund.submit",
+    "Orders.refund.confirm",
+    "Orders.refund.saved",
+    "Orders.refund.done",
+    "Orders.refund.cancelHint",
+    "Orders.refund.badge",
+    "Orders.refund.filter",
+    "Dashboard.refundDue"
   ]
 }

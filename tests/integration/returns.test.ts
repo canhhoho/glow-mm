@@ -56,7 +56,10 @@ describe("Trả hàng", () => {
     expect(await balance(lot("MID"), f.qc.id)).toBe(3);
     expect(await balance(lot("FAR"), f.qc.id)).toBe(2);
     o = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: { items: true } });
-    expect(o).toMatchObject({ status: "RETURNED", paymentStatus: "REFUNDED" });
+    expect(o).toMatchObject({ status: "RETURNED", paymentStatus: "REFUNDED", refundNote: "Khách đổi ý" });
+    // P26 Đợt 2: cùng cột với ghi nhận hoàn tiền ở trang đơn; số tiền = tiền hàng đã trả lại.
+    expect(o.refundedAt).not.toBeNull();
+    expect(o.refundedMmk).toBe(o.items.reduce((s, i) => s + i.returnedQty * i.unitPriceMmk, 0));
     const docs = await prisma.stockDocument.findMany({ where: { orderId: order.id, type: "RETURN" } });
     expect(docs).toHaveLength(2);
     expect(docs.every((d) => d.status === "POSTED" && d.toId === f.qc.id)).toBe(true);

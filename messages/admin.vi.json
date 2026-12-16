@@ -308,7 +308,8 @@
       "reviewHint": "Kiểm tra điều kiện và phê duyệt",
       "publish": "Đăng bán",
       "publishHint": "Hiển thị sản phẩm trên website"
-    }
+    },
+    "refundDue": "Cần hoàn tiền"
   },
   "Role": {
     "ADMIN": "Quản trị viên",
@@ -1287,7 +1288,9 @@
       "invalid_form": "Thông tin đơn chưa hợp lệ, kiểm tra lại các ô",
       "pick_mismatch": "Phiếu soạn không còn khớp (lô không đủ / hết hạn bán hoặc đơn đã đổi) — in lại phiếu soạn",
       "pick_required": "Cần in phiếu soạn (Chốt lô & In) trước khi bàn giao",
-      "cost_missing": "Không bàn giao được: lô sắp xuất chưa có giá vốn. Kiểm tra phiếu nhập của lô đã ghi sổ, có giá mua và tỷ giá, rồi bàn giao lại"
+      "cost_missing": "Không bàn giao được: lô sắp xuất chưa có giá vốn. Kiểm tra phiếu nhập của lô đã ghi sổ, có giá mua và tỷ giá, rồi bàn giao lại",
+      "refund_not_due": "Đơn không cần hoàn tiền (chỉ đơn chuyển khoản đã nhận tiền rồi huỷ / trả hết hàng)",
+      "refund_too_much": "Số tiền hoàn không được lớn hơn tổng đơn"
     },
     "ret": {
       "title": "Trả hàng",
@@ -1376,7 +1379,20 @@
     "preorderHint": "Đơn đặt trước, chưa giữ hàng. Khi đủ hàng, bấm \"Hàng đã về — chuyển xử lý\" để giữ hàng và xử lý như đơn mới. Hàng giữ cho đơn đặt trước không hết hạn (hệ thống không tự huỷ) — nhớ gọi khách xác nhận.",
     "preorderTag": "Đặt trước",
     "estimatedCostShipped": "Đã bàn giao. Lưu ý: {count} lô xuất đang dùng giá vốn tạm — lợi nhuận của đơn là tạm tính cho đến khi có giá vốn thực tế.",
-    "estimatedCostOrders": "{count} đơn xuất lô đang dùng giá vốn tạm — lợi nhuận là tạm tính."
+    "estimatedCostOrders": "{count} đơn xuất lô đang dùng giá vốn tạm — lợi nhuận là tạm tính.",
+    "refund": {
+      "title": "Hoàn tiền",
+      "due": "Đơn đã nhận tiền chuyển khoản nhưng đã huỷ / trả hàng — chuyển trả tiền cho khách rồi ghi nhận tại đây.",
+      "amount": "Số tiền đã hoàn (MMK)",
+      "note": "Ghi chú (kênh, mã giao dịch)",
+      "submit": "Ghi nhận đã hoàn tiền",
+      "confirm": "Xác nhận đã chuyển trả tiền cho khách?",
+      "saved": "Đã ghi nhận hoàn tiền",
+      "done": "Đã hoàn {amount} MMK · {time} · {note}",
+      "cancelHint": "Đơn đã nhận tiền: huỷ xong cần chuyển trả tiền cho khách và ghi nhận ở khối Hoàn tiền.",
+      "badge": "Cần hoàn tiền",
+      "filter": "Chỉ đơn cần hoàn tiền"
+    }
   },
   "Settings": {
     "description": "Quản lý tài khoản và các thiết lập vận hành của cửa hàng.",

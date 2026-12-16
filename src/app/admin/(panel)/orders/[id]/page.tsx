@@ -17,7 +17,7 @@ import { fmtDateTime, fmtDay, fmtInt } from "@/lib/format";
 import { isSafeInternalPath } from "@/lib/safe-path";
 import { vtpPreview } from "@/server/orders/vtp-data";
 import { VtpSingleInfo } from "@/components/admin/vtp-single-info";
-import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderReturnSection } from "@/components/admin/order-detail";
+import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderRefundSection, OrderReturnSection } from "@/components/admin/order-detail";
 
 export default async function OrderPage({ params, searchParams }: PageProps<"/admin/orders/[id]">) {
   const user = await requirePagePermission("orders:view");
@@ -80,6 +80,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
         {order.preorder && <Badge tone="warning">{t("preorderTag")}</Badge>}
         <PaymentStatusBadge status={order.paymentStatus} />
         {order.overdue && <Badge tone="danger">{t("overdue")}</Badge>}
+        {order.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
       </div>
       {/* Hành động tiếp theo hợp lệ (chuyển trạng thái) nằm ngay dưới trạng thái, trước các khối thông tin. */}
       {/* Đơn hoàn tất chỉ còn trả hàng → không hiện "Không còn thao tác nào" ngay trên form Trả hàng. */}
@@ -89,6 +90,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           {order.status === "PENDING" && <p className="text-sm text-muted-foreground">{t(`confirmHint.${order.paymentMethod}`)}</p>}
           {transitions.includes("confirmPrepayment") && <p className="text-sm text-muted-foreground">{t("prepayHint")}</p>}
           {order.status === "SHIPPING" && order.paymentMethod === "COD" && <p className="text-sm text-muted-foreground">{t("codCompleteHint")}</p>}
+          {transitions.includes("cancel") && order.paymentStatus === "PAID" && <p className="text-sm text-warning" data-testid="cancel-refund-hint">{t("refund.cancelHint")}</p>}
           {transitions.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noActions")}</p>
           ) : (
@@ -108,6 +110,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           )}
         </Section>
       )}
+
+      <OrderRefundSection order={order} canRecord={can(user.role, "orders:confirm-payment")} />
 
       {order.pick && (
         <Section title={t("bulk.pickTitle")} testId="order-pick" actions={!order.pick.consumedAt && <LinkButton href={`/admin/orders/pick-list?ids=${order.id}`}>{t("bulk.pickTitle")}</LinkButton>}>
