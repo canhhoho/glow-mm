@@ -200,6 +200,9 @@ export async function getDocument(id: string) {
       from: true,
       to: true,
       shipment: true,
+      // P26: phiếu đảo ↔ phiếu nhập gốc.
+      reversalOf: { select: { id: true, code: true } },
+      reversedBy: { select: { id: true, code: true } },
       lines: {
         include: { batch: true, rate: true, variant: { include: { product: { include: { translations: true } } } } },
         orderBy: { id: "asc" },

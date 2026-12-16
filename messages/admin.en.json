@@ -626,13 +626,21 @@
     "inboundFeeHint": "Freight, duties… per unit. Enter 0 if there is none; leave blank if unknown (the lot uses the estimated freight cost, or has no cost).",
     "variantArchived": "discontinued",
     "variantInactive": "turned off",
-    "postedNoteReceive": "Posted receipts can not be edited or deleted. Wrong quantity: create an adjustment (it only changes stock; purchase price, exchange rate, inbound cost and the quantity used for lot costing stay as they were). Wrong price, rate or inbound cost: tell an administrator — a separate correction process is needed.",
+    "postedNoteReceive": "This receipt is posted — it cannot be edited or deleted. Entered something wrong (quantity, purchase price, lot, warehouse)? Use \"Reverse receipt\" below, then receive again.",
     "replaceDraft": "Cancel and recreate",
     "replacingNote": "Recreating from draft {code}: when you save, {code} will be cancelled.",
     "source": "Created by",
     "sourceAll": "Anyone",
     "sourceAgent": "Created by AI assistant",
-    "sourceAgentBadge": "AI"
+    "sourceAgentBadge": "AI",
+    "reverseTitle": "Reverse receipt (entered wrong)",
+    "reverseHelp": "Creates an adjustment that subtracts exactly each lot quantity of this receipt at the receiving warehouse (the stock ledger is append-only; the original stays for reference). Only possible while all goods of this receipt are still in stock and not reserved for orders. Lot costs are recalculated without this receipt. The current purchase price updates when the new receipt is posted.",
+    "reverseReason": "Reason (required)",
+    "reverseRedo": "Create a draft receipt copying these lines to fix and post again",
+    "reverseSubmit": "Reverse receipt",
+    "reverseConfirm": "Reverse {code}? Stock of the lots in this receipt is subtracted immediately (cannot be undone).",
+    "reversalOf": "Reversal of receipt",
+    "reversedBy": "This receipt was reversed (no longer counts for stock / lot cost) by"
   },
   "Ship": {
     "title": "Shipments VN → MM",

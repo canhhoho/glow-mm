@@ -749,6 +749,10 @@ model StockDocument {
   estimatedShipMmkPerKg Int?
   /// Chống tạo trùng khi gửi lại cùng một form (mỗi lần mở form một khoá).
   idempotencyKey        String?             @unique
+  /// P26 (16/12/2026): phiếu ĐẢO (loại ADJUST, SL âm) của một phiếu nhập đã ghi sổ — mỗi phiếu nhập đảo tối đa một lần.
+  reversalOfId          String?             @unique
+  reversalOf            StockDocument?      @relation("DocReversal", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversedBy            StockDocument?      @relation("DocReversal")
   /// Ai tạo phiếu (P25 gói A): STAFF = nhân viên / hệ thống; AGENT = trợ lý AI qua cổng /api/agent (luôn là nháp).
   source                DocSource           @default(STAFF)
   createdById           String

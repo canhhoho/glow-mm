@@ -2132,6 +2132,14 @@
     "SellingPrices.manualPage.bulkField",
     "SellingPrices.manualPage.bulkKeep",
     "SellingPrices.manualPage.bulkApply",
-    "SellingPrices.manualPage.bulkHint"
+    "SellingPrices.manualPage.bulkHint",
+    "Docs.reverseTitle",
+    "Docs.reverseHelp",
+    "Docs.reverseReason",
+    "Docs.reverseRedo",
+    "Docs.reverseSubmit",
+    "Docs.reverseConfirm",
+    "Docs.reversalOf",
+    "Docs.reversedBy"
   ]
 }

@@ -7,9 +7,10 @@ import { requirePagePermission } from "@/server/auth/session";
 import { can } from "@/server/auth/roles";
 import { prisma } from "@/lib/db";
 import { getDocument, loadDocumentPreview, productName } from "@/server/inventory/queries";
-import { cancelDocumentAction, postDocumentAction } from "@/server/inventory/actions";
+import { cancelDocumentAction, postDocumentAction, reverseReceiptAction } from "@/server/inventory/actions";
 import { ActionButton } from "@/components/admin/action-button";
-import { Badge, DataTable, LinkButton, Notice, Page, PageHeader, Section, Td } from "@/components/admin/ui";
+import { ActionForm } from "@/components/admin/action-form";
+import { Badge, DataTable, LinkButton, Notice, Page, PageHeader, Section, Td, fieldClass, fieldLabelClass } from "@/components/admin/ui";
 import { fmtDate, fmtDay, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { isStandardVariantLabel, variantDisplayName } from "@/lib/variant-label";
@@ -280,6 +281,46 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{doc.status === "CANCELLED" ? t("cancelledNote") : t(doc.type === "RECEIVE" ? "postedNoteReceive" : "postedNote")}</p>
+      )}
+      {/* P26: phiếu đảo ↔ phiếu nhập gốc. */}
+      {doc.reversalOf && (
+        <Notice tone="info" data-testid="reversal-of">
+          {t("reversalOf")}{" "}
+          <Link href={`/admin/inventory/documents/${doc.reversalOf.id}`} className="font-mono underline">
+            {doc.reversalOf.code}
+          </Link>
+        </Notice>
+      )}
+      {doc.reversedBy && (
+        <Notice tone="warning" data-testid="reversed-by">
+          {t("reversedBy")}{" "}
+          <Link href={`/admin/inventory/documents/${doc.reversedBy.id}`} className="font-mono underline">
+            {doc.reversedBy.code}
+          </Link>
+        </Notice>
+      )}
+      {doc.type === "RECEIVE" && doc.status === "POSTED" && !doc.reversedBy && !doc.shipmentId && can(user.role, "stock:adjust") && (
+        <details className="rounded-xl border p-4" data-testid="reverse-receipt">
+          <summary className="cursor-pointer font-medium">{t("reverseTitle")}</summary>
+          <p className="mt-2 max-w-3xl text-sm text-muted-foreground">{t("reverseHelp")}</p>
+          <ActionForm
+            action={reverseReceiptAction}
+            submitLabel={t("reverseSubmit")}
+            variant="destructive"
+            confirm={t("reverseConfirm", { code: doc.code })}
+            className="mt-3 space-y-3"
+          >
+            <input type="hidden" name="id" value={doc.id} />
+            <label className={fieldLabelClass}>
+              <span>{t("reverseReason")}</span>
+              <input name="reason" required minLength={3} maxLength={500} className={cn(fieldClass, "max-w-xl")} />
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="redo" defaultChecked className="size-4 accent-primary" />
+              {t("reverseRedo")}
+            </label>
+          </ActionForm>
+        </details>
       )}
     </Page>
   );

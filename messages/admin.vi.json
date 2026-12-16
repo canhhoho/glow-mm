@@ -626,13 +626,21 @@
     "inboundFeeHint": "Vận chuyển, thuế… phân bổ mỗi đơn vị. Điền 0 nếu không phát sinh; để trống = chưa biết (lô dùng giá vốn tạm theo cước tạm tính, không có thì thiếu giá vốn).",
     "variantArchived": "ngừng kinh doanh",
     "variantInactive": "đã tắt",
-    "postedNoteReceive": "Phiếu nhập đã ghi sổ — không sửa hay xoá được. Sai số lượng: tạo phiếu điều chỉnh (chỉ đổi tồn; giá mua, tỷ giá, phí về kho và số lượng dùng tính giá vốn không đổi). Sai giá, tỷ giá hoặc phí về kho: báo quản trị — cần quy trình sửa phiếu riêng.",
+    "postedNoteReceive": "Phiếu nhập đã ghi sổ — không sửa hay xoá được. Nhập sai (số lượng, giá mua, lô, kho): dùng \"Đảo phiếu nhập\" bên dưới rồi nhập lại.",
     "replaceDraft": "Huỷ và tạo lại",
     "replacingNote": "Đang tạo lại từ phiếu nháp {code}: khi lưu, phiếu {code} sẽ bị huỷ.",
     "source": "Người tạo",
     "sourceAll": "Mọi người tạo",
     "sourceAgent": "Do trợ lý AI tạo",
-    "sourceAgentBadge": "AI"
+    "sourceAgentBadge": "AI",
+    "reverseTitle": "Đảo phiếu nhập (nhập sai)",
+    "reverseHelp": "Tạo phiếu điều chỉnh trừ đúng số lượng từng lô của phiếu này tại kho nhận (sổ kho chỉ ghi thêm, phiếu gốc giữ nguyên để tra cứu). Chỉ đảo được khi hàng của phiếu còn nguyên trong kho và không đang giữ cho đơn. Giá vốn lô tính lại không gồm phiếu này. Giá mua hiện tại của phân loại cập nhật khi phiếu nhập lại được ghi sổ.",
+    "reverseReason": "Lý do đảo (bắt buộc)",
+    "reverseRedo": "Tạo phiếu nhập nháp chép các dòng cũ để sửa rồi ghi sổ lại",
+    "reverseSubmit": "Đảo phiếu nhập",
+    "reverseConfirm": "Đảo phiếu {code}? Tồn kho của các lô trong phiếu bị trừ ngay (không hoàn tác).",
+    "reversalOf": "Phiếu đảo của phiếu nhập",
+    "reversedBy": "Phiếu nhập này đã được đảo (không còn tính tồn / giá vốn) bằng phiếu"
   },
   "Ship": {
     "title": "Chuyến hàng VN → MM",
