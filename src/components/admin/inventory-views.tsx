@@ -16,6 +16,10 @@ import { ExpiryTag } from "@/components/admin/stock-parts";
 import { Badge, DataTable, EmptyState, Td } from "@/components/admin/ui";
 import { fmtDay, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
+
+/** Hạn dùng tắt (`FEATURES.expiry`, 17/11/2026): ẩn mọi cột hạn — lô vẫn có thể mang ngày cũ nhưng không còn ý nghĩa vận hành. */
+const SHOW_EXPIRY = FEATURES.expiry;
 
 /**
  * Các khối hiển thị của trang Tồn kho (`admin/(panel)/inventory/page.tsx`): xem theo sản phẩm, theo lô, bảng lô mở rộng,
@@ -52,15 +56,17 @@ function LotsTable({ lots, t, th, now }: { lots: BalanceRow[]; t: T; th: Thresho
     <DataTable
       dense
       className="bg-background"
-      numeric={[4, 5]}
-      head={[t("colLot"), t("colExpiry"), t("colLocation"), t("colType"), t("colQty"), t("colUnitCost"), <span key="h" className="sr-only">{t("history")}</span>]}
+      numeric={SHOW_EXPIRY ? [4, 5] : [3, 4]}
+      head={[t("colLot"), ...(SHOW_EXPIRY ? [t("colExpiry")] : []), t("colLocation"), t("colType"), t("colQty"), t("colUnitCost"), <span key="h" className="sr-only">{t("history")}</span>]}
     >
       {lots.map((l) => (
         <tr key={`${l.batchId}|${l.locationId}|${l.stockType}`} data-testid="lot-row">
           <Td className="font-mono">{l.lotNo}</Td>
-          <Td>
-            <ExpiryTag date={l.expiryDate} status={l.expiryStatus} now={now} t={t} th={th} />
-          </Td>
+          {SHOW_EXPIRY && (
+            <Td>
+              <ExpiryTag date={l.expiryDate} status={l.expiryStatus} now={now} t={t} th={th} />
+            </Td>
+          )}
           <Td>{l.locationName ?? l.locationCode}</Td>
           <Td>
             <Badge tone={l.stockType === "TESTER" ? "brand" : "neutral"}>{t(l.stockType)}</Badge>
@@ -116,9 +122,11 @@ export function ProductView({
     t("colPhysical"),
     t("colReserved"),
     t("colAvailable"),
-    t("colEarliest"),
+    ...(SHOW_EXPIRY ? [t("colEarliest")] : []),
     t("colValue"),
   ];
+  // Cột số: từ cột kho đầu tiên trở đi, trừ cột "Lô hết hạn sớm nhất" (nếu có).
+  const earliestAt = SHOW_EXPIRY ? head.length - 2 : -1;
   const sub = (r: VariantStockRow) =>
     r.isBundle ? `${r.sku} · ${t("comboHint")}` : [r.sku, isStandardVariantLabel(r.label) ? null : r.label, t("lotsN", { n: r.lotCount })].filter(Boolean).join(" · ");
   const title = (r: VariantStockRow) => (
@@ -133,7 +141,7 @@ export function ProductView({
     <>
       {/* Desktop: bảng */}
       <div className="hidden lg:block">
-        <DataTable head={head} empty={t("emptyFiltered")} numeric={head.map((_, i) => i).filter((i) => (i >= 2 && i < head.length - 2) || i === head.length - 1)}>
+        <DataTable head={head} empty={t("emptyFiltered")} numeric={head.map((_, i) => i).filter((i) => i >= 2 && i !== earliestAt)}>
           {page.rows.map((r) => {
             const c = r.cols;
             return (
@@ -161,9 +169,11 @@ export function ProductView({
                     <Td className={cn("text-right font-medium tabular-nums", r.available === 0 && "text-destructive")}>
                       {fmtInt(r.available)}
                     </Td>
-                    <Td>
-                      <Earliest r={r} t={t} th={th} now={now} />
-                    </Td>
+                    {SHOW_EXPIRY && (
+                      <Td>
+                        <Earliest r={r} t={t} th={th} now={now} />
+                      </Td>
+                    )}
                     {c ? (
                       <Td className="text-right tabular-nums">
                         {fmtInt(c.valueMmk)}
@@ -240,8 +250,8 @@ export function LotView({ page, t, th, now }: { page: Awaited<ReturnType<typeof 
   return (
     <DataTable
       empty={t("emptyFiltered")}
-      numeric={[6, 7]}
-      head={[t("colSku"), t("colProduct"), t("colLot"), t("colExpiry"), t("colLocation"), t("colType"), t("colQty"), t("colCost")]}
+      numeric={SHOW_EXPIRY ? [6, 7] : [5, 6]}
+      head={[t("colSku"), t("colProduct"), t("colLot"), ...(SHOW_EXPIRY ? [t("colExpiry")] : []), t("colLocation"), t("colType"), t("colQty"), t("colCost")]}
     >
       {page.rows.map((r) => (
         <tr key={r.key}>
@@ -255,9 +265,11 @@ export function LotView({ page, t, th, now }: { page: Awaited<ReturnType<typeof 
               {r.lotNo}
             </Link>
           </Td>
-          <Td>
-            <ExpiryTag date={r.expiryDate} status={r.expiryStatus} now={now} t={t} th={th} />
-          </Td>
+          {SHOW_EXPIRY && (
+            <Td>
+              <ExpiryTag date={r.expiryDate} status={r.expiryStatus} now={now} t={t} th={th} />
+            </Td>
+          )}
           <Td className="text-xs">{r.locationName}</Td>
           <Td>
             <Badge tone={r.stockType === "TESTER" ? "brand" : "neutral"}>{t(r.stockType)}</Badge>

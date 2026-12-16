@@ -36,7 +36,7 @@
     "stateAll": "All statuses",
     "allWarehouses": "All warehouses",
     "clearFilters": "Clear filters",
-    "colCost": "Latest purchase price (excl. inbound fee)",
+    "colCost": "Latest purchase price",
     "colSource": "Price source",
     "pendingPrice": "Pending: {price}",
     "staleBadge": "New input — recalculate",
@@ -84,7 +84,7 @@
       "colShip": "Freight (MMK/unit)",
       "colCtv": "Affiliate (MMK/unit)",
       "colFinal": "Final price (MMK)",
-      "colLastCost": "Latest purchase price (excl. inbound fee)",
+      "colLastCost": "Latest purchase price",
       "colPrice": "Price (MMK)",
       "lotOption": "Lot {lot} · {doc} · {date} · {price} {currency}",
       "comboLot": "Combo: sum of components' latest purchase prices",
@@ -947,7 +947,7 @@
       "sourceManual": "Manual",
       "sourceImport": "Excel",
       "sourceNone": "No history",
-      "lastCost": "Latest purchase cost (excl. inbound fee)",
+      "lastCost": "Latest purchase cost",
       "draftReceipt": "Draft receipt {code} not posted",
       "currentPurchase": "Current purchase price",
       "inactive": "off",
@@ -1593,7 +1593,8 @@
     },
     "note": "Stop selling below {block} days, warn below {warn} days. Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings.",
     "reorderHint": "Suggested order = sales/day × (lead time + days of cover) + safety stock − sellable. Goods received into the sales warehouse are already in “sellable”; the “Stock elsewhere” column is for reference only and is not sellable until moved to the sales warehouse.",
-    "other": "Stock elsewhere (not counted)"
+    "other": "Stock elsewhere (not counted)",
+    "noteNoExpiry": "Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings."
   },
   "Reports": {
     "slowMoved": "Slow movers moved to the Stock alerts page.",

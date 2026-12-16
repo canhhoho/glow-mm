@@ -27,21 +27,21 @@ test("phiếu nhập nháp: một bảng, nhiều lô cùng SKU tính tồn mộ
     await expect(nameLine).toContainText("Sunscreen");
     await expect(nameLine).not.toContainText(RECEIPT_SKUS.a);
     await expect(a.locator("td").first().locator("span").nth(1)).toContainText(RECEIPT_SKUS.a);
-    // Hai lô cùng SKU: hai số lô / hai hạn, tồn dự kiến tăng đúng 3 + 4 = 7, chỉ hiện một lần.
+    // Hai lô cùng SKU: hai số lô, tồn dự kiến tăng đúng 3 + 4 = 7, chỉ hiện một lần.
+    // Hạn dùng tắt (`FEATURES.expiry`, 17/11/2026; ẩn cột hạn 16/12/2026): phiếu không có cột / chú thích hạn.
     await expect(a).toContainText(`A1-${tag}`);
     await expect(a).toContainText(`A2-${tag}`);
-    await expect(a).toContainText("Chưa biết");
+    await expect(a).not.toContainText("Chưa biết");
     await expect(a.getByTestId("receive-stock")).toHaveCount(1);
     await expect(a.getByTestId("receive-stock")).toContainText("+7");
-    // Tester: dòng riêng, nhãn loại tồn từng dòng (phiếu có cả hàng bán và tester); hạn "Không áp dụng".
+    // Tester: dòng riêng, nhãn loại tồn từng dòng (phiếu có cả hàng bán và tester).
     await expect(page.getByTestId("doc-stock-type")).toHaveCount(0);
     await expect(rows.nth(1).getByTestId("row-stock-type")).toContainText("Tester/quà");
-    await expect(rows.nth(1)).toContainText("Không áp dụng");
     await expect(rows.nth(1).getByTestId("receive-stock")).toContainText("+2");
     await expect(rows.nth(2).getByTestId("receive-stock")).toContainText("+5");
-    // Giá mua đúng tiền tệ; chú thích hạn + cảnh báo nháp chưa đổi tồn, hệ thống kiểm lại khi ghi sổ.
+    // Giá mua đúng tiền tệ; cảnh báo nháp chưa đổi tồn, hệ thống kiểm lại khi ghi sổ.
     await expect(page.getByTestId("line-cost").first()).toContainText("95,000 VND");
-    await expect(page.getByTestId("expiry-legend")).toBeVisible();
+    await expect(page.getByTestId("expiry-legend")).toHaveCount(0);
     const preview = page.getByTestId("post-preview");
     await expect(preview).toContainText("Lưu nháp chưa đổi tồn kho");
     await expect(preview).toContainText("hệ thống kiểm tra lại khi ghi sổ");
@@ -52,11 +52,10 @@ test("phiếu nhập nháp: một bảng, nhiều lô cùng SKU tính tồn mộ
     await setAdminLocale(page, "en");
     await page.reload();
     await expect(page.getByTestId("receive-row")).toHaveCount(3);
-    await expect(page.getByTestId("receive-row").nth(0)).toContainText("Unknown");
-    await expect(page.getByTestId("receive-row").nth(1)).toContainText("Not applicable");
+    await expect(page.locator("thead th").first()).toHaveText("Product");
     await setAdminLocale(page, "my");
     await page.reload();
-    await expect(page.getByTestId("receive-row").nth(0)).toContainText("မသိရ");
+    await expect(page.getByTestId("receive-row")).toHaveCount(3);
     await page.screenshot({ path: "test-results/screens/receipt-detail-mobile-my.png", fullPage: true });
   } finally {
     await setAdminLocale(page, "vi");

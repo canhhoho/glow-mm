@@ -36,7 +36,7 @@
     "stateAll": "Mọi tình trạng",
     "allWarehouses": "Mọi kho",
     "clearFilters": "Xoá lọc",
-    "colCost": "Giá mua gần nhất (chưa gồm phí về kho)",
+    "colCost": "Giá mua gần nhất",
     "colSource": "Nguồn giá",
     "pendingPrice": "Chờ duyệt: {price}",
     "staleBadge": "Đầu vào mới — nên tính lại",
@@ -84,7 +84,7 @@
       "colShip": "Vận chuyển (MMK)",
       "colCtv": "CTV (MMK)",
       "colFinal": "Giá bán (MMK)",
-      "colLastCost": "Giá mua gần nhất (chưa gồm phí về kho)",
+      "colLastCost": "Giá mua gần nhất",
       "colPrice": "Giá bán (MMK)",
       "lotOption": "Lô {lot} · {doc} · {date} · {price} {currency}",
       "comboLot": "Combo: tổng giá mua gần nhất của thành phần",
@@ -947,7 +947,7 @@
       "sourceManual": "Sửa tay",
       "sourceImport": "Excel",
       "sourceNone": "Chưa có lịch sử",
-      "lastCost": "Giá mua gần nhất (chưa gồm phí về kho)",
+      "lastCost": "Giá mua gần nhất",
       "draftReceipt": "Phiếu nháp {code} chưa ghi sổ",
       "currentPurchase": "Giá mua hiện tại",
       "inactive": "đang tắt",
@@ -1593,7 +1593,8 @@
     },
     "note": "Ngừng bán khi còn < {block} ngày, cảnh báo < {warn} ngày. Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt.",
     "reorderHint": "Nên đặt = bán/ngày × (thời gian về + số ngày cần đủ) + tồn an toàn − còn bán được. Hàng đã nhập vào kho bán đã nằm trong “còn bán được”; cột “Tồn ở vị trí khác” chỉ để xem, chưa bán được cho tới khi chuyển về kho bán.",
-    "other": "Tồn ở vị trí khác (chưa tính)"
+    "other": "Tồn ở vị trí khác (chưa tính)",
+    "noteNoExpiry": "Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt."
   },
   "Reports": {
     "slowMoved": "Hàng bán chậm đã chuyển sang trang Cảnh báo kho.",

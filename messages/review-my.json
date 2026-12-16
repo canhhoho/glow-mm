@@ -2124,6 +2124,7 @@
     "Agents.scope.public_read.hint",
     "Content.noLink",
     "Content.noLinkNotice",
-    "Content.hrefHint"
+    "Content.hrefHint",
+    "Alerts.noteNoExpiry"
   ]
 }

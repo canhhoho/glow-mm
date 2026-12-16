@@ -13,6 +13,7 @@ import { Badge, DataTable, LinkButton, Notice, Page, PageHeader, Section, Td } f
 import { fmtDate, fmtDay, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { isStandardVariantLabel, variantDisplayName } from "@/lib/variant-label";
+import { FEATURES } from "@/lib/features";
 
 const STATUS_TONE = { DRAFT: "warning", POSTED: "success", CANCELLED: "neutral" } as const;
 /** Phiếu nháp không có trang sửa (trừ Nhập) → "Huỷ và tạo lại" mở form tạo điền sẵn; cần đúng quyền tạo loại phiếu đó (#5). */
@@ -52,9 +53,11 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
   const effect = new Map(preview?.effects.map((e) => [`${e.locationId}|${e.variantId}|${e.stockType}`, e]) ?? []);
   const expiryText = (b: (typeof doc.lines)[number]["batch"]) =>
     !b ? "—" : b.expiryStatus === "NONE" ? t("expiryShort.none") : b.expiryStatus === "DATED" && b.expiryDate ? fmtDay(b.expiryDate) : t("expiryShort.unknown");
-  const needsExpiryLegend = doc.lines.some((l) => l.batch && (l.batch.expiryStatus !== "DATED" || !l.batch.expiryDate));
+  // Hạn dùng tắt (`FEATURES.expiry`): không có cột hạn / chú thích hạn trên phiếu.
+  const showExpiry = FEATURES.expiry;
+  const needsExpiryLegend = showExpiry && doc.lines.some((l) => l.batch && (l.batch.expiryStatus !== "DATED" || !l.batch.expiryDate));
   const costText = (l: (typeof doc.lines)[number]) => (l.unitCostVnd != null ? `${fmtInt(l.unitCostVnd)} VND` : l.unitCostMmk != null ? `${fmtInt(l.unitCostMmk)} MMK` : "—");
-  const receiveHead = [t("product"), t("lotNo"), t("expiry"), t("receiveQty"), ...(showCosts ? [t("costUnit")] : []), ...(preview ? [t("stockChange")] : [])];
+  const receiveHead = [t("product"), t("lotNo"), ...(showExpiry ? [t("expiry")] : []), t("receiveQty"), ...(showCosts ? [t("costUnit")] : []), ...(preview ? [t("stockChange")] : [])];
   // Ô nhiều lô: mỗi lô một dòng cùng chiều cao để các cột thẳng hàng.
   const lotList = (items: ReactNode[], className?: string) => (
     <ul className={cn("space-y-1", className)}>{items.map((x, i) => <li key={i} className="min-h-5">{x}</li>)}</ul>
@@ -133,7 +136,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
       {receive && (
         <DataTable
           stack
-          numeric={receiveHead.map((_, i) => i).filter((i) => i >= 3)}
+          numeric={receiveHead.map((_, i) => i).filter((i) => i >= (showExpiry ? 3 : 2))}
           empty={tc("noData")}
           head={receiveHead}
           tableClassName="md:table-fixed"
@@ -156,7 +159,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
                   )}
                 </Td>
                 <Td label={t("lotNo")} className="font-mono text-xs break-all">{lotList(g.lines.map((l) => l.batch?.lotNo ?? "—"))}</Td>
-                <Td label={t("expiry")} className="text-xs whitespace-nowrap">{lotList(g.lines.map((l) => expiryText(l.batch)))}</Td>
+                {showExpiry && <Td label={t("expiry")} className="text-xs whitespace-nowrap">{lotList(g.lines.map((l) => expiryText(l.batch)))}</Td>}
                 <Td label={t("receiveQty")} numeric>{lotList(g.lines.map((l) => fmtInt(l.qty)))}</Td>
                 {showCosts && (
                   <Td label={t("costUnit")} numeric className="whitespace-nowrap">
@@ -201,9 +204,9 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
       {!receive && (
       <DataTable
         stack
-        numeric={showCosts ? [4, 5] : [4]}
+        numeric={(showCosts ? [4, 5] : [4]).map((i) => (showExpiry ? i : i - 1))}
         empty={tc("noData")}
-        head={[t("variant"), t("lotNo"), t("expiry"), t("stockType"), t("qty"), ...(showCosts ? [t("costUnit")] : [])]}
+        head={[t("variant"), t("lotNo"), ...(showExpiry ? [t("expiry")] : []), t("stockType"), t("qty"), ...(showCosts ? [t("costUnit")] : [])]}
       >
         {doc.lines.map((l) => (
           <tr key={l.id}>
@@ -212,7 +215,7 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
               {variantDisplayName(productName(l.variant.product.translations, l.variant.product.slug), l.variant.label)}
             </Td>
             <Td label={t("lotNo")} className="font-mono text-xs">{l.batch?.lotNo ?? t("autoFefo")}</Td>
-            <Td label={t("expiry")}>{l.batch?.expiryStatus === "NONE" ? ti("expiryNone") : l.batch?.expiryStatus === "UNKNOWN" ? ti("expiryUnknown") : fmtDay(l.batch?.expiryDate)}</Td>
+            {showExpiry && <Td label={t("expiry")}>{l.batch?.expiryStatus === "NONE" ? ti("expiryNone") : l.batch?.expiryStatus === "UNKNOWN" ? ti("expiryUnknown") : fmtDay(l.batch?.expiryDate)}</Td>}
             <Td label={t("stockType")}>{ti(l.stockType)}</Td>
             <Td label={t("qty")} numeric>{fmtInt(l.qty)}</Td>
             {/* 16/11/2026: phiếu chỉ hiện giá mua — không có cột Tỷ giá / Phí về kho (tỷ giá chốt ngầm theo dòng khi ghi sổ). */}

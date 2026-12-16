@@ -36,8 +36,13 @@ export default async function BatchPage({ params }: PageProps<"/admin/inventory/
   const cost = inventoryCost(batch);
 
   const info: [string, React.ReactNode][] = [
-    [t("expiry"), <ExpiryTag key="e" date={batch.expiryDate} status={batch.expiryStatus} now={now} t={ti} th={th} />],
-    [t("mfg"), fmtDay(batch.mfgDate)],
+    // Hạn dùng tắt: không hiện hạn / ngày sản xuất của lô.
+    ...(FEATURES.expiry
+      ? ([
+          [t("expiry"), <ExpiryTag key="e" date={batch.expiryDate} status={batch.expiryStatus} now={now} t={ti} th={th} />],
+          [t("mfg"), fmtDay(batch.mfgDate)],
+        ] as [string, React.ReactNode][])
+      : []),
     // P24: lô mua bằng MMK (Kho Chi) không có giá VND / tỷ giá — chỉ hiện giá vốn MMK.
     ...(batch.unitCostMmk == null
       ? ([

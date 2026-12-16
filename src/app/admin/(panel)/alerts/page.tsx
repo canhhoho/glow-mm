@@ -56,12 +56,12 @@ export default async function AlertsPage({ searchParams }: PageProps<"/admin/ale
     <Page>
       <PageHeader
         title={t("title")}
-        description={t("note", {
-          block: settings.blockDays,
-          warn: settings.warnDays,
-          window: settings.salesWindowDays,
-          cover: settings.coverDays,
-        })}
+        description={
+          // Hạn dùng tắt (`FEATURES.expiry`): không nhắc ngưỡng ngừng bán / cảnh báo hạn.
+          FEATURES.expiry
+            ? t("note", { block: settings.blockDays, warn: settings.warnDays, window: settings.salesWindowDays, cover: settings.coverDays })
+            : t("noteNoExpiry", { window: settings.salesWindowDays, cover: settings.coverDays })
+        }
       />
       <TabNav
         label={t("title")}
