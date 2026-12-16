@@ -137,7 +137,7 @@ export function ManualPriceForm({
   const cols = mmk
     ? ["md:w-[23%]", "md:w-[14%]", "md:w-[18%]", "md:w-[12%]", "md:w-[11%]", "md:w-[13%]", "md:w-[9%]"]
     : // P26: cột Giá mua đủ 7–8 chữ số (giá VND như 1.600.000 trước bị cắt thành "1600(").
-      ["md:w-[20%]", "md:w-[13%]", "md:w-[15%]", "md:w-[11%]", "md:w-[10%]", "md:w-[10%]", "md:w-[12%]", "md:w-[9%]"];
+      ["md:w-[18%]", "md:w-[13%]", "md:w-[17%]", "md:w-[11%]", "md:w-[10%]", "md:w-[10%]", "md:w-[12%]", "md:w-[9%]"];
   const head = [
     t("colProduct"),
     colPurchase,
