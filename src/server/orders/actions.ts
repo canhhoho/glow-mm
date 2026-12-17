@@ -17,6 +17,8 @@ import { returnItems } from "./returns";
 import { TRANSITIONS, type TransitionName } from "./state-machine";
 import { transitionOrder } from "./transitions";
 import { remitCod, remitCodBulk, settleCodException } from "./cod";
+import { applyCodStatement, codStatementLinesSchema, planCodStatement, readCodStatementFile, type CodStatementRow } from "./cod-statement";
+import { parseCodStatement, suggestCodReference, CodStatementFormatError, type CodStatementLine, type CodStatementParseError } from "./cod-statement-parse";
 import { setShippingPayer } from "./shipping-payer";
 import { updateTracking } from "./tracking";
 import { recordRefund } from "./refunds";
@@ -94,6 +96,57 @@ export async function remitCodBulkAction(_prev: ActionState, formData: FormData)
     revalidatePath("/admin");
     return { ok: "remitted" };
   } catch (e) { return { error: await message(e) }; }
+}
+
+/** Kết quả trang Đối soát COD › Đối soát theo file VTP (đề xuất #4). `lines` = dữ liệu file đã đọc, gửi lại khi áp dụng. */
+export type CodStatementState =
+  | {
+      error?: string;
+      mode?: "preview" | "apply";
+      rows?: CodStatementRow[];
+      lines?: CodStatementLine[];
+      parseErrors?: CodStatementParseError[];
+      tooMany?: boolean;
+      reference?: string;
+      nonce?: number;
+      done?: { remitted: number; receivedMmk: number; completed: number; failures: string[] };
+    }
+  | undefined;
+
+export async function codStatementAction(_prev: CodStatementState, formData: FormData): Promise<CodStatementState> {
+  try {
+    const user = await requirePermission("orders:reconcile-cod");
+    const actor = { userId: user.id, role: user.role };
+    if (formData.get("mode") !== "apply") {
+      const parsed = parseCodStatement(await readCodStatementFile(formData.get("file")));
+      const rows = await planCodStatement(parsed.lines, actor);
+      return { mode: "preview", rows, lines: parsed.lines, parseErrors: parsed.errors, tooMany: parsed.tooMany, reference: suggestCodReference(parsed), nonce: Date.now() };
+    }
+    const lines = codStatementLinesSchema.parse(JSON.parse(String(formData.get("lines") ?? "[]")));
+    const orderIds = formData.getAll("orderId").map(String);
+    if (orderIds.length === 0) return { error: "Chưa chọn đơn nào" };
+    const complete = formData.get("complete") === "on";
+    if (complete) await requirePermission("orders:ship");
+    const reference = String(formData.get("reference") ?? "");
+    const result = await applyCodStatement({ lines, reference, orderIds, complete }, actor);
+    revalidatePath("/admin/orders/cod");
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin/reports");
+    revalidatePath("/admin");
+    const failures = await Promise.all(result.completeFailures.map(async (f) => `${f.code}: ${await message(f.error)}`));
+    return {
+      mode: "apply",
+      rows: await planCodStatement(lines, actor),
+      lines,
+      reference,
+      nonce: Date.now(),
+      done: { remitted: result.remitted, receivedMmk: result.receivedMmk, completed: result.completed, failures },
+    };
+  } catch (e) {
+    if (e instanceof CodStatementFormatError) return { error: e.message };
+    if (e instanceof SyntaxError) return { error: "Dữ liệu file không hợp lệ. Bấm Kiểm tra file lại." };
+    return { error: await message(e) };
+  }
 }
 
 export async function settleCodExceptionAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

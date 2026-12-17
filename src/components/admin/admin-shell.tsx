@@ -36,6 +36,7 @@ import { activeHref, type NavIcon } from "@/server/admin/nav";
 import { TONES } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import { BRAND_MARK, BRAND_NAME } from "@/lib/brand";
+import { NavPending } from "@/components/ui/nav-pending";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   home: House,
@@ -140,6 +141,7 @@ export function AdminShell({
 
   return (
     <div className="min-h-dvh lg:flex" data-admin-shell>
+      <NavPending />
       {open && (
         <button
           type="button"

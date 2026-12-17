@@ -89,7 +89,7 @@ Lõi dùng chung ở `src/components/ui/`: `button-variants`, `field` (`FIELD`),
 | Nhãn trường | `Field` / `fieldLabelClass` (`fieldLabelSmClass` cho form dày) | `storeLabel` hoặc `<Field density="touch">` | Cùng nguồn `FIELD_LABEL`. Lỗi theo trường: `aria-invalid` trên ô + `Field error` |
 | Checkbox / radio | `checkboxClass` | | |
 | Mật khẩu / địa chỉ | `PasswordToggle` / `AddressPicker` | như admin | |
-| Bộ lọc | `FilterBar` + `SearchInput` + select `fieldClass` + `AdvancedFilters` + `DateRangeFields` + `FilterButton` + `ClearFilters` | `catalog-filters.tsx` | Form GET, chạy không cần JS |
+| Bộ lọc | `FilterBar` + `SearchInput` + select `fieldClass` + `AdvancedFilters` + `DateRangeFields` + `FilterButton` + `ClearFilters` | `catalog-filters.tsx` | Form GET dùng `next/form` (`action=""`, `prefetch={false}`, `role="search"`): chạy không cần JS, có JS thì điều hướng phía client — **không** dùng `<form>` GET thường (tải lại cả trang) |
 | Bảng | `DataTable` + `Td` (`numeric`, `stack`, `dense`, `empty`, `cols`) | — | Ngoại lệ được phép: trang in, `receive-bulk-form` |
 | Phân trang | `PageNumbers` (danh sách lớn) | `Pagination` | Cùng file `ui/pagination.tsx`; ô số trang 44px trên mobile |
 | Khối / card | `Section` (`title`, `actions`, `collapsible`) | `storeCard`, `storeListCard`, `StoreSection` | Không gõ tay `<section className="rounded-…">` |
@@ -108,7 +108,7 @@ Lõi dùng chung ở `src/components/ui/`: `button-variants`, `field` (`FIELD`),
 
 ## 8. Trạng thái: Loading · Empty · Error · Thông báo
 
-- **Loading**: `Suspense` theo khối, skeleton cùng kích thước nội dung thật (không nhảy layout); store skeleton `min-h-dvh`. Không spinner toàn trang. Nút gửi: `SubmitButton`/`ActionForm` (khoá + vòng quay khi pending).
+- **Loading**: `Suspense` theo khối, skeleton cùng kích thước nội dung thật (không nhảy layout); store skeleton `min-h-dvh`. Không spinner toàn trang. **Chuyển trang:** `NavPending` (`ui/nav-pending.tsx`, gắn ở khung admin, CTV, storefront) hiện thanh 2px cố định ở mép trên ngay khi bấm link nội bộ / gửi form `role="search"`, tắt khi URL đổi. Không thêm `loading.tsx` cho cả khu admin: đo 17/12/2026, khung chờ làm nội dung hiện muộn hơn ~150 ms trên desktop (React giữ fallback tối thiểu ~300 ms). Nút gửi: `SubmitButton`/`ActionForm` (khoá + vòng quay khi pending).
 - **Empty**: luôn có câu giải thích (i18n) và, nếu người dùng có quyền, hành động kế tiếp (nút/link tạo mới, xoá lọc).
 - **Error**: lỗi nghiệp vụ từ action → hiện gần nút (`ActionForm`/`Notice tone="danger"`); lỗi trường → `aria-invalid` + chữ dưới ô, focus vào ô lỗi đầu tiên; lỗi bất ngờ → `error.tsx` + `ErrorState` (cả 3 portal; đường dẫn sai trong admin/CTV → `[...missing]` → 404 trong khung); không lộ nội dung lỗi server (chỉ `digest`).
 - **Thành công**: dòng trạng thái của `ActionForm`, hoặc redirect kèm query (vd `?saved=1`) → `Notice tone="success"`.

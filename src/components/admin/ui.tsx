@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Form from "next/form";
 import { ArrowLeft, ChevronRight, Eye, Pencil, Plus, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { FIELD } from "@/components/ui/field";
@@ -117,9 +118,12 @@ export function AdvancedFilters({ label, open, children }: { label: string; open
   );
 }
 
+/** Form GET lọc/tìm: `next/form` điều hướng phía client (trước 17/12/2026 là <form> thường → tải lại cả trang, ~1,3–1,6 s trên điện thoại). */
 export function FilterBar({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <form
+    <Form
+      action=""
+      prefetch={false}
       role="search"
       className={cn(
         "flex flex-wrap items-end gap-2 [&>select]:min-w-0 [&>select]:flex-[1_1_9rem] sm:[&>select]:w-auto sm:[&>select]:flex-none",
@@ -127,7 +131,7 @@ export function FilterBar({ children, className }: { children: React.ReactNode; 
       )}
     >
       {children}
-    </form>
+    </Form>
   );
 }
 

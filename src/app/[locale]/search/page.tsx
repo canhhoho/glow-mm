@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import Form from "next/form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { storeProductPage } from "@/server/catalog/cached";
 import { Link } from "@/i18n/navigation";
@@ -37,7 +38,7 @@ async function SearchContent({ params, searchParams }: PageProps<"/[locale]/sear
     <div>
       <h1 className="mb-3 text-lg font-medium">{t("title")}</h1>
       {/* Trên mobile ô tìm kiếm đã có sẵn ở header (ngay đầu màn hình) → ẩn ô trùng trong trang */}
-      <form role="search" className="mb-3 hidden gap-2 lg:flex lg:max-w-2xl">
+      <Form action="" prefetch={false} role="search" className="mb-3 hidden gap-2 lg:flex lg:max-w-2xl">
         <input
           name="q"
           type="search"
@@ -49,7 +50,7 @@ async function SearchContent({ params, searchParams }: PageProps<"/[locale]/sear
         <button type="submit" className={primaryButton}>
           {t("submit")}
         </button>
-      </form>
+      </Form>
       <CatalogFilters locale={locale} current={current} />
       <section className={storeCard}>
         {current.q && <h2 className="mb-2 text-sm text-muted-foreground">{t("results", { q: current.q })}</h2>}

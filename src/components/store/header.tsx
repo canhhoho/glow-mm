@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Form from "next/form";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Languages, PackageSearch, Search, ShoppingBag, UserRound } from "lucide-react";
@@ -118,9 +119,10 @@ export async function StoreHeader({ locale }: { locale: StoreLocale }) {
           <CategoryMenu locale={locale} />
         </div>
 
-        {/* Ô tìm kiếm luôn sẵn (GET, chạy cả khi chưa tải JS). */}
-        <form
+        {/* Ô tìm kiếm luôn sẵn (GET, chạy cả khi chưa tải JS; có JS thì next/form điều hướng phía client, không tải lại trang). */}
+        <Form
           role="search"
+          prefetch={false}
           action={getPathname({ href: "/search", locale })}
           className="relative col-start-2 row-start-2 flex gap-2 py-2 lg:row-start-1 lg:mx-auto lg:w-full lg:max-w-xl lg:py-0"
         >
@@ -134,7 +136,7 @@ export async function StoreHeader({ locale }: { locale: StoreLocale }) {
           >
             {ts("submit")}
           </button>
-        </form>
+        </Form>
 
         <Link
           href="/account"

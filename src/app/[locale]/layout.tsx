@@ -13,6 +13,7 @@ import { StoreHeader } from "@/components/store/header";
 import { StoreFooter } from "@/components/store/footer";
 import { ChatFab } from "@/components/store/chat-fab";
 import { SwRegister } from "@/components/store/sw-register";
+import { NavPending } from "@/components/ui/nav-pending";
 
 /**
  * Font Myanmar tự host: chỉ phần chữ Myanmar, 1 độ đậm (400) để nhẹ trên 3G; Next tự preload + tạo fallback metric.
@@ -73,6 +74,7 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[l
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={clientMessages}>
           {/* Header/footer trải hết chiều ngang; nội dung trong khung max-w-6xl (mobile-first). */}
+          <NavPending />
           <div className="flex min-h-dvh flex-col">
             <StoreHeader locale={locale} />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-4 lg:py-6">{children}</main>

@@ -1,3 +1,4 @@
+import Form from "next/form";
 import { getTranslations } from "next-intl/server";
 import { storeFilters } from "@/server/catalog/cached";
 import type { StoreSort } from "@/server/catalog/store-queries";
@@ -61,7 +62,7 @@ export async function CatalogFilters({ locale, current }: { locale: string; curr
       className="mb-4 rounded-xl border border-border bg-card lg:[&::details-content]:[content-visibility:visible] lg:[&>summary]:hidden"
     >
       <summary className="flex min-h-11 cursor-pointer items-center px-3 font-medium">{t("filter")}</summary>
-      <form className="space-y-3 px-3 pb-3 lg:flex lg:flex-wrap lg:items-end lg:gap-x-4 lg:gap-y-3 lg:space-y-0 lg:p-4">
+      <Form action="" prefetch={false} role="search" className="space-y-3 px-3 pb-3 lg:flex lg:flex-wrap lg:items-end lg:gap-x-4 lg:gap-y-3 lg:space-y-0 lg:p-4">
         {current.q && <input type="hidden" name="q" value={current.q} />}
         <label className={cn(storeLabel, "lg:w-52")}>
           <span>{t("sort")}</span>
@@ -105,7 +106,7 @@ export async function CatalogFilters({ locale, current }: { locale: string; curr
         <button type="submit" className={outlineButton}>
           {t("apply")}
         </button>
-      </form>
+      </Form>
     </details>
   );
 }

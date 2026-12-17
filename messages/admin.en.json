@@ -2472,7 +2472,46 @@
     "bulkReceived": "Received (MMK)",
     "bulkTotal": "{count} orders · received {received} MMK · fees {fee} MMK",
     "bulkSubmit": "Confirm remittance for {count} orders",
-    "bulkConfirm": "Confirm the store received {received} MMK for {count} orders? This cannot be edited afterwards."
+    "bulkConfirm": "Confirm the store received {received} MMK for {count} orders? This cannot be edited afterwards.",
+    "statement": {
+      "title": "Reconcile from VTP statement (Excel)",
+      "help": "Upload the statement VTP sends (.xlsx with columns Code, Product Amt, Cash back for customer). Orders are matched by tracking number: received = Cash back, carrier fee = Product Amt − Cash back. Rows with an amount mismatch, no matching order or returns are flagged red and skipped. Check the file first — nothing changes until you confirm.",
+      "file": "VTP statement file",
+      "check": "Check file",
+      "tooMany": "More than 500 rows. Split the file and reconcile in parts.",
+      "summary": "{rows} rows · VTP pays {cashBack} MMK · ready {ready} orders ({readyCashBack} MMK) · {problems} rows need attention",
+      "pick": "Select",
+      "select": "Select waybill {tracking}",
+      "tracking": "Tracking no.",
+      "order": "Order",
+      "product": "Goods amount collected (MMK)",
+      "fee": "Fee deducted (MMK)",
+      "cashBack": "Received (MMK)",
+      "statusCol": "Status",
+      "reference": "Statement reference",
+      "complete": "Also complete {count} shipping orders in the file (VTP delivered and collected)",
+      "apply": "Confirm reconciliation for selected orders",
+      "confirm": "Record {received} MMK received for {count} orders?{complete, plural, =0 {} other { # shipping orders will be completed.}} Reconciled orders cannot be edited.",
+      "done": "Reconciled {count} orders · received {received} MMK{completed, plural, =0 {} other { · completed # shipping orders}}.",
+      "status": {
+        "ready": "Matched — ready",
+        "complete": "Shipping — will complete, then reconcile",
+        "noCod": "No goods amount (shipping fee only) — skipped",
+        "notFound": "No order with this tracking number",
+        "ambiguous": "Several orders share this tracking number — check manually",
+        "remitted": "Already reconciled",
+        "notCod": "Order is not COD but VTP lists goods amount {amount}",
+        "mismatch": "Amount mismatch: VTP {vtp} ≠ order {order}",
+        "exception": "Has returns/refunds — reconcile on the order page",
+        "status": "Order is at step {status}"
+      },
+      "parse": {
+        "noTracking": "Row {line}: missing tracking number (Code) — skipped: {raw}",
+        "badAmount": "Row {line} ({raw}): invalid amount",
+        "cashBackOver": "Row {line} ({raw}): cash back exceeds goods amount",
+        "duplicate": "Row {line}: tracking number {raw} repeated — later row skipped"
+      }
+    }
   },
   "DataHealth": {
     "title": "Data health",
