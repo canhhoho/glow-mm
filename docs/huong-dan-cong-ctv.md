@@ -27,7 +27,7 @@ Ký hiệu: 💰 liên quan tiền · ⛔ không hoàn tác được · **[CHƯA
    2. Điền **Họ tên**, **Số điện thoại**, **Email (dùng để đăng nhập)**, **Mật khẩu**, **Nhập lại mật khẩu** → **Gửi đăng ký**.
    3. Chờ cửa hàng duyệt. Sau khi duyệt, đăng nhập bằng email và mật khẩu vừa đặt.
 
-**Đăng nhập:** mở `https://tandcstore.com/ctv/login` ("Đăng nhập cổng CTV", "Dùng tài khoản cộng tác viên do shop cấp"), nhập email + mật khẩu.
+**Đăng nhập:** mở `https://beauty.tandcstore.com/ctv/login` ("Đăng nhập cổng CTV", "Dùng tài khoản cộng tác viên do shop cấp"), nhập email + mật khẩu.
 
 **Lỗi thường gặp**
 | Thông báo | Cách xử lý |

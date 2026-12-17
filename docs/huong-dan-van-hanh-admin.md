@@ -55,7 +55,7 @@ Tài liệu dành cho người **không biết lập trình** vận hành web qu
 
 ### 1.1. Đăng nhập lần đầu
 
-1. Mở `https://tandcstore.com/admin` (nếu chưa đăng nhập, hệ thống tự chuyển sang `/admin/login`).
+1. Mở `https://beauty.tandcstore.com/admin` (nếu chưa đăng nhập, hệ thống tự chuyển sang `/admin/login`).
 2. Nhập **Email** và **Mật khẩu** do quản trị viên cấp, bấm **Đăng nhập**. Nút con mắt (**Hiện mật khẩu** / **Ẩn mật khẩu**) giúp xem mật khẩu đang gõ.
 3. Việc đầu tiên: bấm tên bạn ở góc phải trên cùng → trang **Tài khoản của tôi** → **Đổi mật khẩu** (ít nhất 12 ký tự). Đổi xong, các thiết bị khác của bạn bị đăng xuất.
 

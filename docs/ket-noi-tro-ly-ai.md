@@ -48,7 +48,7 @@ Khuyến nghị **A**. Nếu bước xác minh cho thấy OpenClaw không gọi 
 
 ```json
 "mcp": { "servers": { "tandc": {
-  "url": "https://tandcstore.com/api/agent/mcp",
+  "url": "https://beauty.tandcstore.com/api/agent/mcp",
   "transport": "streamable-http",
   "headers": { "Authorization": "Bearer ${TANDC_AGENT_TOKEN}" },
   "requestTimeoutMs": 60000
@@ -58,7 +58,7 @@ Khuyến nghị **A**. Nếu bước xác minh cho thấy OpenClaw không gọi 
 - **[CẦN XÁC MINH khi nối thật]:** (1) `mcp.servers` áp dụng cho mọi agent — chưa thấy cách giới hạn server cho riêng một agent. Agent `main` (Kirin, đang gắn Telegram) có thể thấy công cụ `tandc`; phải chặn bằng tool policy của agent `main` và chạy thử. (2) Tên công cụ MCP trong `tools.allow` (dạng `<server>__<tool>` mới được nêu cho runtime claude-cli). Cho tới khi xác minh xong, token web chỉ mang scope đọc (§5).
 Đã làm: lớp JSON-RPC tự viết (`initialize`, `ping`, `tools/list`, `tools/call`; thông báo → 202), **không thêm dependency**. Mỗi yêu cầu trả một JSON (`application/json`), không mở luồng SSE — Streamable HTTP cho phép. Không hỗ trợ gửi theo lô (batch). `GET` → 405.
 
-Hạ tầng: web chạy trên server `10.201.42.65` sau Nginx dùng chung; agent gọi qua `https://tandcstore.com/api/agent/...`. Route nằm dưới `/api` nên `proxy.ts` hiện bỏ qua (matcher loại `api`) — đúng ý, kiểm quyền nằm trong route. **[CẦN XÁC MINH]** Nginx không chặn/giới hạn body cho đường dẫn này (file nhập tối đa 2 MB).
+Hạ tầng: web chạy trên server `vcm-sw` sau nginx edge dùng chung (từ 17/12/2026; trước đó `10.201.42.65`); agent gọi qua `https://beauty.tandcstore.com/api/agent/...` (đã đổi trong `~/.openclaw/openclaw.json` 17/12/2026 — không dùng `tandcstore.com` vì 301 có thể biến POST thành GET). Route nằm dưới `/api` nên `proxy.ts` hiện bỏ qua (matcher loại `api`) — đúng ý, kiểm quyền nằm trong route. **[CẦN XÁC MINH]** Nginx không chặn/giới hạn body cho đường dẫn này (file nhập tối đa 2 MB).
 
 ## 5. Xác thực và phân quyền
 
@@ -186,9 +186,9 @@ Ghi chú triển khai và cách thử: §13.
 
 **Bước 4 — chủ shop làm (Claude không deploy):**
 1. `/admin/users` → tạo nhân viên "Trợ lý AI", vai trò **Quản lý kho**, rồi **khoá** tài khoản. Lấy id từ đường dẫn `/admin/users/<id>`.
-2. Trên server, thêm vào `/var/www/tandc/.env.prod`: `AGENT_ADMIN_TOKEN` (`openssl rand -hex 32` — chỉ chữ/số như CRON_SECRET), `AGENT_ADMIN_USER_ID=<id>`; không đặt `AGENT_ADMIN_SCOPES` (= chỉ đọc). `docker-compose.prod.yml` nạp cả file này vào container qua `env_file` → **không cần sửa compose**. Đặt trước khi merge `main`, lần deploy sẽ tạo lại container với biến mới.
-   Nếu đặt biến **sau** khi đã deploy: tạo lại riêng container web (gián đoạn ~10–30 giây) — `cd /var/www/tandc && docker compose -p tandc -f docker-compose.prod.yml --env-file .env.prod up -d --force-recreate --no-deps app` rồi `curl -s https://tandcstore.com/api/health`; hoặc đợi lần deploy kế tiếp.
-3. Thử: `curl -s https://tandcstore.com/api/agent/mcp -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` → danh sách 7 công cụ; bỏ header → 401.
+2. Trên server, thêm vào `/data/platform/apps/tandc/.env.prod`: `AGENT_ADMIN_TOKEN` (`openssl rand -hex 32` — chỉ chữ/số như CRON_SECRET), `AGENT_ADMIN_USER_ID=<id>`; không đặt `AGENT_ADMIN_SCOPES` (= chỉ đọc). `docker-compose.prod.yml` nạp cả file này vào container qua `env_file` → **không cần sửa compose**. Đặt trước khi merge `main`, lần deploy sẽ tạo lại container với biến mới.
+   Nếu đặt biến **sau** khi đã deploy: tạo lại riêng container web (gián đoạn ~10–30 giây) — `cd /data/platform/apps/tandc && docker compose -p tandc -f docker-compose.prod.yml --env-file .env.prod up -d --force-recreate --no-deps app` rồi `curl -s https://beauty.tandcstore.com/api/health`; hoặc đợi lần deploy kế tiếp.
+3. Thử: `curl -s https://beauty.tandcstore.com/api/agent/mcp -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'` → danh sách 7 công cụ; bỏ header → 401.
 4. Nginx theo runbook (`docs/lenh-trien-khai-tandcstore.md` bước 8c) đã có `client_max_body_size 10M`, `proxy_read_timeout 120s` và `/api/agent/` đi qua `location /` → **không cần sửa**. Chỉ xác nhận cấu hình thật khớp runbook: `nginx -T 2>/dev/null | grep -E "client_max_body_size|proxy_read_timeout"`.
 
 **Chưa chạy:** gọi thật từ OpenClaw (bước 5), build/E2E production cho route này (GĐ 3 không bắt buộc E2E — §10).

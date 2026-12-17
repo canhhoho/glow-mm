@@ -1,5 +1,7 @@
 # Hướng dẫn đưa T&C Cosmetics lên tandcstore.com và server 10.201.42.65
 
+> **LƯU TRỮ (17/12/2026):** tài liệu dựng trên server cũ `10.201.42.65`. Web đã chuyển sang server `vcm-sw` + `beauty.tandcstore.com` — thông tin hiện hành ở đầu [lenh-trien-khai-tandcstore.md](lenh-trien-khai-tandcstore.md). Các mục kỹ thuật chung (backup/khôi phục thử B7.7, cron) vẫn tham khảo được, đổi đường dẫn `/var/www/tandc` → `/data/platform/apps/tandc`, `/var/backups/glow` → `/data/backups/glow`.
+
 > **Cập nhật 14/11/2026:** đăng nhập **Google đã gỡ khỏi code** (làm lại sau) — bỏ qua mọi bước/mục kiểm tra về Google (OAuth, redirect URI, `GOOGLE_CLIENT_*`). Khách quên mật khẩu tự gửi yêu cầu ở `/forgot-password`, admin Xác nhận ở Tài khoản → Khách hàng (có migration mới `20261114120000_password_reset_requests` — cần backup trước khi cập nhật server). Xem DEPLOY.md §1.4.
 
 > Cập nhật: 2026-10-30. **Đang làm theo cách đi thẳng lên server (không qua giai đoạn A): dùng danh sách lệnh [lenh-trien-khai-tandcstore.md](lenh-trien-khai-tandcstore.md).** File này giải thích chi tiết + xử lý sự cố (PHẦN F); tham khảo thêm [DEPLOY.md](../DEPLOY.md).
