@@ -169,3 +169,9 @@
 [data-admin-shell] details[open] > summary:not(.list-none)::before {
   transform: rotate(45deg);
 }
+
+/* Thanh "đang chuyển trang" (components/ui/nav-pending.tsx). */
+@keyframes nav-pending {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}

@@ -5,6 +5,7 @@ import { requireAffiliate } from "@/server/auth/session";
 import { CtvNav } from "@/components/ctv/ctv-nav";
 import { CtvLocaleSwitch, CtvSignOut } from "@/components/ctv/ctv-session-controls";
 import { BRAND_MARK, BRAND_NAME } from "@/lib/brand";
+import { NavPending } from "@/components/ui/nav-pending";
 
 /**
  * Một khung chiều rộng + lề cho header, thanh mục và thân trang (19/11/2026): trước đây cả ba bị khoá `max-w-4xl` (896px)
@@ -35,6 +36,7 @@ export default async function CtvPortalLayout({ children }: LayoutProps<"/ctv">)
   return (
     // 18/11/2026: dùng màu + thành phần admin (bỏ theme storefront); khung CTV (header, thanh mục đáy) giữ nguyên.
     <div className="min-h-dvh bg-background">
+      <NavPending />
       <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
         <div className={`${CONTAINER} flex items-center gap-2 py-2`}>
           <div className="grid h-8 min-w-8 shrink-0 place-items-center rounded-lg bg-brand px-1 text-2xs font-bold text-brand-foreground">{BRAND_MARK}</div>
