@@ -130,6 +130,7 @@ Bạn **chỉ xem**, không sửa/huỷ đơn được. Cần đổi gì, báo c
 
 - Cửa hàng chuyển tiền **bên ngoài hệ thống** (ngân hàng, KBZPay, Wave…) rồi bấm **Ghi nhận đã trả**. Hệ thống **không tự chuyển tiền**.
 - Một lần chi trả gồm **toàn bộ** khoản đến hạn; đơn đã chi trả không đổi được nữa.
+- Nếu cửa hàng ghi nhầm một lần chi trả, họ huỷ bằng một dòng **số âm** ghi "Huỷ chi trả ghi nhầm" (lần gốc vẫn còn trong danh sách); các đơn đó quay lại **Đến hạn** và được trả ở lần sau.
 - **Muốn đổi thông tin nhận tiền (số tài khoản…), liên hệ cửa hàng** — bạn không tự sửa được trên cổng.
 
 ---

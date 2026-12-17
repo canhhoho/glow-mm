@@ -6,7 +6,7 @@ import type { AddressCatalog } from "@/server/locations/locations";
 import { AddressPicker } from "@/components/address-picker";
 import { assignOrderAffiliateAction, setOrderCommissionRatesAction } from "@/server/affiliates/actions";
 import type { affiliateOptions } from "@/server/affiliates/affiliates";
-import { bpToPercent, hasFixedCommission, splitCommissions } from "@/server/affiliates/commission";
+import { hasNetPayout, bpToPercent, hasFixedCommission, splitCommissions } from "@/server/affiliates/commission";
 import { getNumberSetting } from "@/server/settings";
 import { CommissionBadge } from "@/components/admin/affiliate-parts";
 import { ActionForm } from "@/components/admin/action-form";
@@ -192,7 +192,8 @@ export async function OrderAffiliateSection({
 }) {
   const [t, ta, holdDays] = await Promise.all([getTranslations("Orders"), getTranslations("Affiliates"), getNumberSetting("affiliate.holdDays")]);
   const { commission, uplineCommission } = splitCommissions({ ...order, lines: order.payoutLines }, { now: new Date(), holdDays });
-  const affiliatePaid = order.payoutLines.length > 0;
+  // P26 Đợt 3: chi rồi huỷ chi trả (bút toán đảo) → tổng 0 → coi như chưa chi.
+  const affiliatePaid = hasNetPayout(order.payoutLines);
   // Đơn huỷ không phát sinh hoa hồng → khoá đổi CTV / % (server cũng chặn).
   const affiliateCancelled = order.status === "CANCELLED";
   return (

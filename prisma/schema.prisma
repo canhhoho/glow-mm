@@ -1140,6 +1140,11 @@ model AffiliatePayout {
   createdById String
   createdAt   DateTime              @default(now())
   lines       AffiliatePayoutLine[]
+  /// P26 Đợt 3 — bút toán huỷ chi trả: lần "chi trả" số âm, dòng = dòng gốc đổi dấu, trỏ về lần gốc (mỗi lần gốc huỷ một lần).
+  /// Không xoá lần gốc: tổng đã trả của từng đơn về 0 → hoa hồng đến hạn trở lại.
+  reversalOfId String?          @unique
+  reversalOf   AffiliatePayout? @relation("PayoutReversal", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversedBy   AffiliatePayout? @relation("PayoutReversal")
 
   @@index([affiliateId, paidAt])
 }

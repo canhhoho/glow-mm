@@ -4,14 +4,15 @@
 # In PASS/FAIL/WARN/SKIP từng mục; có FAIL → exit 1.
 # Biến (mặc định = server thật; đổi khi diễn tập local):
 #   APP_DIR, COMPOSE_PROJECT, BASE_URL (URL công khai), LOCAL_URL (cổng nội bộ),
-#   NEIGHBOR_URL (web khác trên cùng server, để trống = bỏ qua)
+#   NEIGHBOR_URL (web khác trên cùng server; mặc định trống = bỏ qua — 17/12/2026 bỏ kiểm web VCM
+#   vì web đó không truy cập được từ ngoài, làm job deploy đỏ dù tandcstore đạt hết)
 set -uo pipefail
 
 APP_DIR="${APP_DIR:-/var/www/tandc}"
 COMPOSE_PROJECT="${COMPOSE_PROJECT:-tandc}"
 BASE_URL="${BASE_URL:-https://tandcstore.com}"
 LOCAL_URL="${LOCAL_URL:-http://127.0.0.1:3000}"
-NEIGHBOR_URL="${NEIGHBOR_URL-https://cons.viettelconstructionmyanmar.com}"
+NEIGHBOR_URL="${NEIGHBOR_URL-}"
 BASE_URL="${BASE_URL%/}"
 LOCAL_URL="${LOCAL_URL%/}"
 

@@ -20,6 +20,7 @@ import {
   saleRateSnapshotBp,
   effectiveUplineRateBp,
   payoutLines,
+  hasNetPayout,
   percentToBp,
   splitCommissions,
   summarizeCommissions,
@@ -45,7 +46,9 @@ export type AffiliateErrorCode =
   | "order_cancelled"
   | "nothing_due"
   | "invalid_file"
-  | "cycle";
+  | "cycle"
+  | "payout_reversal"
+  | "payout_reversed";
 
 export class AffiliateError extends Error {
   constructor(
@@ -445,7 +448,13 @@ export async function getAffiliate(id: string, now = new Date()) {
       },
       payouts: {
         orderBy: { paidAt: "desc" },
-        include: { _count: { select: { lines: true } }, lines: { select: { kind: true } }, proofFile: { select: { url: true } } },
+        include: {
+          _count: { select: { lines: true } },
+          lines: { select: { kind: true } },
+          proofFile: { select: { url: true } },
+          reversalOf: { select: { id: true, paidAt: true } },
+          reversedBy: { select: { id: true, paidAt: true } },
+        },
       },
     },
   });
@@ -532,9 +541,9 @@ export async function assignOrderAffiliate(
   if (!can(actor.role, "orders:assign-affiliate")) throw new AffiliateError("forbidden", "Không có quyền gán CTV");
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
-    const order = await tx.order.findUnique({ where: { id: orderId }, include: { _count: { select: { payoutLines: true } } } });
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { payoutLines: { select: { kind: true, amountMmk: true } } } });
     if (!order) throw new AffiliateError("not_found", "Không tìm thấy đơn");
-    if (order._count.payoutLines > 0) throw new AffiliateError("order_paid", "Đơn đã chi trả hoa hồng — không đổi CTV được");
+    if (hasNetPayout(order.payoutLines)) throw new AffiliateError("order_paid", "Đơn đã chi trả hoa hồng — không đổi CTV được");
     if (order.status === "CANCELLED") throw new AffiliateError("order_cancelled", "Đơn đã huỷ — không đổi CTV được");
     if (order.affiliateId === affiliateId) return order;
 
@@ -591,9 +600,9 @@ export async function setOrderCommissionRates(orderId: string, raw: unknown, act
   const input = orderRatesSchema.parse(raw);
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
-    const order = await tx.order.findUnique({ where: { id: orderId }, include: { _count: { select: { payoutLines: true } } } });
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { payoutLines: { select: { kind: true, amountMmk: true } } } });
     if (!order?.affiliateId) throw new AffiliateError("not_found", "Đơn không có CTV");
-    if (order._count.payoutLines > 0) throw new AffiliateError("order_paid", "Đơn đã chi trả hoa hồng — không chỉnh % được");
+    if (hasNetPayout(order.payoutLines)) throw new AffiliateError("order_paid", "Đơn đã chi trả hoa hồng — không chỉnh % được");
     if (order.status === "CANCELLED") throw new AffiliateError("order_cancelled", "Đơn đã huỷ — không chỉnh % được");
     const data = {
       // Đơn mới không có % bán hàng (null) → giữ null; chỉ đơn cũ đã chốt % mới chỉnh được.
@@ -668,6 +677,52 @@ export async function recordPayout(
         },
       });
       return payout;
+    },
+    { maxWait: 10_000, timeout: 30_000 },
+  );
+}
+
+const reverseSchema = z.object({ reason: z.string().trim().min(3, "Ghi lý do huỷ (ít nhất 3 ký tự)").max(500) });
+
+/**
+ * P26 Đợt 3 — huỷ một lần chi trả ghi nhầm (chưa chuyển tiền / chuyển sai): ghi bút toán đảo, KHÔNG xoá lần gốc.
+ * Bút toán = lần chi trả số âm, mỗi dòng = dòng gốc đổi dấu, trỏ về lần gốc (`reversalOfId` unique → mỗi lần gốc huỷ một lần).
+ * Sau khi huỷ, các đơn trong lần gốc về "đã trả 0" → hoa hồng đến hạn trở lại để chi lại đúng.
+ */
+export async function reversePayout(payoutId: string, raw: unknown, actorId: string, now = new Date()) {
+  const { reason } = reverseSchema.parse(raw);
+  return prisma.$transaction(
+    async (tx) => {
+      const head = await tx.affiliatePayout.findUnique({ where: { id: payoutId }, select: { affiliateId: true } });
+      if (!head) throw new AffiliateError("not_found", "Không tìm thấy lần chi trả");
+      await tx.$queryRaw`SELECT "id" FROM "Affiliate" WHERE "id" = ${head.affiliateId} FOR UPDATE`;
+      const payout = await tx.affiliatePayout.findUniqueOrThrow({
+        where: { id: payoutId },
+        include: { lines: { select: { orderId: true, kind: true, amountMmk: true } }, reversedBy: { select: { id: true } } },
+      });
+      if (payout.reversalOfId) throw new AffiliateError("payout_reversal", "Đây là bút toán huỷ — không huỷ tiếp được");
+      if (payout.reversedBy) throw new AffiliateError("payout_reversed", "Lần chi trả này đã được huỷ");
+      const reversal = await tx.affiliatePayout.create({
+        data: {
+          affiliateId: payout.affiliateId,
+          amountMmk: -payout.amountMmk,
+          note: reason,
+          paidAt: now,
+          createdById: actorId,
+          reversalOfId: payout.id,
+          lines: { create: payout.lines.map((l) => ({ orderId: l.orderId, kind: l.kind, amountMmk: -l.amountMmk })) },
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          userId: actorId,
+          action: "affiliate.payout_reverse",
+          entity: "Affiliate",
+          entityId: payout.affiliateId,
+          data: { payoutId: payout.id, reversalId: reversal.id, amountMmk: payout.amountMmk, orders: payout.lines.length, reason },
+        },
+      });
+      return reversal;
     },
     { maxWait: 10_000, timeout: 30_000 },
   );

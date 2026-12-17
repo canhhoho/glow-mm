@@ -588,7 +588,7 @@ docker image prune -f
 ```bash
 bash /var/www/tandc/ops/smoke.sh
 ```
-→ dòng cuối `SMOKE OK`. Có dòng `FAIL` → gửi Claude toàn bộ kết quả. Script gom các kiểm tra bên dưới (container, health nội bộ/công khai, trang chính, CSP/HSTS/nonce, chặn cron, cổng, chuyển hướng www, web VCM). Đặt `NEIGHBOR_URL=` để bỏ kiểm tra web VCM.
+→ dòng cuối `SMOKE OK`. Có dòng `FAIL` → gửi Claude toàn bộ kết quả. Script gom các kiểm tra bên dưới (container, health nội bộ/công khai, trang chính, CSP/HSTS/nonce, chặn cron, cổng, chuyển hướng www). Kiểm web VCM chung server **đã bỏ mặc định** (17/12/2026 — web đó không truy cập được từ ngoài, làm smoke FAIL dù tandcstore đạt); muốn kiểm lại: `NEIGHBOR_URL=https://cons.viettelconstructionmyanmar.com bash ops/smoke.sh`.
 
 Kiểm tra tay tương đương (khi cần soi từng bước), dừng ở bước nào lỗi:
 

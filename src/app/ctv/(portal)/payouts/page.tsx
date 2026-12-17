@@ -48,6 +48,7 @@ export default async function CtvPayoutsPage() {
             <tr key={p.id} data-testid="ctv-payout">
               <Td className="whitespace-nowrap">{fmtDateTime(p.paidAt)}</Td>
               <Td label={ta("colNote")} className="text-xs text-muted-foreground">
+                {p.reversalOf && `${t("reversal")} · `}
                 {t("payoutLines", {
                   sale: p.lines.filter((l) => l.kind === "SALE").length,
                   team: p.lines.filter((l) => l.kind === "UPLINE").length,

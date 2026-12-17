@@ -10,6 +10,9 @@ import { addDays, yangonDayStart } from "@/lib/time";
  */
 export const AUDIT_PAGE_SIZE = 50;
 export const SYSTEM_USER = "system";
+/** Dòng hệ thống tự ghi rất dày (cron tính lại cảnh báo) — ẩn mặc định, chỉ hiện khi lọc đúng nhóm `alerts`. */
+export const NOISY_ACTIONS = ["alerts.compute"];
+export const showsNoisy = (action?: string) => !!action && action.split(".")[0] === "alerts";
 
 export type AuditFilter = { userId?: string; action?: string; entityId?: string; from?: string; to?: string; page?: number };
 
@@ -22,6 +25,7 @@ export async function listAuditLogs(f: AuditFilter) {
   const where: Prisma.AuditLogWhereInput = {
     ...(f.userId && { userId: f.userId === SYSTEM_USER ? null : f.userId }),
     ...(f.action && { action: f.action.includes(".") ? f.action : { startsWith: `${f.action}.` } }),
+    ...(!showsNoisy(f.action) && { NOT: { action: { in: NOISY_ACTIONS } } }),
     ...(f.entityId && { entityId: f.entityId }),
     ...((f.from || f.to) && { createdAt: { ...(f.from && { gte: yangonDayStart(f.from) }), ...(f.to && { lt: yangonDayStart(addDays(f.to, 1)) }) } }),
   };

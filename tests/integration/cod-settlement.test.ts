@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { createOrder } from "@/server/orders/orders";
 import { transitionOrder } from "@/server/orders/transitions";
 import { returnItems } from "@/server/orders/returns";
-import { remitCod, settleCodException } from "@/server/orders/cod";
+import { remitCod, remitCodBulk, settleCodException } from "@/server/orders/cod";
 import { setShippingPayer } from "@/server/orders/shipping-payer";
 import { salesReport } from "@/server/reports/queries";
 import { yangonDayKey } from "@/lib/time";
@@ -67,5 +67,40 @@ describe("D4 COD và người trả cước", () => {
     expect((await setShippingPayer(input, admin(f))).shippingPayer).toBe("RECEIVER");
     await transitionOrder(manual.id, "ship", admin(f), { carrier: "VTP" });
     await expect(setShippingPayer({ ...input, shippingPayer: "SENDER" }, admin(f))).rejects.toMatchObject({ code: "invalid_transition" });
+  });
+});
+
+describe("P26 Đợt 3 — đối soát COD hàng loạt", () => {
+  async function twoCompleted() {
+    const f = await saleFixture([{ lot: "A", expiryInDays: 400, qty: 20 }]);
+    const orders = [];
+    for (const qty of [1, 2]) {
+      const order = await createOrder(orderInput(f, qty), { userId: null });
+      for (const step of ["confirmCod", "ship", "complete"] as const) await transitionOrder(order.id, step, admin(f), { carrier: "VTP" });
+      orders.push(order);
+    }
+    return { f, orders };
+  }
+
+  it("một bảng đối soát: mỗi đơn tiền về = COD − phí của đơn, chung mã bảng, audit đánh dấu hàng loạt", async () => {
+    const { f, orders } = await twoCompleted();
+    const [a, b] = orders;
+    await remitCodBulk({ reference: `BULK-${f.tag}`, items: [{ orderId: a.id, feeMmk: 500 }, { orderId: b.id, feeMmk: 0 }] }, admin(f));
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: a.id } })).toMatchObject({ codRemittedMmk: a.totalMmk - 500, codCarrierFeeMmk: 500, codRemittanceRef: `BULK-${f.tag}` });
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: b.id } })).toMatchObject({ codRemittedMmk: b.totalMmk, codCarrierFeeMmk: 0 });
+    const log = await prisma.auditLog.findFirstOrThrow({ where: { entityId: a.id, action: "order.cod-remit" } });
+    expect(log.data).toMatchObject({ bulk: true, feeMmk: 500 });
+  });
+
+  it("một đơn không hợp lệ → không ghi đơn nào, lỗi nêu mã đơn; kiểm quyền, phí > COD, chọn trùng", async () => {
+    const { f, orders } = await twoCompleted();
+    const [a, b] = orders;
+    await remitCod({ orderId: b.id, receivedMmk: b.totalMmk, feeMmk: 0, reference: "LE" }, admin(f));
+    await expect(remitCodBulk({ reference: "X", items: [{ orderId: a.id, feeMmk: 0 }, { orderId: b.id, feeMmk: 0 }] }, admin(f))).rejects.toThrow(new RegExp(`${b.code}: Đơn đã được đối soát`));
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: a.id } })).codRemittedAt).toBeNull();
+    await expect(remitCodBulk({ reference: "X", items: [{ orderId: a.id, feeMmk: a.totalMmk + 1 }] }, admin(f))).rejects.toThrow(/Phí hãng lớn hơn/);
+    await expect(remitCodBulk({ reference: "X", items: [{ orderId: a.id, feeMmk: 0 }, { orderId: a.id, feeMmk: 0 }] }, admin(f))).rejects.toThrow(/hai lần/);
+    await expect(remitCodBulk({ reference: "X", items: [{ orderId: a.id, feeMmk: 0 }] }, { userId: f.userId, role: "WAREHOUSE_MANAGER" })).rejects.toThrow(/quyền/);
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: a.id } })).codRemittedAt).toBeNull();
   });
 });

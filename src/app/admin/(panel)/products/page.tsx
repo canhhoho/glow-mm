@@ -163,6 +163,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
           </Link>
           <ActionMenu trigger={<MoreHorizontal aria-hidden />} triggerClassName={buttonVariants({ variant: "outline", size: "icon-lg" })} label={t("list.moreCreate")}>
             <Link href="/admin/products/new?type=combo" className={MENU_ITEM}>{t("newCombo")}</Link>
+            <Link href="/admin/products/images" className={MENU_ITEM}>{t("list.bulkImages")}</Link>
             <Link href="/admin/categories#new-category" className={MENU_ITEM}>{t("newCategory")}</Link>
           </ActionMenu>
         </div>

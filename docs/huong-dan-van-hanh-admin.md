@@ -390,6 +390,8 @@ Lỗi: "File ảnh không hợp lệ (JPG/PNG/WebP, tối đa 5MB)", "Chưa ch�
 
 Với sản phẩm **đã duyệt**, thêm/xoá ảnh được giữ lại chờ duyệt: "Ảnh chờ duyệt: thêm {add}, xoá {remove} (khách chưa thấy)." Đổi thứ tự và mô tả ảnh thì áp dụng ngay.
 
+**Nhập ảnh hàng loạt (17/12/2026):** **Danh sách sản phẩm › nút "…" › Nhập ảnh hàng loạt** (hoặc bấm ô **thiếu hình ảnh** ở Tổng quan). Đặt tên file theo mã SKU: `SKU.jpg` = ảnh đầu (ảnh đại diện), `SKU_2.jpg` hoặc `SKU (2).jpg` = ảnh thứ 2, 3… (không phân biệt hoa/thường; các SKU của cùng sản phẩm dùng chung bộ ảnh). **Chọn ảnh** (chọn nhiều file một lần) → bảng xem trước liệt kê sản phẩm khớp và thứ tự ảnh, file không khớp SKU nào và file quá 5MB được báo riêng và bỏ qua. Ô **Chỉ thêm cho sản phẩm chưa có ảnh** bật sẵn (chạy lại không bị ảnh trùng). Bấm **Tải {n} ảnh lên** — ảnh được tải lần lượt, kết quả ghi từng sản phẩm. Sản phẩm đã duyệt: ảnh mới vào bản chờ duyệt như trên.
+
 ### 5.5. Combo
 
 - Thành phần phải là sản phẩm thường **cùng kho bán**.
@@ -401,6 +403,8 @@ Với sản phẩm **đã duyệt**, thêm/xoá ảnh được giữ lại chờ
 ### 5.6. Thương hiệu
 
 Thương hiệu được **tạo khi bạn gõ tên mới** (ở form sản phẩm hoặc Excel) và **tự xoá khi không còn sản phẩm nào dùng**. Từ 21/11/2026 có trang **Sản phẩm › Thương hiệu** (Quản trị viên): xem số SP đang kinh doanh / đang đăng của từng thương hiệu, bấm **Đổi tên / gộp** để **Đổi tên** (sửa chính tả; trùng tên thương hiệu khác thì phải dùng Gộp) hoặc **Gộp vào thương hiệu** khác — mọi SP (kể cả đã duyệt, đang bán) chuyển sang thương hiệu đích **ngay, không phải duyệt lại**, thương hiệu cũ bị xoá, không hoàn tác. Tên được so khớp không phân biệt hoa/thường và dấu ("Estée Lauder" và "Estee Lauder" là một). Thương hiệu chỉ còn sản phẩm ngừng kinh doanh vẫn được giữ nhưng không gợi ý ở form.
+
+**Tag (17/12/2026):** **Sản phẩm › Tag** (Quản trị viên) quản lý 3 nhóm: **Loại da**, **Vấn đề da** (hiện ở bộ lọc web khách) và **Thành phần** (chỉ hiện ở trang sản phẩm). **Thêm tag**: chọn **Nhóm**, điền **Tên tiếng Myanmar**, **Tên tiếng Anh**, **Tên tiếng Việt (không bắt buộc)**. Mã tag tạo một lần từ tên tiếng Anh và **không đổi** khi sửa tên (link lọc cũ vẫn chạy). **Sửa / xoá** ở từng dòng: **Lưu tên** áp dụng ngay cho web khách; **Xoá tag** 👁⛔ bỏ tag khỏi mọi sản phẩm đang gắn (hỏi lại kèm số sản phẩm). Gắn tag cho sản phẩm vẫn làm ở trang sản phẩm.
 
 ### 5.7. Đặt trước khi hết hàng (bước 2)
 
@@ -973,7 +977,9 @@ Bấm **Giao thành công · Đã thu tiền** chỉ ghi nhận **khách đã tr
 
 ### 11.1. Xem danh sách
 
-**Đơn hàng › Đối soát COD** ("Đối soát tiền COD", cập nhật 18/11/2026): 3 ô tổng (**Đơn cần đối soát**, **COD chờ nhận** — COD gốc, chưa trừ phí hãng, **Ngoại lệ** kèm COD gốc), khối **Thời gian chờ** theo mốc 0–7 / 8–14 / 15–30 / trên 30 ngày (tính cả ngoại lệ), ba tab có số đếm **Tất cả** / **Chờ tiền về** / **Ngoại lệ**. Cột: **Mã đơn**, **Hãng / Mã vận đơn**, **Ngày thu COD**, **Số ngày chờ**, **COD đã thu (MMK)**, **Trạng thái**, nút **Mở đối soát** ở từng dòng. **Việc đối soát làm ở trang chi tiết đơn**, khối **Đối soát tiền COD**.
+**Đơn hàng › Đối soát COD** ("Đối soát tiền COD", cập nhật 18/11/2026): 3 ô tổng (**Đơn cần đối soát**, **COD chờ nhận** — COD gốc, chưa trừ phí hãng, **Ngoại lệ** kèm COD gốc), khối **Thời gian chờ** theo mốc 0–7 / 8–14 / 15–30 / trên 30 ngày (tính cả ngoại lệ), ba tab có số đếm **Tất cả** / **Chờ tiền về** / **Ngoại lệ**. Cột: **Mã đơn**, **Hãng / Mã vận đơn**, **Ngày thu COD**, **Số ngày chờ**, **COD đã thu (MMK)**, **Trạng thái**, nút **Mở đối soát** ở từng dòng. Đối soát từng đơn làm ở trang chi tiết đơn, khối **Đối soát tiền COD**; nhiều đơn một lần xem [11.2](#112-trường-hợp-thường-đơn-hoàn-tất-đã-thu-tiền-không-trả-hàng).
+
+Ở danh sách đơn và trang đơn, đơn COD hoàn tất mà tiền **chưa** về cửa hàng mang nhãn thanh toán **Đã thu hộ — chờ tiền về** (17/12/2026); đối soát xong mới thành **Đã thanh toán**.
 
 ### 11.2. Trường hợp thường (đơn Hoàn tất, đã thu tiền, không trả hàng)
 
@@ -984,6 +990,8 @@ Bấm **Giao thành công · Đã thu tiền** chỉ ghi nhận **khách đã tr
 **Quy tắc:** *tiền thực nhận + phí hãng = tổng đơn*. Sai thì báo "Tiền về + phí hãng khấu trừ phải bằng số COD đã thu của đơn".
 
 **Ví dụ:** đơn 120.000 MMK, hãng giữ phí 3.000 → thực nhận 117.000 (117.000 + 3.000 = 120.000 ✔).
+
+**Nhiều đơn một lần (17/12/2026)** — khi hãng gửi một bảng đối soát chung: ở trang **Đối soát COD** mở khối **Đối soát nhiều đơn cùng lúc**, tick các đơn có trong bảng (hoặc chọn tất cả), nhập **Phí hãng (MMK)** từng đơn (trống = 0; cột **Tiền về** tự tính = COD − phí), điền **Mã giao dịch / bảng đối soát** chung → **Xác nhận tiền về cho {n} đơn** (hỏi lại tổng tiền). Cùng điều kiện như đối soát từng đơn; **một đơn sai thì không đơn nào được ghi** (lỗi ghi kèm mã đơn). Đơn ngoại lệ (có trả hàng/hoàn tiền) vẫn làm ở trang đơn.
 
 ### 11.3. Trường hợp ngoại lệ (đơn có trả hàng/hoàn tiền)
 
@@ -1046,7 +1054,9 @@ Bấm **Giao thành công · Đã thu tiền** chỉ ghi nhận **khách đã tr
 3. Điền **Ghi chú (mã giao dịch, kênh chuyển…)**; đính **Ảnh biên nhận (không bắt buộc)** (JPG/PNG/WebP/PDF, tối đa 5MB).
 4. Bấm **Ghi nhận đã trả** (hỏi "Xác nhận đã chuyển {amount} MMK cho {name}?").
 
-**Kết quả:** 💰⛔ **trả hết một lần** toàn bộ khoản đến hạn (không trả một phần; gồm cả khoản âm phát sinh do trả hàng sau lần trả trước). Hệ thống chỉ **ghi nhận**, **không** chuyển tiền thật. Các đơn đó bị khoá không đổi CTV hay % nữa. Không có màn hình hoàn tác.
+**Kết quả:** 💰⛔ **trả hết một lần** toàn bộ khoản đến hạn (không trả một phần; gồm cả khoản âm phát sinh do trả hàng sau lần trả trước). Hệ thống chỉ **ghi nhận**, **không** chuyển tiền thật. Các đơn đó bị khoá không đổi CTV hay % nữa.
+
+**Huỷ chi trả ghi nhầm (17/12/2026)** — chỉ dùng khi lần chi trả ghi nhầm (chưa chuyển tiền / chuyển sai): ở **Lịch sử chi trả** của CTV, mở **Huỷ chi trả** dưới lần cần huỷ, ghi **Lý do huỷ** (≥ 3 ký tự) → **Huỷ lần chi trả này** (hỏi lại). 💰⛔ Hệ thống **không xoá** lần gốc mà thêm một dòng **số âm** (nhãn "Huỷ chi trả ngày …"; lần gốc mang nhãn "Đã huỷ (…)"); các đơn trong lần đó **đến hạn trả lại** và mở khoá đổi CTV/% (nếu chưa chi trả lần khác). Mỗi lần chi trả chỉ huỷ được một lần; dòng huỷ không huỷ tiếp được. Tiền đã chuyển thật thì tự thu hồi ngoài hệ thống. CTV thấy dòng huỷ ở cổng ("Huỷ chi trả ghi nhầm").
 
 Lỗi: "Chưa có hoa hồng đến hạn để trả"; "File biên nhận không hợp lệ (JPG/PNG/WebP/PDF, tối đa 5MB)".
 
@@ -1092,7 +1102,7 @@ Bấm tên bạn (góc phải trên) → **Tài khoản của tôi** → **Đổ
 **Tổng quan** (chọn xem 7 hoặc 30 ngày). Mỗi người thấy các khối theo quyền:
 - **Việc cần làm** (mọi vai trò; mỗi ô bấm vào ra danh sách lọc sẵn): **COD chờ gọi xác nhận**, **Chờ nhận chuyển khoản**, **Chờ hàng về (đặt trước)**, **Chuẩn bị giao**, **Đang giao**, **Đang giao từ 7 ngày**, **Đơn quá hạn giữ hàng**; Quản trị viên thêm **Chờ tiền về cửa hàng**.
 - **Cảnh báo kho** (mọi vai trò): **Tồn thấp**, **Hết hạn / ngừng bán / cận date**, **Nên đặt thêm**, **Lô chưa biết hạn sử dụng**.
-- (Quản trị viên) khối sản phẩm: **Sản phẩm**, **SKU còn hàng**, **SP chờ duyệt**, **Đang bán**, số đơn; **Công việc cần xử lý**; **Phiếu nhập kho gần đây**; **Sản phẩm cập nhật gần đây**; **Quy trình đăng bán sản phẩm**.
+- (Quản trị viên) khối sản phẩm: **Sản phẩm**, **SKU còn hàng**, **SP chờ duyệt**, **Đang bán**, số đơn; **Công việc cần xử lý** (17/12/2026: "SKU chưa có giá bán" và "SKU chưa nhập hàng" đếm theo **SKU**, khớp số ở trang Giá bán và Tồn kho; "thiếu hình ảnh" đếm sản phẩm và mở trang nhập ảnh hàng loạt); **Phiếu nhập kho gần đây**; **Sản phẩm cập nhật gần đây**; **Quy trình đăng bán sản phẩm**.
 - (Quản trị viên) **Kinh doanh 30 ngày**: doanh thu hôm nay, doanh thu, biên lợi nhuận, đơn hoàn tất, **Xem báo cáo**.
 
 ### 14.2. Bán hàng & lợi nhuận
@@ -1186,7 +1196,7 @@ Xem [10.10](#1010-đánh-giá-của-khách).
 ### 15.7. Trợ lý AI và Nhật ký thao tác
 
 - **Cài đặt › Trợ lý AI**: tạo token cho từng agent (vd OpenClaw `tc-cosmetics`). Chọn **tài khoản thao tác** (nên dùng tài khoản "Trợ lý AI" vai trò Quản lý kho, đã khoá đăng nhập) và **quyền**. Token **chỉ hiện một lần** — chép ngay vào biến môi trường máy chạy agent. Quyền vai trò không có → báo lỗi khi tạo. **Thu hồi** → agent mất quyền ngay; mất token thì thu hồi và tạo mới. Quyền **Xem đơn hàng** (không bật sẵn) cho agent xem tổng quan/tìm/chi tiết đơn, nhưng tên, SĐT, địa chỉ khách đã được **ẩn** — cần đầy đủ thì mở link đơn trên web. Quyền **Xem giá** nay gồm cả **gợi ý giá bán** (agent chỉ tính theo công thức trang Giá bán, không đổi giá). Quyền **Xem như khách** dành cho agent trả lời khách: chỉ thấy SP đang bán, giá bán, còn hàng hay không — tạo token riêng chỉ tick quyền này. Hiện agent **chỉ đọc**; chi tiết: [ket-noi-tro-ly-ai.md](ket-noi-tro-ly-ai.md).
-- **Cài đặt › Nhật ký thao tác**: xem mọi thao tác ghi của nhân viên, trợ lý AI (nhóm `agent`) và hệ thống; lọc theo người / nhóm hành động / ngày; bấm id để mở đối tượng. Chỉ xem.
+- **Cài đặt › Nhật ký thao tác**: xem mọi thao tác ghi của nhân viên, trợ lý AI (nhóm `agent`) và hệ thống; lọc theo người / nhóm hành động / ngày; bấm id để mở đối tượng. Chỉ xem. Từ 17/12/2026 tên hành động, nhóm và loại đối tượng hiện bằng ngôn ngữ đang chọn (mã kỹ thuật in nhỏ bên dưới); dòng hệ thống tự ghi khi tính lại cảnh báo kho được ẩn mặc định — chọn nhóm **Cảnh báo kho** để xem.
 - **Kho hàng › Phiếu kho**: phiếu do AI tạo có nhãn **AI** và lọc được bằng "Do trợ lý AI tạo"; số phiếu nháp AI chờ kiểm hiện ở menu. Phiếu AI luôn là **nháp** (lý do bắt đầu "[Trợ lý AI]"): mở phiếu, kiểm SKU / số lượng / giá mua / số lô, sửa nếu cần rồi **Ghi sổ** — hoặc **Huỷ** nếu sai. Agent chỉ tạo được phiếu khi token có quyền "Tạo phiếu nhập nháp".
 
 ---
@@ -1200,7 +1210,8 @@ Xem [10.10](#1010-đánh-giá-của-khách).
 | **Đã bàn giao vận chuyển** | Xuất kho thật | Nếu hàng trả về: **Trả hàng** ([10.6](#106-bàn-giao-giao-thành-công-huỷ-và-trả-hàng)) |
 | **Ghi nhận trả hàng**, **Nhập lại kho bán**, **Huỷ hàng** | Phiếu kho ghi sổ ngay | Phiếu điều chỉnh |
 | **Xác nhận tiền đã về cửa hàng** / **Đóng ngoại lệ COD** | Không có nút sửa | Liên hệ kỹ thuật viên **[CHƯA XÁC MINH — không có công cụ sửa trên giao diện]** |
-| **Ghi nhận đã trả** (hoa hồng) | Trả hết một lần, khoá đơn | Khoản trả nhầm xử lý ngoài hệ thống |
+| **Ghi nhận đã trả** (hoa hồng) | Trả hết một lần, khoá đơn | Ghi nhầm: **Huỷ lần chi trả này** (bút toán đảo, [12.4](#124-chi-trả-hoa-hồng)); tiền đã chuyển thì thu hồi ngoài hệ thống |
+| **Huỷ lần chi trả này** (hoa hồng), **Xoá tag** | Bút toán đảo không huỷ tiếp được; tag bị gỡ khỏi mọi SP | Ghi nhận chi trả lại; tạo lại tag và gắn lại |
 | **Thêm tỷ giá** | Không sửa/xoá | Thêm tỷ giá đúng ngay sau đó |
 | **Áp dụng giá đã chọn**, **Lưu giá** | Lịch sử giá giữ vĩnh viễn | Đặt lại giá đúng ở trang Giá bán (SP đã duyệt: còn chờ duyệt thì có thể **Huỷ thay đổi**) |
 | **Xác nhận nhập** Excel | File đó không nhập lại được | Sửa file rồi nhập (khác nội dung) |
@@ -1250,8 +1261,6 @@ Nếu gặp trang lỗi chung của hệ thống (không phải thông báo nghi
 
 Để khỏi mất công tìm — các chức năng sau **không có** trên giao diện admin hiện tại:
 
-- **Trang xem nhật ký thao tác toàn hệ thống.** Hệ thống có ghi lại hành động, nhưng chỉ xem được lịch sử trên trang sản phẩm (thẻ **Nhật ký**, **Lịch sử giá**), các bảng tính giá, và **Lịch sử** của từng đơn.
-- **Trang quản lý thương hiệu** (thương hiệu tự tạo/tự xoá — [5.6](#56-thương-hiệu)).
 - **Lịch hiển thị theo ngày cho sản phẩm** (chỉ banner và bộ sưu tập có).
 - **Quên mật khẩu tự phục vụ** cho nhân viên và (từ 16/12/2026) khách: nhờ quản trị viên **Đặt mật khẩu tạm** ([13.1](#131-nhân-viên), [13.2](#132-khách-hàng)).
 - **Chuyển tiền hoàn cho khách**: hệ thống chỉ **ghi nhận** đã hoàn ([10.11](#1011-hoàn-tiền-cho-khách)); hoàn tiền một phần cho đơn còn giữ hàng chưa có.

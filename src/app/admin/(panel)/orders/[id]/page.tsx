@@ -83,7 +83,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
       <div className="flex flex-wrap items-center gap-2" data-testid="order-status">
         <OrderStatusBadge status={order.status} />
         {order.preorder && <Badge tone="warning">{t("preorderTag")}</Badge>}
-        <PaymentStatusBadge status={order.paymentStatus} />
+        <PaymentStatusBadge status={order.paymentStatus} codAwaiting={order.paymentMethod === "COD" && !order.codRemittedAt} />
         {order.overdue && <Badge tone="danger">{t("overdue")}</Badge>}
         {order.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
         {order.vtpExportedAt && <Badge>{`${t("vtpExported")} · ${fmtDateTime(order.vtpExportedAt)}`}</Badge>}

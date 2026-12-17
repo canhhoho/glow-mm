@@ -42,6 +42,8 @@ test("tạo token agent, gọi cổng MCP, thu hồi; nhật ký ghi lại", asy
 
   await page.goto("/admin/settings/audit?action=agent");
   await expect(page.getByTestId("audit-row").filter({ hasText: "agent.token.revoke" }).first()).toBeVisible();
+  // P26 Đợt 3: tên thao tác hiện bằng chữ (mã kỹ thuật vẫn hiện nhỏ bên dưới).
+  await expect(page.getByTestId("audit-action").filter({ hasText: "Thu hồi token trợ lý AI" }).first()).toBeVisible();
   await expect(page.getByTestId("audit-row").filter({ hasText: "agent.token.create" }).first()).toBeVisible();
   await page.screenshot({ path: "test-results/audit-page.png", fullPage: true });
 });
