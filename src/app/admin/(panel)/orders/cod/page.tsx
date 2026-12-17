@@ -7,6 +7,7 @@ import { codAgeBuckets, codAgeDays, isRegularCod, summarizeCod } from "@/server/
 import { Badge, Page, PageHeader, DataTable, TabNav, Td, Stat, focusRing } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import { fmtDateTime, fmtInt } from "@/lib/format";
+import { CodBulkRemit } from "@/components/admin/cod-bulk-remit";
 
 export default async function CodPage({ searchParams }: PageProps<"/admin/orders/cod">) {
   await requirePagePermission("orders:reconcile-cod");
@@ -147,6 +148,14 @@ export default async function CodPage({ searchParams }: PageProps<"/admin/orders
           </div>
         )}
       </section>
+      {counts.waiting > 0 && (
+        <details className="rounded-xl border bg-card p-3" data-testid="cod-bulk">
+          <summary className="cursor-pointer text-sm font-semibold">{t("bulkTitle", { count: counts.waiting })}</summary>
+          <div className="mt-3">
+            <CodBulkRemit rows={orders.filter(isRegularCod).map((o) => ({ id: o.id, code: o.code, totalMmk: o.totalMmk, carrier: o.deliveries[0]?.carrier ?? null, trackingNo: o.deliveries[0]?.trackingNo ?? null }))} />
+          </div>
+        </details>
+      )}
       <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-muted-foreground"><Info aria-hidden className="mt-0.5 size-3.5 shrink-0" /><span>{t("help")}</span></p>
     </Page>
   );

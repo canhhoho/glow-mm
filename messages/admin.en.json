@@ -2397,7 +2397,17 @@
     "exceptionConfirm": "Confirm the reconciled amounts? This does not issue a refund or change returned stock.",
     "exceptionFormula": "Received + carrier fee + reduction must equal original COD. Enter reconciled amounts; returns are not inferred.",
     "adjustment": "Reduction for returns / refunds (MMK)",
-    "settlementNote": "Settlement reason and note"
+    "settlementNote": "Settlement reason and note",
+    "bulkTitle": "Reconcile several orders at once ({count} awaiting remittance)",
+    "bulkHelp": "Use when the carrier sends one settlement sheet for many orders: tick the orders on the sheet, enter each order's carrier fee (blank = 0) and the shared sheet reference. Received = COD − fee. Exception orders (returns / refunds) are still settled on the order page. If one order fails, nothing is saved.",
+    "bulkSelectAll": "Select all",
+    "bulkSelect": "Select order {code}",
+    "bulkFee": "Carrier fee (MMK)",
+    "bulkFeeFor": "Carrier fee for order {code}",
+    "bulkReceived": "Received (MMK)",
+    "bulkTotal": "{count} orders · received {received} MMK · fees {fee} MMK",
+    "bulkSubmit": "Confirm remittance for {count} orders",
+    "bulkConfirm": "Confirm the store received {received} MMK for {count} orders? This cannot be edited afterwards."
   },
   "DataHealth": {
     "title": "Data health",

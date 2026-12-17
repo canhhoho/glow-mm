@@ -2397,7 +2397,17 @@
     "exceptionConfirm": "Xác nhận số liệu đã đối chiếu để đóng ngoại lệ COD? Thao tác không tự hoàn tiền hoặc thay đổi hàng trả.",
     "exceptionFormula": "Tiền về + phí hãng + giảm thu = COD gốc. Nhập số đã đối chiếu, không tự lấy từ số hàng trả.",
     "adjustment": "Giảm thu do hoàn hàng / hoàn tiền (MMK)",
-    "settlementNote": "Lý do và ghi chú đối soát"
+    "settlementNote": "Lý do và ghi chú đối soát",
+    "bulkTitle": "Đối soát nhiều đơn cùng lúc ({count} đơn chờ tiền về)",
+    "bulkHelp": "Dùng khi hãng gửi một bảng đối soát cho nhiều đơn: tick các đơn có trong bảng, nhập phí hãng khấu trừ của từng đơn (để trống = 0) và mã bảng đối soát chung. Tiền về = COD − phí. Đơn ngoại lệ (có hoàn hàng / hoàn tiền) vẫn đối soát riêng ở trang đơn. Một đơn sai thì không đơn nào được ghi.",
+    "bulkSelectAll": "Chọn tất cả",
+    "bulkSelect": "Chọn đơn {code}",
+    "bulkFee": "Phí hãng (MMK)",
+    "bulkFeeFor": "Phí hãng khấu trừ đơn {code}",
+    "bulkReceived": "Tiền về (MMK)",
+    "bulkTotal": "{count} đơn · tiền về {received} MMK · phí {fee} MMK",
+    "bulkSubmit": "Xác nhận tiền về cho {count} đơn",
+    "bulkConfirm": "Xác nhận cửa hàng đã nhận {received} MMK cho {count} đơn? Đã đối soát thì không sửa lại được."
   },
   "DataHealth": {
     "title": "Sức khoẻ dữ liệu",

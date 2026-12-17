@@ -16,7 +16,7 @@ import { PickError, savePickManifests } from "./picking";
 import { returnItems } from "./returns";
 import { TRANSITIONS, type TransitionName } from "./state-machine";
 import { transitionOrder } from "./transitions";
-import { remitCod, settleCodException } from "./cod";
+import { remitCod, remitCodBulk, settleCodException } from "./cod";
 import { setShippingPayer } from "./shipping-payer";
 import { updateTracking } from "./tracking";
 import { recordRefund } from "./refunds";
@@ -74,6 +74,22 @@ export async function remitCodAction(_prev: ActionState, formData: FormData): Pr
     revalidatePath("/admin/orders/cod");
     revalidatePath("/admin/orders");
     revalidatePath("/admin/reports");
+    return { ok: "remitted" };
+  } catch (e) { return { error: await message(e) }; }
+}
+
+/** P26 Đợt 3 — đối soát nhiều đơn COD một lần (trang Đối soát COD): ô `orderId` lặp + `fee:<id>` + `reference` chung. */
+export async function remitCodBulkAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const user = await requirePermission("orders:reconcile-cod");
+    const ids = formData.getAll("orderId").map(String);
+    if (ids.length === 0) return { error: "Chưa chọn đơn nào" };
+    await remitCodBulk({ reference: formData.get("reference"), items: ids.map((id) => ({ orderId: id, feeMmk: formData.get(`fee:${id}`) || 0 })) }, { userId: user.id, role: user.role });
+    for (const id of ids) revalidatePath(`/admin/orders/${id}`);
+    revalidatePath("/admin/orders/cod");
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin/reports");
+    revalidatePath("/admin");
     return { ok: "remitted" };
   } catch (e) { return { error: await message(e) }; }
 }

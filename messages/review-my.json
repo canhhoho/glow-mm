@@ -2362,6 +2362,16 @@
     "AuditLog.entities.User",
     "AuditLog.entities.Variant",
     "AuditLog.actions.product_unpublish",
-    "Orders.pay.codCollected"
+    "Orders.pay.codCollected",
+    "Cod.bulkTitle",
+    "Cod.bulkHelp",
+    "Cod.bulkSelectAll",
+    "Cod.bulkSelect",
+    "Cod.bulkFee",
+    "Cod.bulkFeeFor",
+    "Cod.bulkReceived",
+    "Cod.bulkTotal",
+    "Cod.bulkSubmit",
+    "Cod.bulkConfirm"
   ]
 }
