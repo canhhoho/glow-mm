@@ -2064,7 +2064,10 @@
       "app_too_many": "Quá nhiều đơn",
       "app_invalid_phone": "Số điện thoại không hợp lệ",
       "uplinePercent": "% tầng trên từ 0 đến 20 (tối đa 2 số lẻ)",
-      "order_cancelled": "Đơn đã huỷ — không đổi CTV được"
+      "order_cancelled": "Đơn đã huỷ — không đổi CTV được",
+      "payout_reversal": "Đây là bút toán huỷ — không huỷ tiếp được",
+      "payout_reversed": "Lần chi trả này đã được huỷ",
+      "reverseReason": "Ghi lý do huỷ (ít nhất 3 ký tự)"
     },
     "lineKind": {
       "SALE": "bán hàng",
@@ -2117,7 +2120,15 @@
     },
     "cancelledLocked": "Đơn đã huỷ — không đổi CTV được.",
     "fixedPerProduct": "có SP tính hoa hồng cố định",
-    "byPriceList": "theo hoa hồng ở Giá bán"
+    "byPriceList": "theo hoa hồng ở Giá bán",
+    "reverseTitle": "Huỷ chi trả",
+    "reverseHelp": "Dùng khi lần chi trả này ghi nhầm (chưa chuyển tiền hoặc chuyển sai). Hệ thống ghi một bút toán số âm, không xoá lần gốc; các đơn trong lần này đến hạn trả lại.",
+    "reverseReason": "Lý do huỷ",
+    "reverseSubmit": "Huỷ lần chi trả này",
+    "reverseConfirm": "Huỷ lần chi trả {amount} MMK? Thao tác ghi bút toán đảo, không hoàn tác được.",
+    "reversed": "Đã huỷ chi trả",
+    "reversedBadge": "Đã huỷ ({date})",
+    "reversalBadge": "Huỷ chi trả ngày {date}"
   },
   "Ctv": {
     "metaTitle": "Cổng CTV — T&C Cosmetics",
@@ -2215,7 +2226,8 @@
       "privacy": "Bạn chỉ thấy số tổng; thông tin khách của tuyến dưới được bảo mật."
     },
     "split": "Bán hàng: chờ {salePending} · đến hạn {salePayable} — Tuyến dưới: chờ {teamPending} · đến hạn {teamPayable} (MMK)",
-    "payoutLines": "{sale} đơn bán · {team} đơn tuyến dưới"
+    "payoutLines": "{sale} đơn bán · {team} đơn tuyến dưới",
+    "reversal": "Huỷ chi trả ghi nhầm"
   },
   "Locations": {
     "title": "Địa bàn giao hàng (VTP)",

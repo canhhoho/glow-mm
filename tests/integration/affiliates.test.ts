@@ -9,6 +9,7 @@ import {
   getAffiliateOrder,
   listAffiliates,
   recordPayout,
+  reversePayout,
   setAffiliateActive,
   setAffiliateParent,
   setOrderCommissionRates,
@@ -294,6 +295,34 @@ describe("Quản lý CTV + chi trả (P10b)", () => {
 
     await expect(assignOrderAffiliate(old.id, null, admin(f))).rejects.toMatchObject({ code: "order_paid" });
     expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 0, pendingMmk: 1000, paidMmk: 2000 });
+  });
+
+  it("P26 Đợt 3 — huỷ chi trả: bút toán đảo số âm trỏ về lần gốc, đơn đến hạn lại + mở khoá gán CTV; không huỷ hai lần / huỷ bút toán huỷ", async () => {
+    const f = await saleFixture([{ lot: "A", expiryInDays: 400, qty: 10 }]);
+    const a = await makeAffiliate(f, { rateBp: 1000 });
+    const old = await completedOrder(f, a.code, 2, 10); // 2 000 đến hạn
+    const payout = await recordPayout(a.id, { note: "Ghi nhầm" }, f.userId);
+    expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 0, paidMmk: 2000 });
+
+    await expect(reversePayout(payout.id, { reason: "x" }, f.userId)).rejects.toThrow();
+    const results = await Promise.allSettled([
+      reversePayout(payout.id, { reason: "Chưa chuyển tiền" }, f.userId),
+      reversePayout(payout.id, { reason: "Chưa chuyển tiền" }, f.userId),
+    ]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const reversal = await prisma.affiliatePayout.findUniqueOrThrow({ where: { reversalOfId: payout.id }, include: { lines: true } });
+    expect(reversal).toMatchObject({ amountMmk: -2000, note: "Chưa chuyển tiền", lines: [{ orderId: old.id, amountMmk: -2000, kind: "SALE" }] });
+    expect(await prisma.affiliatePayout.findUnique({ where: { id: payout.id } })).toMatchObject({ amountMmk: 2000 }); // lần gốc giữ nguyên
+    await expect(reversePayout(payout.id, { reason: "Lần nữa" }, f.userId)).rejects.toMatchObject({ code: "payout_reversed" });
+    await expect(reversePayout(reversal.id, { reason: "Huỷ bút toán" }, f.userId)).rejects.toMatchObject({ code: "payout_reversal" });
+    expect(await prisma.auditLog.count({ where: { action: "affiliate.payout_reverse", entityId: a.id } })).toBe(1);
+
+    // Đến hạn lại, chi lại được; đơn chưa còn tiền đã chi → đổi CTV được.
+    expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 2000, paidMmk: 0 });
+    expect(await assignOrderAffiliate(old.id, a.id, admin(f))).toMatchObject({ affiliateId: a.id });
+    const again = await recordPayout(a.id, { note: "Chuyển thật" }, f.userId);
+    expect(again.amountMmk).toBe(2000);
+    expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 0, paidMmk: 2000 });
   });
 
   it("Q4: đơn COD qua hạn giữ nhưng chưa đối soát tiền → chưa đến hạn; đối soát xong → đến hạn và chi được", async () => {

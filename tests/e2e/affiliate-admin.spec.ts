@@ -74,6 +74,20 @@ test("admin: tạo CTV, gán vào đơn, đơn hoàn tất rồi ghi nhận chi 
     await expect(page.getByTestId("payout-row")).toHaveCount(1);
     await expect(page.getByTestId("payout-row")).toContainText("KBZPay E2E");
     await expect(page.getByText("Chưa có hoa hồng đến hạn.")).toBeVisible();
+
+    // P26 Đợt 3: huỷ lần chi trả ghi nhầm → bút toán số âm, đơn đến hạn lại.
+    const reverse = page.getByTestId("payout-reverse");
+    await reverse.locator("summary").click();
+    await reverse.getByLabel("Lý do huỷ").fill("Chưa chuyển tiền — ghi nhầm");
+    page.once("dialog", (d) => d.accept());
+    await reverse.getByRole("button", { name: "Huỷ lần chi trả này" }).click();
+    await expect(page.getByTestId("payout-row")).toHaveCount(2);
+    await expect(page.getByTestId("payout-row").filter({ hasText: "Huỷ chi trả ngày" })).toContainText("Chưa chuyển tiền — ghi nhầm");
+    await expect(page.getByTestId("payout-row").filter({ hasText: "KBZPay E2E" })).toContainText("Đã huỷ");
+    await expect(page.getByTestId("due-summary")).toContainText("1 đơn");
+    await expect(page.getByTestId("payout-reverse")).toHaveCount(0);
+    await page.getByTestId("payout-row").first().scrollIntoViewIfNeeded();
+    await page.screenshot({ path: "test-results/screens/affiliate-payout-reversal.png", fullPage: true });
   } finally {
     await setHoldDays(page, 7);
   }

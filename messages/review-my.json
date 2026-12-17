@@ -2372,6 +2372,18 @@
     "Cod.bulkReceived",
     "Cod.bulkTotal",
     "Cod.bulkSubmit",
-    "Cod.bulkConfirm"
+    "Cod.bulkConfirm",
+    "Affiliates.errors.payout_reversal",
+    "Affiliates.errors.payout_reversed",
+    "Affiliates.errors.reverseReason",
+    "Affiliates.reverseTitle",
+    "Affiliates.reverseHelp",
+    "Affiliates.reverseReason",
+    "Affiliates.reverseSubmit",
+    "Affiliates.reverseConfirm",
+    "Affiliates.reversed",
+    "Affiliates.reversedBadge",
+    "Affiliates.reversalBadge",
+    "Ctv.reversal"
   ]
 }

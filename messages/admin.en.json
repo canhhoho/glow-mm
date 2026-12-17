@@ -2064,7 +2064,10 @@
       "app_too_many": "Too many applications",
       "app_invalid_phone": "Invalid phone number",
       "uplinePercent": "Upline share must be 0–20% (max 2 decimals)",
-      "order_cancelled": "Order cancelled — affiliate can't be changed"
+      "order_cancelled": "Order cancelled — affiliate can't be changed",
+      "payout_reversal": "This is a reversal entry — it cannot be reversed",
+      "payout_reversed": "This payout has already been reversed",
+      "reverseReason": "Enter a reason (at least 3 characters)"
     },
     "lineKind": {
       "SALE": "sales",
@@ -2117,7 +2120,15 @@
     },
     "cancelledLocked": "Order cancelled — affiliate can't be changed.",
     "fixedPerProduct": "some products have a fixed commission",
-    "byPriceList": "per Selling prices commission"
+    "byPriceList": "per Selling prices commission",
+    "reverseTitle": "Reverse payout",
+    "reverseHelp": "Use when this payout was recorded by mistake (money not sent or sent wrongly). A negative entry is recorded and the original is kept; the orders in it become payable again.",
+    "reverseReason": "Reason",
+    "reverseSubmit": "Reverse this payout",
+    "reverseConfirm": "Reverse the {amount} MMK payout? A reversing entry is recorded and cannot be undone.",
+    "reversed": "Payout reversed",
+    "reversedBadge": "Reversed ({date})",
+    "reversalBadge": "Reversal of payout on {date}"
   },
   "Ctv": {
     "metaTitle": "Affiliate portal — T&C Cosmetics",
@@ -2215,7 +2226,8 @@
       "privacy": "You only see totals; your team's customer details stay private."
     },
     "split": "Sales: pending {salePending} · payable {salePayable} — Team: pending {teamPending} · payable {teamPayable} (MMK)",
-    "payoutLines": "{sale} sales orders · {team} team orders"
+    "payoutLines": "{sale} sales orders · {team} team orders",
+    "reversal": "Reversal of a mistaken payout"
   },
   "Locations": {
     "title": "Delivery areas (VTP)",

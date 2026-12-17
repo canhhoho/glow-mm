@@ -10,6 +10,7 @@ import { MIN_STAFF_PASSWORD } from "@/server/auth/roles";
 import { bpToPercent, type CommissionState } from "@/server/affiliates/commission";
 import {
   recordPayoutAction,
+  reversePayoutAction,
   deleteAffiliateAction,
   resetAffiliatePasswordAction,
   setAffiliateActiveAction,
@@ -293,14 +294,32 @@ export default async function AffiliatePage({ params, searchParams }: PageProps<
           {a.payouts.map((p) => (
             <tr key={p.id} data-testid="payout-row">
               <Td className="whitespace-nowrap">{fmtDateTime(p.paidAt)}</Td>
-              <Td label={t("colAmount")} numeric className="font-medium">{fmtInt(p.amountMmk)} MMK</Td>
+              <Td label={t("colAmount")} numeric className={cn("font-medium", (p.reversalOf || p.reversedBy) && "text-muted-foreground")}>{fmtInt(p.amountMmk)} MMK</Td>
               <Td label={t("colOrders")} numeric>{p._count.lines}</Td>
-              <Td label={t("colNote")} className="text-xs">{p.note}</Td>
-              <Td label={t("proof")}>
+              <Td label={t("colNote")} className="space-y-1 text-xs">
+                {p.reversalOf && <Badge tone="warning">{t("reversalBadge", { date: fmtDateTime(p.reversalOf.paidAt) })}</Badge>}
+                {p.reversedBy && <Badge tone="neutral">{t("reversedBadge", { date: fmtDateTime(p.reversedBy.paidAt) })}</Badge>}
+                {p.note && <p>{p.note}</p>}
+              </Td>
+              <Td label={t("proof")} className="space-y-2">
                 {p.proofFile && (
                   <a href={p.proofFile.url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">
                     {t("proof")}
                   </a>
+                )}
+                {!p.reversalOf && !p.reversedBy && (
+                  <details data-testid="payout-reverse">
+                    <summary className="cursor-pointer text-sm text-destructive">{t("reverseTitle")}</summary>
+                    <ActionForm action={reversePayoutAction} submitLabel={t("reverseSubmit")} okText={t("reversed")} variant="destructive" confirm={t("reverseConfirm", { amount: fmtInt(p.amountMmk) })} className="mt-2 space-y-2">
+                      <input type="hidden" name="payoutId" value={p.id} />
+                      <input type="hidden" name="affiliateId" value={a.id} />
+                      <p className="text-xs text-muted-foreground">{t("reverseHelp")}</p>
+                      <label className={fieldLabelClass}>
+                        <span>{t("reverseReason")}</span>
+                        <input name="reason" required minLength={3} maxLength={500} className={fieldClass} />
+                      </label>
+                    </ActionForm>
+                  </details>
                 )}
               </Td>
             </tr>

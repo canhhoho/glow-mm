@@ -132,6 +132,15 @@ export function summarizeCommissions(list: OrderCommission[]): CommissionSummary
 
 export type CommissionLineKind = "SALE" | "UPLINE";
 
+/**
+ * Đơn còn tiền đã chi (theo từng loại SALE / UPLINE) sau khi cộng cả bút toán huỷ chi trả (P26 Đợt 3).
+ * Chi rồi huỷ → tổng 0 → coi như chưa chi (đổi CTV / % được, hoa hồng đến hạn lại).
+ */
+export function hasNetPayout(lines: { kind: CommissionLineKind; amountMmk: number }[]): boolean {
+  const sum = (kind: CommissionLineKind) => lines.filter((l) => l.kind === kind).reduce((s, l) => s + l.amountMmk, 0);
+  return sum("SALE") !== 0 || sum("UPLINE") !== 0;
+}
+
 export type SplitCommissionOrder = Omit<CommissionOrder, "paidMmk"> & {
   uplineRateBp: number | null;
   /** Mọi dòng chi trả đã ghi cho đơn (cả hai loại). */

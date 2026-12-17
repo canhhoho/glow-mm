@@ -16,6 +16,7 @@ import {
   createAffiliate,
   deleteAffiliate,
   recordPayout,
+  reversePayout,
   setAffiliateActive,
   setAffiliateParent,
   setOrderCommissionRates,
@@ -38,6 +39,7 @@ async function message(e: unknown): Promise<string> {
       return t("errors.tooShort", { min: MIN_STAFF_PASSWORD });
     }
     if (field === "commissionPercent") return t("errors.percent");
+    if (field === "reason") return t("errors.reverseReason");
     if (field === "uplinePercent") return t("errors.uplinePercent");
     return t("errors.invalid");
   }
@@ -121,6 +123,20 @@ export async function resetAffiliatePasswordAction(_prev: ActionState, fd: FormD
     return { error: await message(e) };
   }
   return { ok: "reset" };
+}
+
+/** P26 Đợt 3 — huỷ một lần chi trả (bút toán đảo), cùng quyền với ghi nhận chi trả. */
+export async function reversePayoutAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const user = await requirePermission("affiliates:manage");
+    const affiliateId = id.parse(fd.get("affiliateId"));
+    await reversePayout(id.parse(fd.get("payoutId")), { reason: String(fd.get("reason") ?? "") }, user.id);
+    revalidatePath(`/admin/affiliates/${affiliateId}`);
+  } catch (e) {
+    return { error: await message(e) };
+  }
+  revalidatePath("/admin/affiliates");
+  return { ok: "reversed" };
 }
 
 export async function recordPayoutAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
