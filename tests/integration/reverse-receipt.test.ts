@@ -42,7 +42,9 @@ describe("Đảo phiếu nhập đã ghi sổ (P26)", () => {
     // Nháp nhập lại: cùng kho, cùng lô / SL / loại tồn / giá mua; ghi sổ lại → tồn trở lại.
     const redo = await prisma.stockDocument.findUniqueOrThrow({ where: { id: res.redo!.id }, include: { lines: { include: { batch: true } } } });
     expect(redo).toMatchObject({ type: "RECEIVE", status: "DRAFT", toId: f.mm.id });
-    expect(redo.lines.map((l) => [l.batch!.lotNo, l.stockType, l.qty, l.unitCostVnd])).toEqual([
+    // Prisma không đảm bảo thứ tự dòng khi không orderBy → sắp theo lô + loại tồn trước khi so.
+    const redoLines = redo.lines.map((l) => [l.batch!.lotNo, l.stockType, l.qty, l.unitCostVnd] as const);
+    expect([...redoLines].sort((a, b) => `${a[0]}|${a[1]}`.localeCompare(`${b[0]}|${b[1]}`))).toEqual([
       ["R1", "SELLABLE", 10, 100_000],
       ["R1", "TESTER", 2, 100_000],
       ["R2", "SELLABLE", 5, 120_000],

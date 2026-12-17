@@ -8,7 +8,7 @@ Web bán mỹ phẩm B2C **T&C Cosmetics** (tên cũ Glow VN) nhập từ Việt
 | Sửa giá/kho/đơn/hoa hồng: điểm vào, hàm domain, nơi đọc/ghi | [docs/ban-do-nghiep-vu-admin.md](docs/ban-do-nghiep-vu-admin.md) |
 | **Giao diện**: token, component dùng chung, quy chuẩn UI 3 portal (đọc trước khi tạo/sửa UI) | [docs/design-system.md](docs/design-system.md) |
 | Hướng dẫn người dùng (admin / CTV) | [docs/huong-dan-van-hanh-admin.md](docs/huong-dan-van-hanh-admin.md), [docs/huong-dan-cong-ctv.md](docs/huong-dan-cong-ctv.md) |
-| Triển khai server `10.201.42.65` (tandcstore.com, Docker Compose, **không** Coolify) | [docs/lenh-trien-khai-tandcstore.md](docs/lenh-trien-khai-tandcstore.md), [docs/huong-dan-trien-khai-tandcstore.md](docs/huong-dan-trien-khai-tandcstore.md), [DEPLOY.md](DEPLOY.md) (§2 Coolify chỉ là lịch sử) |
+| Triển khai server `vcm-sw` (từ 17/12/2026: `beauty.tandcstore.com`, `tandcstore.com` 301 về đây; Docker Compose sau nginx edge dùng chung; server cũ `10.201.42.65` ngừng) | [docs/lenh-trien-khai-tandcstore.md](docs/lenh-trien-khai-tandcstore.md), [docs/huong-dan-trien-khai-tandcstore.md](docs/huong-dan-trien-khai-tandcstore.md), [DEPLOY.md](DEPLOY.md) (§2 Coolify chỉ là lịch sử) |
 | **Trạng thái hiện tại, việc dở, bước tiếp theo** (đọc đầu phiên) · kế hoạch / phase | [PLAN.md](PLAN.md) mục đầu |
 | Trợ lý AI (OpenClaw, cổng MCP, token, công cụ) | [docs/ket-noi-tro-ly-ai.md](docs/ket-noi-tro-ly-ai.md); workspace agent: repo private `canhhoho/tc-cosmetics-agent` |
 

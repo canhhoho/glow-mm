@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Smoke test CHỈ ĐỌC sau mỗi lần deploy/rollback tandcstore.com (không ghi dữ liệu, không in secret).
-# Chạy trên server:  bash /var/www/tandc/ops/smoke.sh   (ops/deploy.sh tự gọi sau khi app healthy)
+# Smoke test CHỈ ĐỌC sau mỗi lần deploy/rollback web T&C (không ghi dữ liệu, không in secret).
+# Chạy trên server:  bash /data/platform/apps/tandc/ops/smoke.sh   (ops/deploy.sh tự gọi sau khi app healthy)
 # In PASS/FAIL/WARN/SKIP từng mục; có FAIL → exit 1.
 # Biến (mặc định = server thật; đổi khi diễn tập local):
-#   APP_DIR, COMPOSE_PROJECT, BASE_URL (URL công khai), LOCAL_URL (cổng nội bộ),
+#   APP_DIR, COMPOSE_PROJECT, BASE_URL (URL công khai; mặc định = APP_URL trong $APP_DIR/.env.prod), LOCAL_URL (cổng nội bộ),
 #   NEIGHBOR_URL (web khác trên cùng server; mặc định trống = bỏ qua — 17/12/2026 bỏ kiểm web VCM
 #   vì web đó không truy cập được từ ngoài, làm job deploy đỏ dù tandcstore đạt hết)
 set -uo pipefail
 
-APP_DIR="${APP_DIR:-/var/www/tandc}"
+APP_DIR="${APP_DIR:-/data/platform/apps/tandc}"
 COMPOSE_PROJECT="${COMPOSE_PROJECT:-tandc}"
-BASE_URL="${BASE_URL:-https://tandcstore.com}"
+# Không in giá trị nào khác của .env.prod — chỉ đọc dòng APP_URL.
+[ -n "${BASE_URL:-}" ] || BASE_URL="$(sed -n 's/^APP_URL=//p' "$APP_DIR/.env.prod" 2>/dev/null | tail -n 1 | tr -d '"\r')"
+BASE_URL="${BASE_URL:-https://beauty.tandcstore.com}"
 LOCAL_URL="${LOCAL_URL:-http://127.0.0.1:3000}"
 NEIGHBOR_URL="${NEIGHBOR_URL-}"
 BASE_URL="${BASE_URL%/}"
@@ -97,9 +99,11 @@ else
   skp "chặn cron ở Nginx (BASE_URL không phải https)"
 fi
 
-# 6) Chuyển hướng http/www → https://<host>
+# 6) Chuyển hướng http (và www nếu host là tên miền gốc, vd tandcstore.com) → https://<host>
 if [ "$https" = 1 ]; then
-  for from in "http://$host/" "http://www.$host/" "https://www.$host/"; do
+  froms="http://$host/"
+  case "$host" in *.*.*) ;; *) froms="$froms http://www.$host/ https://www.$host/" ;; esac
+  for from in $froms; do
     loc="$(curl -s -o /dev/null -m 20 -w '%{http_code} %{redirect_url}' "$from" 2>/dev/null || true)"
     case "$loc" in "301 https://$host/"*) ok "$from → https://$host/" ;; *) bad "$from chuyển hướng sai: '$loc'" ;; esac
   done

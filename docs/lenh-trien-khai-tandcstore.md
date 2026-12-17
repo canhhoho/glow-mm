@@ -1,5 +1,19 @@
 # Hướng dẫn đưa web T&C Cosmetics lên tandcstore.com
 
+> **SERVER HIỆN TẠI (từ 17/12/2026): `vcm-sw`, tên miền `beauty.tandcstore.com`.** PHẦN 1–3 bên dưới là **lịch sử** dựng trên server cũ `10.201.42.65` (`/var/www/tandc`, Nginx hệ thống) — không làm lại. PHẦN 4 trở đi và các phụ lục đã đổi sang server mới.
+>
+> | Mục | Server mới |
+> |---|---|
+> | SSH | `ssh vcm@43.231.65.93` (không cần VPN; `sudo -i` để thành root) |
+> | IP web | `43.231.65.17` → NAT → nginx **edge** dùng chung (container `edge-proxy`, `/data/platform/edge`) → app `127.0.0.1:3000` |
+> | Mã nguồn + `.env.prod` | `/data/platform/apps/tandc` (git, deploy key chỉ đọc), project compose `tandc` |
+> | Edge | `conf.d/40-beauty.tandcstore.com.conf` (bản gốc `ops/edge/`), `41-tandcstore.com-redirect.conf` (301 `tandcstore.com`/`www` → `beauty`, giữ đường dẫn + `?ref=`). Sửa xong chạy `bin/reload.sh` (tự `nginx -t`) |
+> | HTTPS | Let's Encrypt cert `beauty.tandcstore.com` và `tandcstore.com` (+ `www`); tự gia hạn bằng `edge-certbot-renew.timer` (cài 17/12/2026) |
+> | Cron + backup | crontab root (5 dòng từ `ops/cron.example`), `/opt/glow/cron.env`, backup local `/data/backups/glow` (chưa có off-site) |
+> | Deploy | runner `vcm-sw-tandc` (nhãn `tandc-production`) → `/usr/local/sbin/tandc-deploy` → `ops/deploy.sh` |
+> | Sổ cổng chung | `/data/platform/ops/PORTS.md` (T&C: cổng 3000, mạng `tandc_default` 172.19.0.0/16) |
+> | Web khác cùng máy | cons/infra.vcm.com.mm, deals.tandcstore.com, llm-gateway, MCVCM — không đụng |
+
 > **Cập nhật 14/11/2026:** đăng nhập **Google đã gỡ khỏi code** (làm lại sau) — bỏ qua mọi bước/mục kiểm tra về Google (OAuth, redirect URI, `GOOGLE_CLIENT_*`). Khách quên mật khẩu tự gửi yêu cầu ở `/forgot-password`, admin Xác nhận ở Tài khoản → Khách hàng (có migration mới `20261114120000_password_reset_requests` — cần backup trước khi cập nhật server). Xem DEPLOY.md §1.4.
 
 > Cập nhật 2026-10-30. Dành cho người **không chuyên IT**: chỉ cần copy–dán lệnh và bấm theo hướng dẫn.
@@ -519,7 +533,7 @@ docker compose -p tandc ps -a; docker logs tandc-app-1 --since 24h 2>&1 | grep -
 
 # PHẦN 4 — Cập nhật web khi Claude báo có bản mới
 
-> **Từ 17/11/2026: deploy tự động.** Push/merge `main` → CI (`check` + `e2e`) xanh → job `release` gắn tag `release-YYYYMMDD-HHMM` (giờ UTC) → job `deploy` trên runner `tandc-myanmar` gọi `sudo -n /usr/local/sbin/tandc-deploy <tag> <sha>` → `ops/deploy.sh --yes` (sao lưu nếu có migration, build, migrate, chờ healthy, smoke). CI lỗi → không có tag, không deploy. Theo dõi ở GitHub → Actions → CI.
+> **Từ 17/11/2026: deploy tự động.** Push/merge `main` → CI (`check` + `e2e`) xanh → job `release` gắn tag `release-YYYYMMDD-HHMM` (giờ UTC) → job `deploy` trên runner `vcm-sw-tandc` (nhãn `tandc-production`, server `vcm-sw`; runner cũ `tandc-myanmar` đã bỏ nhãn 17/12/2026) gọi `sudo -n /usr/local/sbin/tandc-deploy <tag> <sha>` → `ops/deploy.sh --yes` (sao lưu nếu có migration, build, migrate, chờ healthy, smoke). CI lỗi → không có tag, không deploy. Theo dõi ở GitHub → Actions → CI.
 > - **Từ 18/11/2026:** merge PR (kiểu "Create a merge commit") khi CI của PR đã xanh → CI trên `main` không chạy lại `check`/`e2e`, chỉ gắn tag + deploy (~3 phút; job `changes` ghi link lần chạy PR đã dùng). `main` có commit khác ngoài PR / squash / rebase → chạy đầy đủ. Chỉ sửa tài liệu → không deploy.
 > - **Deploy lỗi:** web thường vẫn chạy bản cũ (build lỗi) hoặc log job in lệnh quay lại. Gửi Claude log job `deploy`.
 > - **Quay lại bản trước (không cần SSH):** Actions → CI → *Run workflow* → nhánh `main` → `rollback_tag` = tag trước (xem danh sách tag trên GitHub). Nếu job báo *"Quay về bản cũ hơn database"* → dừng, gửi Claude (không có cờ bỏ qua qua CI).
@@ -530,25 +544,25 @@ docker compose -p tandc ps -a; docker logs tandc-app-1 --since 24h 2>&1 | grep -
 ### 4.0 Cài deploy tự động (một lần, root trên server)
 🖥️ Lấy file từ nhánh đã push (không đổi thư mục mã nguồn), cài backup local + lịch chạy:
 ```bash
-cd /var/www/tandc && git fetch --quiet origin && R=origin/main   # lần đầu: R=origin/dev
+cd /data/platform/apps/tandc && git fetch --quiet origin && R=origin/main   # lần đầu: R=origin/dev
 mkdir -p /opt/glow && chmod 700 /opt/glow
 git show $R:ops/backup.sh > /opt/glow/backup.sh && git show $R:ops/restore.sh > /opt/glow/restore.sh && chmod 700 /opt/glow/*.sh
 [ -f /opt/glow/cron.env ] || { CS=$(grep ^CRON_SECRET= .env.prod | cut -d= -f2-); printf 'CRON_SECRET=%s\nDB_CONTAINER=tandc-db-1\nUPLOADS_VOLUME=tandc_uploads\n' "$CS" > /opt/glow/cron.env; }
 chmod 600 /opt/glow/cron.env && touch /var/log/glow-backup.log /var/log/glow-cron.log
-bash -c 'set -a; . /opt/glow/cron.env; /opt/glow/backup.sh' && ls -l /var/backups/glow
+bash -c 'set -a; . /opt/glow/cron.env; /opt/glow/backup.sh' && ls -l /data/backups/glow
 ```
 ✅ `Backup OK (local) …`. Lịch chạy: thêm dòng backup (và các job cron khác nếu chưa có) từ `ops/cron.example` vào `crontab -e` của root. Backup local **không** chống hỏng ổ — làm off-site (mục 13) sau.
 
 🖥️ Mirror Alpine vào `.env.prod`, cất bản sửa tay Dockerfile rồi trả Dockerfile về bản git (container đang chạy không bị ảnh hưởng):
 ```bash
-cd /var/www/tandc && grep -q '^ALPINE_MIRROR=' .env.prod || echo 'ALPINE_MIRROR=https://mirror.kku.ac.th/alpine' >> .env.prod
+cd /data/platform/apps/tandc && grep -q '^ALPINE_MIRROR=' .env.prod || echo 'ALPINE_MIRROR=https://mirror.kku.ac.th/alpine' >> .env.prod
 git diff -- Dockerfile > /root/dockerfile-mirror.patch && git checkout -- Dockerfile && git status --short --untracked-files=no
 ```
 ✅ Lệnh cuối không in gì.
 
 🖥️ Cài wrapper + sudoers, kiểm cú pháp và quyền:
 ```bash
-cd /var/www/tandc && T=$(mktemp -d) && git show $R:ops/tandc-deploy > $T/w && install -o root -g root -m 755 $T/w /usr/local/sbin/tandc-deploy
+cd /data/platform/apps/tandc && T=$(mktemp -d) && git show $R:ops/tandc-deploy > $T/w && install -o root -g root -m 755 $T/w /usr/local/sbin/tandc-deploy
 git show $R:ops/sudoers-tandc-deploy > $T/s && visudo -cf $T/s && install -o root -g root -m 440 $T/s /etc/sudoers.d/tandc-deploy; rm -rf "$T"
 visudo -c && sudo -l -U github-runner
 sudo -u github-runner sudo -n /usr/local/sbin/tandc-deploy 'bad; id'; echo "exit=$?"   # cần: tag không hợp lệ, exit=2
@@ -565,29 +579,29 @@ Claude sẽ nhắn: *"đã phát hành `release-…`"* (chỉ khi mọi kiểm t
 
 📖 **Chỉ một lần, lần đầu dùng cách mới** (server chưa có script): làm **bước 1**, rồi 🖥️ **DÁN VÀO SERVER**:
 ```bash
-cd /var/www/tandc && git pull origin main && echo "DA CO SCRIPT"
+cd /data/platform/apps/tandc && git pull origin main && echo "DA CO SCRIPT"
 ```
 Từ lần sau **không** dùng `git pull` nữa.
 
 1. Làm **bước 1** (vào server).
 2. 🖥️ **DÁN VÀO SERVER** để cập nhật (mất 3–10 phút, khách chỉ bị gián đoạn vài giây):
    ```bash
-   bash /var/www/tandc/ops/deploy.sh
+   bash /data/platform/apps/tandc/ops/deploy.sh
    ```
    📖 Script tự: kiểm tra cấu hình, **tự sao lưu** nếu bản mới đổi database, hiện kế hoạch "Từ … Đến …".
    ⌨️ **MÀN HÌNH SẼ HỎI** `Gõ YES để tiếp tục` → gõ `YES` (chữ hoa) → Enter.
    ✅ **KẾT QUẢ ĐÚNG:** gần cuối có `== Kết quả: … 0 FAIL …`, dòng `SMOKE OK` và `✅ Đang chạy release-…`.
    ⛔ Thấy `⛔` hoặc `FAIL` → không làm gì thêm, copy toàn bộ chữ trên màn hình gửi Claude (script in sẵn lệnh quay lại bản trước nếu cần).
-3. 🖱️ Mở `https://tandcstore.com`, nhấn `Ctrl+Shift+R` để xem bản mới.
+3. 🖱️ Mở `https://beauty.tandcstore.com`, nhấn `Ctrl+Shift+R` để xem bản mới.
 
 **Quay lại bản trước** (khi bản mới lỗi, **chỉ khi Claude bảo**):
 🖥️ **DÁN VÀO SERVER** để xem các bản:
 ```bash
-bash /var/www/tandc/ops/deploy.sh --list
+bash /data/platform/apps/tandc/ops/deploy.sh --list
 ```
 Rồi 🖥️ **DÁN VÀO SERVER** lệnh Claude gửi, dạng:
 ```bash
-bash /var/www/tandc/ops/deploy.sh release-YYYYMMDD-HHMM
+bash /data/platform/apps/tandc/ops/deploy.sh release-YYYYMMDD-HHMM
 ```
 Nếu script báo *"Quay về bản cũ hơn database"* → ⛔ dừng, gửi Claude. **Không** tự thêm tuỳ chọn nào.
 
@@ -604,7 +618,7 @@ Nếu script báo *"Quay về bản cũ hơn database"* → ⛔ dừng, gửi Cl
 
 **5.1 Kiểm tra trước khi cập nhật bản 08/11** — 🖥️ **DÁN VÀO SERVER**:
 ```bash
-cd /var/www/tandc && grep -c '^POSTGRES_PASSWORD=.\+' .env.prod && grep -c '^APP_URL=https://' .env.prod && ! grep -qi 'change-me' .env.prod && echo "ENV OK"
+cd /data/platform/apps/tandc && grep -c '^POSTGRES_PASSWORD=.\+' .env.prod && grep -c '^APP_URL=https://' .env.prod && ! grep -qi 'change-me' .env.prod && echo "ENV OK"
 ```
 ✅ **KẾT QUẢ ĐÚNG:** hai dòng `1` rồi `ENV OK`. Khác → ⛔ **không cập nhật**, gửi Claude (app mới từ chối chạy khi thiếu mật khẩu DB, `APP_URL` không phải https, hoặc còn khoá mẫu `change-me`).
 Sau đó làm PHẦN 4 (có bước 2 sao lưu).
@@ -612,13 +626,13 @@ Sau đó làm PHẦN 4 (có bước 2 sao lưu).
 **5.2 Nginx: giới hạn tần suất, ẩn phiên bản, chặn `/api/cron` từ ngoài** — 🖥️ dán lại **nguyên lệnh 8c** (đã cập nhật ở PHẦN 2, bước 8). Nó chỉ ghi đè file `tandc`, không đụng web VCM.
 ✅ `BUOC 8c OK`. Kiểm tra — 🖥️ **DÁN VÀO SERVER**:
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://tandcstore.com/api/cron/cleanup; curl -sI https://tandcstore.com | grep -i '^server'
+curl -s -o /dev/null -w "%{http_code}\n" https://beauty.tandcstore.com/api/cron/cleanup; curl -sI https://beauty.tandcstore.com | grep -i '^server'
 ```
 ✅ **KẾT QUẢ ĐÚNG:** `404` và `Server: nginx` (không còn số phiên bản). Web lỗi → dán lệnh tắt site ở bước 8c rồi gửi Claude.
 
 **5.3 Cảnh báo khi sao lưu lỗi** — 📖 hiện lỗi sao lưu chỉ nằm trong `/var/log/glow-backup.log`. Mỗi sáng thứ Hai, 🖥️ **DÁN VÀO SERVER** để xem lần sao lưu gần nhất:
 ```bash
-tail -n 5 /var/log/glow-backup.log; ls -lt /var/backups/glow 2>/dev/null | head -n 3
+tail -n 5 /var/log/glow-backup.log; ls -lt /data/backups/glow 2>/dev/null | head -n 3
 ```
 ✅ Có file trong 24 giờ gần nhất, log không có `ERROR`/`failed`. Khác → gửi Claude.
 [CẦN XÁC MINH] Bật **Object Lock** (khoá không cho xoá) cho bucket B2 và dùng khoá ứng dụng không có quyền xoá — để người chiếm được server cũng không xoá được bản sao lưu. Cần kiểm tra B2 có cho bật Object Lock trên bucket đã tạo không; Claude sẽ hướng dẫn khi bạn muốn làm.
@@ -637,7 +651,7 @@ tail -n 5 /var/log/glow-backup.log; ls -lt /var/backups/glow 2>/dev/null | head 
 | `docker compose down -v`, `docker volume rm …`, `docker volume prune` | **Xoá toàn bộ đơn hàng, tồn kho, ảnh** |
 | `docker system prune`, `docker network prune` | Có thể xoá dữ liệu hoặc mạng của **app khác** |
 | `systemctl restart docker` | Khởi động lại **mọi** app chạy bằng Docker trên server |
-| Sửa/xoá file trong `/etc/nginx/sites-enabled/` (trừ `tandc`) | Làm hỏng web VCM hoặc app khác |
+| Sửa/xoá file trong `/data/platform/edge/conf.d/` (trừ `40-beauty…`, `41-tandcstore…`) | Làm hỏng web VCM/deals hoặc app khác |
 | Đổi múi giờ, tường lửa (`ufw`), SSH, PostgreSQL, PM2 của server | Ảnh hưởng app khác |
 | Sửa `BETTER_AUTH_SECRET`, `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` trong `.env.prod` | Khách bị đăng xuất, hoặc bấm nút bị lỗi |
 
@@ -649,7 +663,7 @@ tail -n 5 /var/log/glow-backup.log; ls -lt /var/backups/glow 2>/dev/null | head 
 | Cổng của web | `127.0.0.1:3000`, chỉ dùng trong máy | Bước 2 kiểm tra trước |
 | Database | Riêng, nằm trong Docker, không mở cổng | Không đụng database của app khác |
 | Phần mềm Node.js | Nằm trong Docker | Không đụng Node/PM2 của app khác |
-| Tên gọi | Mọi thứ bắt đầu bằng `tandc`; thư mục `/var/www/tandc`, `/opt/glow` | Bước 2 kiểm tra chưa có ai dùng |
+| Tên gọi | Mọi thứ bắt đầu bằng `tandc`; thư mục `/data/platform/apps/tandc`, `/opt/glow` | Bước 2 kiểm tra chưa có ai dùng |
 | Lịch tự chạy | **Thêm** 5 dòng, giữ nguyên lịch cũ | Bước 13e |
 | CPU/RAM | Lúc cài đặt dùng khoảng 2–3 GB RAM trong vài phút | Server có 48 GB, dư dùng |
 
@@ -657,12 +671,12 @@ tail -n 5 /var/log/glow-backup.log; ls -lt /var/backups/glow 2>/dev/null | head 
 
 | Việc | Lệnh |
 |---|---|
-| Kiểm tra toàn bộ web (chỉ xem) | `bash /var/www/tandc/ops/smoke.sh` |
-| Các bản phát hành + lịch sử cập nhật | `bash /var/www/tandc/ops/deploy.sh --list` |
+| Kiểm tra toàn bộ web (chỉ xem) | `bash /data/platform/apps/tandc/ops/smoke.sh` |
+| Các bản phát hành + lịch sử cập nhật | `bash /data/platform/apps/tandc/ops/deploy.sh --list` |
 | Web có đang chạy không | `docker compose -p tandc ps -a` |
 | Xem lỗi gần đây của web | `docker logs tandc-app-1 --tail 100` |
 | Khởi động lại web | `docker restart tandc-app-1` |
-| Tắt site tandc (cứu web VCM khi có sự cố) | `rm -f /etc/nginx/sites-enabled/tandc && nginx -t && systemctl reload nginx` |
-| Dung lượng ổ đĩa | `df -h /; docker system df` |
+| Tắt site T&C (cứu web khác khi có sự cố) | `cd /data/platform/edge && mv conf.d/40-beauty.tandcstore.com.conf conf.d/40-beauty.tandcstore.com.conf.off && bin/reload.sh` |
+| Dung lượng ổ đĩa | `df -h / /data; docker system df` |
 | Sao lưu ngay | `bash -c 'set -a; . /opt/glow/cron.env; /opt/glow/backup.sh'` |
 | Xem email đăng nhập nhân viên / CTV | `docker exec tandc-db-1 psql -U glow -d glow -c "SELECT email, role, active FROM \"user\" WHERE role <> 'CUSTOMER' ORDER BY role, email;"` |
