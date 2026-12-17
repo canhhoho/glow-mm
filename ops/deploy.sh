@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Deploy HOẶC rollback tandcstore.com về một tag release-* (quyền root: CI gọi qua ops/tandc-deploy, hoặc chạy tay trên server).
-#   bash /var/www/tandc/ops/deploy.sh                    # bản release mới nhất
-#   bash /var/www/tandc/ops/deploy.sh release-20261108-2230   # một bản cụ thể (rollback = tag trước)
-#   bash /var/www/tandc/ops/deploy.sh --list             # các bản có sẵn + lịch sử deploy
+# Deploy HOẶC rollback web T&C (APP_URL trong .env.prod) về một tag release-* (quyền root: CI gọi qua ops/tandc-deploy, hoặc chạy tay trên server).
+#   bash /data/platform/apps/tandc/ops/deploy.sh                    # bản release mới nhất
+#   bash /data/platform/apps/tandc/ops/deploy.sh release-20261108-2230   # một bản cụ thể (rollback = tag trước)
+#   bash /data/platform/apps/tandc/ops/deploy.sh --list             # các bản có sẵn + lịch sử deploy
 # Tuỳ chọn: --yes (không hỏi xác nhận), --allow-older-schema (xem bước 4 bên dưới).
 # Chỉ nhận tag release-YYYYMMDD-HHMM: tag chỉ được gắn khi CI đầy đủ đã xanh → không deploy bản chưa qua kiểm tra.
 # Không in secret. Biến (mặc định = server thật; đổi khi diễn tập local):
@@ -21,7 +21,7 @@ if [ -z "${GLOW_DEPLOY_TMP:-}" ]; then
 fi
 trap 'rm -rf "$GLOW_DEPLOY_TMP"' EXIT
 
-APP_DIR="${APP_DIR:-/var/www/tandc}"
+APP_DIR="${APP_DIR:-/data/platform/apps/tandc}"
 COMPOSE_PROJECT="${COMPOSE_PROJECT:-tandc}"
 COMPOSE_FILE_NAME="${COMPOSE_FILE_NAME:-docker-compose.prod.yml}"
 ENV_FILE="${ENV_FILE:-.env.prod}"
