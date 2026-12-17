@@ -308,10 +308,8 @@
     "checkEmail": "Chúng tôi đã gửi liên kết xác nhận đến {email}. Mở liên kết để hoàn tất tạo tài khoản (kiểm tra cả thư mục Spam).",
     "forgotTitle": "Đặt lại mật khẩu",
     "forgotIntro": "Nhập email tài khoản, chúng tôi sẽ gửi liên kết để đặt mật khẩu mới.",
-    "forgotPhoneIntro": "Nhập số điện thoại và mật khẩu mới để đặt lại mật khẩu cho tài khoản.",
+    "forgotPhoneIntro": "Để bảo vệ tài khoản, mật khẩu chỉ được đặt lại qua cửa hàng.",
     "forgotByEmail": "Đặt lại qua email",
-    "resetRequested": "Mật khẩu đã được cập nhật thành công. Bạn có thể đăng nhập ngay bằng mật khẩu mới.",
-    "submitResetRequest": "Đặt lại mật khẩu",
     "sendLink": "Gửi liên kết",
     "forgotSent": "Nếu có tài khoản với {email}, liên kết đặt lại đang được gửi.",
     "resetTitle": "Đặt mật khẩu mới",
@@ -339,7 +337,8 @@
     "emailOrPhone": "Email hoặc số điện thoại",
     "phone": "Số điện thoại",
     "phoneHint": "VD: 09 7xx xxx xxx",
-    "registerWithEmail": "Đăng ký bằng email"
+    "registerWithEmail": "Đăng ký bằng email",
+    "forgotContact": "Nhắn cho cửa hàng (Viber/Messenger) kèm số điện thoại đã đăng ký. Nhân viên kiểm tra rồi gửi bạn mật khẩu tạm; đăng nhập bằng mật khẩu tạm, sau đó đổi mật khẩu ở Tài khoản › Hồ sơ."
   },
   "Account": {
     "title": "Tài khoản của tôi",

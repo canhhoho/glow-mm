@@ -14,7 +14,7 @@ import { addProductImages, deleteProductImage, reorderProductImage, updateProduc
 import { createCategory, saveProduct, setProductsPublished } from "./products";
 import { readCatalogFile } from "./catalog-sheet-read";
 import { catalogImportInputSchema, commitCatalogImport, previewCatalogImport, type CatalogImportPreview } from "./catalog-import";
-import { deleteProducts, moveProductsToWarehouse, restoreProducts } from "./product-delete";
+import { deleteProducts, moveProductsToWarehouse, restoreProducts, strandedStockSkus } from "./product-delete";
 import { ReadinessError } from "./readiness";
 import { createProduct } from "./product-create";
 import { mergeBrands, renameBrand } from "./brand-admin";
@@ -145,7 +145,9 @@ export type ProductBulkState =
   | {
       error?: string;
       done?:
-        | { kind: "publish" | "hide" | "restore" | "move"; count: number }
+        | { kind: "publish" | "hide" | "restore"; count: number }
+        /** `stranded`: SKU còn hàng ở kho bán cũ — cần phiếu chuyển kho (P26). */
+        | { kind: "move"; count: number; stranded: string[] }
         | { kind: "delete"; deleted: number; archived: number }
         | { kind: "submit" | "approve" | "approvePublish" | "reject"; count: number };
       /** SP không xử lý được (chưa đủ điều kiện, vừa thay đổi…) — tên + lý do đã dịch. */
@@ -175,7 +177,7 @@ export async function productBulkAction(_prev: ProductBulkState, formData: FormD
     const ids = one ? [one] : formData.getAll("ids").map(String);
     if (kind === "delete") done = { kind, ...(await deleteProducts(ids, user.id)) };
     else if (kind === "restore") done = { kind, count: await restoreProducts(ids, user.id) };
-    else if (kind === "move") done = { kind, count: await moveProductsToWarehouse(ids, formData.get("toLocationId"), user.id) };
+    else if (kind === "move") done = { kind, count: await moveProductsToWarehouse(ids, formData.get("toLocationId"), user.id), stranded: await strandedStockSkus(ids) };
     else if (kind === "publish" || kind === "hide") {
       await requirePermission("catalog:publish");
       const res = await setProductsPublished({ ids, published: kind === "publish" }, user.id);

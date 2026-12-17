@@ -15,7 +15,7 @@ import { currencyOfMode, setPurchasePrices } from "@/server/pricing/purchase-pri
  * Slug/SKU tự sinh; giá = 0 (đặt ở bước 3); luôn ẩn (đăng ở bước 5). Dùng lại `saveProduct` (khoá cấp mã, tạo thương hiệu mới,
  * kiểm tra kho/combo) để không có hai đường ghi SP.
  * `copyFromId`: chép nội dung + ảnh + thiết lập của SP nguồn, KHÔNG chép giá / hoa hồng CTV / lãi cố định.
- * 21/11/2026 (audit #4): tuỳ chọn Kho bán + Giá mua + SL dự kiến nhập như file Excel — cùng đường ghi với nhập Excel
+ * 21/11/2026 (audit #4): Kho bán + Giá mua + SL dự kiến nhập như file Excel (P26 16/12/2026: Kho bán BẮT BUỘC với SP thường) — cùng đường ghi với nhập Excel
  * (`moveProductsToWarehouseTx`, `setPurchasePrices`, `plannedReceiveQty`), cùng transaction với tạo SP. Combo không có
  * (lấy kho của thành phần; giá mua combo = tổng thành phần).
  */
@@ -45,7 +45,8 @@ export const createProductSchema = z
     if (d.kind === "combo" && d.components.length === 0) ctx.addIssue({ code: "custom", message: "Combo cần ít nhất 1 thành phần", path: ["components"] });
     const stockFilled = d.stock.some((s) => s.purchase != null || s.planned != null);
     if (d.kind === "combo" && (d.warehouseId || stockFilled)) ctx.addIssue({ code: "custom", message: "Combo lấy kho bán của thành phần — không nhập kho / giá mua ở đây", path: ["warehouseId"] });
-    if (!d.warehouseId && stockFilled) ctx.addIssue({ code: "custom", message: "Chọn Kho bán để biết giá mua theo VND hay MMK và hàng sẽ nhập vào kho nào", path: ["warehouseId"] });
+    // P26 (16/12/2026): SP thường BẮT BUỘC chọn kho bán khi tạo (không có kho thì không đặt giá được ở trang Giá bán).
+    if (d.kind === "product" && !d.warehouseId) ctx.addIssue({ code: "custom", message: "Chọn Kho bán — cần để biết giá mua theo VND hay MMK, đặt giá và nhập hàng vào đúng kho", path: ["warehouseId"] });
     if (new Set(d.labels.map((l) => l.toLowerCase())).size !== d.labels.length) {
       ctx.addIssue({ code: "custom", message: "Phân loại bị trùng tên", path: ["labels"] });
     }
@@ -98,7 +99,7 @@ export async function createProduct(raw: unknown, userId: string) {
     copyFromId: input.copyFromId,
     variants,
   };
-  if (input.kind === "combo" || !input.warehouseId) return saveProduct(payload, userId);
+  if (input.kind === "combo" || !input.warehouseId) return saveProduct(payload, userId); // combo: kho của thành phần
   const warehouseId = input.warehouseId;
   return prisma.$transaction(async (tx) => {
     const saved = await saveProduct(payload, userId, tx);

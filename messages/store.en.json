@@ -308,10 +308,8 @@
     "checkEmail": "We sent a confirmation link to {email}. Open it to finish creating your account (check Spam too).",
     "forgotTitle": "Reset your password",
     "forgotIntro": "Enter your account email and we will send you a link to set a new password.",
-    "forgotPhoneIntro": "Enter your phone number and new password to reset your account password.",
+    "forgotPhoneIntro": "To keep your account safe, passwords are reset by the shop.",
     "forgotByEmail": "Reset by email instead",
-    "resetRequested": "Your password has been updated successfully. You can now sign in with your new password.",
-    "submitResetRequest": "Reset password",
     "sendLink": "Send link",
     "forgotSent": "If an account exists for {email}, a reset link is on its way.",
     "resetTitle": "Set a new password",
@@ -339,7 +337,8 @@
     "emailOrPhone": "Email or phone number",
     "phone": "Phone number",
     "phoneHint": "e.g. 09 7xx xxx xxx",
-    "registerWithEmail": "Register with email instead"
+    "registerWithEmail": "Register with email instead",
+    "forgotContact": "Message the shop (Viber/Messenger) with the phone number you registered. Our staff will check it and send you a temporary password; sign in with it, then change your password in Account › Profile."
   },
   "Account": {
     "title": "My account",

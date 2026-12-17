@@ -121,6 +121,7 @@ async function WorkQueue({ showOrders, showCatalog }: { showOrders: boolean; sho
             <Stat label={t("shipping")} value={queue.shipping} href="/admin/orders?status=SHIPPING" />
             <Stat label={t("longShipping", { days: 7 })} value={queue.longShipping} href="/admin/orders?shippingDays=7" tone={tone(queue.longShipping, "danger")} />
             <Stat label={t("overdue")} value={queue.overdue} href="/admin/orders?overdue=1" tone={tone(queue.overdue, "danger")} />
+            {queue.refundDue > 0 && <Stat label={t("refundDue")} value={queue.refundDue} href="/admin/orders?refund=1" tone="danger" testId="todo-refund" />}
           </>
         )}
         {stats && (

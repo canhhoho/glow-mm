@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { login, openAdminGroup } from "./helpers";
+import { login } from "./helpers";
 
-// P17: khách đăng ký / đăng nhập bằng SĐT + mật khẩu (không OTP); quên mật khẩu → khách gửi yêu cầu, admin xác nhận trên web.
+// P17: khách đăng ký / đăng nhập bằng SĐT + mật khẩu (không OTP); quên mật khẩu → nhắn cửa hàng, admin đặt mật khẩu tạm (P26 Q1).
 
 const PASSWORD = "e2e-phone-pass-1";
 const hello = (page: Page) => page.getByTestId("account-hello").filter({ visible: true });
@@ -90,92 +90,15 @@ test("khách SĐT quên mật khẩu → admin đặt mật khẩu tạm → kh�
   await expect(page).toHaveURL(/\/en\/account$/);
 });
 
-test("quên mật khẩu (D3 21/11/2026): khách đặt mật khẩu mới → dùng được ngay; admin thấy trong danh sách và đánh dấu Đã kiểm tra", async ({ page }) => {
-  test.setTimeout(120_000);
-  const phone = randomPhone();
-  const NEW = "e2e-new-pass-9";
-  await page.goto("/en/register");
-  const reg = page.locator("form").filter({ has: page.getByLabel("Phone number") });
-  await reg.getByLabel("Full name").fill("Ma Quen Mat Khau");
-  await reg.getByLabel("Phone number").fill(phone.normalized);
-  await reg.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await reg.getByLabel("Confirm password").fill(PASSWORD);
-  await reg.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/en\/account$/);
-  await page.context().clearCookies();
-
+test("quên mật khẩu (P26 Q1): không còn ô tự đổi mật khẩu — trang hướng dẫn nhắn cửa hàng để admin đặt mật khẩu tạm", async ({ page }) => {
   // Trang đăng nhập: không còn nút Google, có link Quên mật khẩu.
   await page.goto("/en/login");
   await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await expect(page).toHaveURL(/\/en\/forgot-password$/);
-
-  // Mật khẩu không khớp → báo lỗi, giữ nguyên ô đã nhập.
-  const form = page.locator("form").filter({ has: page.getByLabel("New password", { exact: true }) });
-  await form.getByLabel("Phone number").fill(phone.typed);
-  await form.getByLabel("New password", { exact: true }).fill(NEW);
-  await form.getByLabel("Confirm password").fill("khac-hoan-toan-1");
-  await form.getByRole("button", { name: "Reset password" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Passwords do not match." })).toBeVisible();
-  await expect(form.getByLabel("Phone number")).toHaveValue(phone.typed);
-
-  await form.getByLabel("Confirm password").fill(NEW);
-  await form.getByRole("button", { name: "Reset password" }).click();
-  await expect(page.getByText("Your password has been updated successfully.")).toBeVisible();
-
-  // Có hiệu lực ngay: mật khẩu cũ hết dùng, mật khẩu mới vào được.
-  await phoneLogin(page, phone.normalized, PASSWORD);
-  await expect(page.getByRole("alert").filter({ hasText: "Wrong phone number or password." })).toBeVisible();
-  await phoneLogin(page, phone.normalized, NEW);
-  await expect(page).toHaveURL(/\/en\/account$/);
-
-  // Admin: thấy số trên menu + khối "khách vừa đổi mật khẩu", bấm Đã kiểm tra → khối biến mất.
-  await login(page, "admin@glow.local");
-  const nav = await openAdminGroup(page, "Cài đặt");
-  await expect(nav.getByRole("link", { name: /^Tài khoản/ })).toContainText(/\d/);
-  await page.keyboard.press("Escape"); // đóng ngăn kéo menu (mobile)
-  await page.goto(`/admin/customer-accounts?q=${phone.normalized}`);
-  const request = page.getByTestId("reset-request").filter({ hasText: phone.normalized });
-  await expect(request).toContainText("Ma Quen Mat Khau");
-  page.once("dialog", (d) => d.accept());
-  await request.getByRole("button", { name: "Đã kiểm tra", exact: true }).click();
-  await expect(page.getByTestId("reset-request").filter({ hasText: phone.normalized })).toHaveCount(0);
-});
-
-test("quên mật khẩu (D3): SĐT chưa đăng ký thấy cùng câu trả lời (không lộ); admin khoá tài khoản nghi ngờ → không đăng nhập được", async ({ page }) => {
-  test.setTimeout(120_000);
-  const phone = randomPhone();
-  const NEW = "e2e-other-pass-3";
-  await page.goto("/en/register");
-  const reg = page.locator("form").filter({ has: page.getByLabel("Phone number") });
-  await reg.getByLabel("Full name").fill("Ma Bi Khoa");
-  await reg.getByLabel("Phone number").fill(phone.normalized);
-  await reg.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await reg.getByLabel("Confirm password").fill(PASSWORD);
-  await reg.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/en\/account$/);
-  await page.context().clearCookies();
-
-  const ask = async (value: string) => {
-    await page.goto("/en/forgot-password");
-    const form = page.locator("form").filter({ has: page.getByLabel("New password", { exact: true }) });
-    await form.getByLabel("Phone number").fill(value);
-    await form.getByLabel("New password", { exact: true }).fill(NEW);
-    await form.getByLabel("Confirm password").fill(NEW);
-    await form.getByRole("button", { name: "Reset password" }).click();
-    await expect(page.getByText("Your password has been updated successfully.")).toBeVisible();
-  };
-  await ask(phone.normalized);
-  await ask(`09${String(100_000_000 + Math.floor(Math.random() * 900_000_000))}`); // chưa đăng ký: cùng câu trả lời
-
-  await login(page, "admin@glow.local");
-  await page.goto(`/admin/customer-accounts?q=${phone.normalized}`);
-  const request = page.getByTestId("reset-request").filter({ hasText: phone.normalized });
-  page.once("dialog", (d) => d.accept());
-  await request.getByRole("button", { name: "Khoá tài khoản", exact: true }).click();
-  await expect(request.getByRole("button", { name: "Khoá tài khoản", exact: true })).toHaveCount(0);
-
-  await page.context().clearCookies();
-  await phoneLogin(page, phone.normalized, NEW);
-  await expect(page.getByRole("alert").filter({ hasText: "This account is locked." })).toBeVisible();
+  await expect(page.getByTestId("forgot-contact")).toContainText("temporary password");
+  await expect(page.getByLabel("New password", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reset password" })).toHaveCount(0);
+  await page.goto("/forgot-password"); // tiếng Myanmar (mặc định, không tiền tố)
+  await expect(page.getByTestId("forgot-contact")).toBeVisible();
 });

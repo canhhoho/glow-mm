@@ -88,6 +88,8 @@ test("khách đặt trước SP hết hàng → admin thấy ở danh sách ch�
     await page.getByRole("link", { name: code }).click();
     await expect(page.getByTestId("order-status")).toContainText("Chờ xác nhận");
     await expect(page.getByTestId("order-status")).toContainText("Đặt trước");
+    // P26 Đợt 2: hàng giữ cho đơn đặt trước không hết hạn (cron không tự huỷ).
+    await expect(page.getByText("Không thời hạn")).toBeVisible();
     // Dọn: huỷ đơn (nhả giữ hàng) để không ảnh hưởng spec khác.
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Huỷ đơn" }).click();

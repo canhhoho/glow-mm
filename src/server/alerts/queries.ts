@@ -1,13 +1,18 @@
 import "server-only";
 import { variantDisplayName } from "@/lib/variant-label";
 import { prisma } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma/client";
 import { productName } from "@/server/inventory/queries";
 import { baseAvailability } from "@/server/orders/availability";
 import { getNumberSetting, SETTING_DEFAULTS } from "@/server/settings";
 import { FEATURES } from "@/lib/features";
+import { RECEIVED_VARIANT } from "@/server/inventory/overview";
 import { classifyExpiry, lowStock, reorderList, type ExpiryLevel, type VariantStock } from "./compute";
 
 const DAY_MS = 86_400_000;
+
+/** Phân loại được cảnh báo tồn thấp / gợi ý đặt: đang dùng, không combo, SP chưa ngừng KD, ĐÃ TỪNG NHẬP HÀNG (badge menu + trang Cảnh báo dùng chung). */
+const STOCK_ALERT_VARIANT = { active: true, isBundle: false, product: { archivedAt: null }, AND: [RECEIVED_VARIANT] } satisfies Prisma.VariantWhereInput;
 
 /** Ngưỡng chung (Cài đặt › Gợi ý đặt hàng) áp cho mọi phân loại — 20/11/2026. */
 export type StockThresholds = { lowStockAt: number; leadTimeDays: number; safetyStock: number };
@@ -19,7 +24,8 @@ export type StockThresholds = { lowStockAt: number; leadTimeDays: number; safety
 export async function loadVariantStock(now: Date, opts: { blockDays: number; salesWindowDays: number; thresholds?: StockThresholds }) {
   const th = opts.thresholds ?? { lowStockAt: SETTING_DEFAULTS["reorder.lowStockAt"], leadTimeDays: SETTING_DEFAULTS["reorder.leadTimeDays"], safetyStock: SETTING_DEFAULTS["reorder.safetyStock"] };
   const variants = await prisma.variant.findMany({
-    where: { active: true, isBundle: false, product: { archivedAt: null } }, // SP ngừng kinh doanh: không báo tồn thấp / gợi ý đặt
+    // SP ngừng kinh doanh / chưa từng nhập hàng (P26, 16/12/2026 — SP mới tạo không phải "tồn thấp"): không báo tồn thấp / gợi ý đặt.
+    where: STOCK_ALERT_VARIANT,
     include: { product: { include: { translations: true } } },
     orderBy: { sku: "asc" },
   });
@@ -67,6 +73,7 @@ export async function loadVariantStock(now: Date, opts: { blockDays: number; sal
       available: Math.max(0, available.get(v.id) ?? 0),
       otherQty: other.get(v.id) ?? 0,
       soldUnits: Math.max(0, sold.get(v.id) ?? 0),
+      plannedQty: v.plannedReceiveQty,
     }),
   );
 }
@@ -125,7 +132,7 @@ export async function lowStockCount(now = new Date()): Promise<number> {
   const [blockDays, threshold, variants] = await Promise.all([
     getNumberSetting("expiry.blockDays"),
     getNumberSetting("reorder.lowStockAt"),
-    prisma.variant.findMany({ where: { active: true, isBundle: false, product: { archivedAt: null } }, select: { id: true } }),
+    prisma.variant.findMany({ where: STOCK_ALERT_VARIANT, select: { id: true } }),
   ]);
   const ids = variants.map((v) => v.id);
   const available = await baseAvailability(prisma, ids, { now, blockDays: FEATURES.expiry ? blockDays : 0 });

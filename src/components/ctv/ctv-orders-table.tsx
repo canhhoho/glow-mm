@@ -5,6 +5,7 @@ import type { AffiliateOrder } from "@/server/affiliates/affiliates";
 import { CommissionBadge } from "@/components/admin/affiliate-parts";
 import { OrderStatusBadge } from "@/components/admin/order-badges";
 import { DataTable, Td } from "@/components/admin/ui";
+import { PhoneLink } from "@/components/admin/phone-link";
 
 /**
  * Bảng đơn của cổng CTV (Tổng quan + Đơn của tôi) theo chuẩn bảng admin (18/11/2026): `DataTable stack` — điện thoại
@@ -31,7 +32,7 @@ export async function CtvOrdersTable({ orders, empty }: { orders: AffiliateOrder
           </Td>
           <Td label={ta("colCustomer")}>
             {o.recipientName}
-            <div className="font-mono text-xs text-muted-foreground">{o.recipientPhone}</div>
+            <div className="text-xs"><PhoneLink phone={o.recipientPhone} /></div>
           </Td>
           <Td label={ta("colDate")} className="whitespace-nowrap">{fmtDate(o.createdAt)}</Td>
           <Td label={ta("colGoods")} numeric>{fmtInt(o.totalMmk)}</Td>

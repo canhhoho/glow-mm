@@ -116,6 +116,8 @@ async function seedCatalog() {
         categoryId: p.categoryId,
         stockLocationId: tham.id,
         storageNote: p.storageNote,
+        // Dữ liệu mẫu/test bật sẵn đặt trước (từ P26 SP mới mặc định tắt) — giữ các kịch bản đặt trước của E2E.
+        preorderEnabled: true,
         published: true,
         approvedAt: new Date(), // QT2: dữ liệu mẫu đang hiển thị = đã duyệt (người duyệt = hệ thống)
         approvalStatus: "APPROVED",

@@ -9,7 +9,7 @@ import { requirePermission } from "@/server/auth/session";
 import type { Permission } from "@/server/auth/roles";
 import { assertFeature } from "@/server/feature-guard";
 import { FEATURES } from "@/lib/features";
-import { cancelDocument, createDocument, postDocument, replaceDraftDocument, resolveBatchExpiry, saveReceiveDrafts } from "./documents";
+import { cancelDocument, createDocument, postDocument, replaceDraftDocument, resolveBatchExpiry, reverseReceipt, saveReceiveDrafts } from "./documents";
 import { discardFromQuarantine, restockFromQuarantine } from "./quarantine";
 import { createWarehouse, setWarehouseActive, updateWarehouse } from "./warehouses";
 import {
@@ -176,6 +176,26 @@ export async function cancelDocumentAction(_prev: ActionState, formData: FormDat
   revalidatePath("/admin/inventory/documents");
   revalidatePath("/admin/inventory");
   return { ok: "cancelled" };
+}
+
+/**
+ * P26: đảo phiếu NHẬP đã ghi sổ (phiếu điều chỉnh trừ đúng SL) + tuỳ chọn tạo nháp nhập lại → mở trang sửa nháp đó.
+ * Đảo = trừ tồn nên cần quyền điều chỉnh kho (cùng vai trò với nhập kho).
+ */
+export async function reverseReceiptAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const id = String(formData.get("id"));
+  let target: string;
+  try {
+    const user = await requirePermission("stock:adjust");
+    const res = await reverseReceipt({ id, reason: formData.get("reason"), redo: formData.get("redo") === "on" }, user.id);
+    target = res.redo ? `/admin/inventory/documents/${res.redo.id}/edit` : `/admin/inventory/documents/${id}`;
+  } catch (e) {
+    return { error: message(e) };
+  }
+  revalidatePath("/admin/inventory/documents");
+  revalidatePath("/admin/inventory");
+  revalidatePath("/admin/reports");
+  redirect(target);
 }
 
 /** Sửa phiếu NHẬP đang nháp (form nhập nhiều SP, `payload` như lúc tạo + `id`). */

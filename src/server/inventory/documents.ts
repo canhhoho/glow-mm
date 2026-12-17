@@ -604,7 +604,8 @@ async function refreshReceivedLots(tx: Tx, doc: { id: string }, batchIds: string
   await tx.$queryRaw`SELECT "id" FROM "Batch" WHERE "id" IN (${Prisma.join(ids)}) ORDER BY "id" FOR UPDATE`;
   const batches = await tx.batch.findMany({ where: { id: { in: ids } }, include: { rate: true } });
   const posted = await tx.stockDocumentLine.findMany({
-    where: { batchId: { in: ids }, qty: { gt: 0 }, document: { type: "RECEIVE", status: "POSTED" } },
+    // P26: phiếu nhập đã ĐẢO không còn tính vào giá vốn lô.
+    where: { batchId: { in: ids }, qty: { gt: 0 }, document: { type: "RECEIVE", status: "POSTED", reversedBy: null } },
     include: { rate: true },
     orderBy: [{ document: { postedAt: "asc" } }, { id: "asc" }],
   });
@@ -783,6 +784,99 @@ export async function cancelDocumentTx(tx: Tx, documentId: string, userId: strin
   await tx.auditLog.create({
     data: { userId, action: "stock.cancel", entity: "StockDocument", entityId: documentId, data: { batchesRemoved: batches, weightsReverted: weights, ...extra } },
   });
+}
+
+export const reverseReceiptSchema = z.object({
+  id: rawId,
+  reason: z.string().trim().min(3, "Ghi lý do đảo phiếu (ít nhất 3 ký tự)").max(500),
+  /** Tạo luôn phiếu nhập NHÁP chép các dòng cũ để sửa rồi ghi sổ lại. */
+  redo: z.boolean().default(true),
+});
+
+/**
+ * ĐẢO phiếu NHẬP đã ghi sổ (P26, 16/12/2026) — nhập sai SL / giá / lô / kho: sổ kho chỉ ghi thêm, nên lập phiếu
+ * ĐIỀU CHỈNH trừ đúng từng lô × loại tồn × SL của phiếu gốc tại kho nhận, trỏ về phiếu gốc (`reversalOfId`, mỗi phiếu
+ * nhập đảo tối đa một lần), ghi sổ ngay qua `postDocumentTx` (cùng kiểm tra: không lấy hàng đang giữ cho đơn, DB chặn tồn âm).
+ * Phiếu gốc giữ nguyên "Đã ghi sổ"; giá vốn lô tính lại không gồm phiếu đã đảo. Hàng của phiếu đã bán / chuyển một phần
+ * → chặn (đảo phải trọn phiếu; phần còn lại dùng phiếu điều chỉnh). `redo`: tạo phiếu nhập nháp chép các dòng cũ để sửa
+ * và ghi sổ lại (giá mua hiện tại của phân loại cập nhật khi phiếu mới ghi sổ).
+ */
+export async function reverseReceipt(raw: unknown, userId: string) {
+  const input = reverseReceiptSchema.parse(raw);
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "StockDocument" WHERE "id" = ${input.id} FOR UPDATE`;
+      const doc = await tx.stockDocument.findUnique({
+        where: { id: input.id },
+        include: { reversedBy: { select: { code: true } }, lines: { include: { batch: true, variant: { select: { sku: true } } }, orderBy: { id: "asc" } } },
+      });
+      if (!doc) throw new DocumentError("Không tìm thấy phiếu");
+      if (doc.type !== "RECEIVE" || doc.status !== "POSTED") throw new DocumentError("Chỉ đảo được phiếu nhập đã ghi sổ");
+      if (doc.reversedBy) throw new DocumentError(`Phiếu ${doc.code} đã được đảo bằng phiếu ${doc.reversedBy.code}`);
+      if (doc.shipmentId) throw new DocumentError("Phiếu nhập thuộc chuyến hàng — không đảo được");
+      if (!doc.toId || doc.lines.some((l) => !l.batchId)) throw new DocumentError("Phiếu thiếu kho nhận hoặc lô");
+      // Thông báo dễ hiểu trước khi DB chặn tồn âm: hàng của phiếu đã bán / chuyển / xuất một phần.
+      const need = new Map<string, { sku: string; lotNo: string; batchId: string; stockType: StockType; qty: number }>();
+      for (const l of doc.lines) {
+        const key = `${l.batchId}|${l.stockType}`;
+        const cur = need.get(key) ?? { sku: l.variant.sku, lotNo: l.batch!.lotNo, batchId: l.batchId!, stockType: l.stockType, qty: 0 };
+        cur.qty += l.qty;
+        need.set(key, cur);
+      }
+      const balances = await tx.stockBalance.findMany({
+        where: { locationId: doc.toId, batchId: { in: [...new Set([...need.values()].map((n) => n.batchId))] } },
+        select: { batchId: true, stockType: true, qty: true },
+      });
+      const have = new Map(balances.map((b) => [`${b.batchId}|${b.stockType}`, b.qty]));
+      const short = [...need.entries()].filter(([k, n]) => (have.get(k) ?? 0) < n.qty);
+      if (short.length) {
+        const parts = short.map(([k, n]) => `${n.sku} lô ${n.lotNo}: còn ${have.get(k) ?? 0}/${n.qty}`);
+        throw new DocumentError(`Không đảo được: hàng của phiếu đã bán, chuyển hoặc xuất một phần — ${parts.join("; ")}. Dùng phiếu điều chỉnh cho phần còn lại.`);
+      }
+      const reversal = await tx.stockDocument.create({
+        data: {
+          code: newCode(PREFIX.ADJUST),
+          type: "ADJUST",
+          status: "DRAFT",
+          toId: doc.toId,
+          reason: `Đảo phiếu nhập ${doc.code}: ${input.reason}`,
+          reversalOfId: doc.id,
+          createdById: userId,
+          lines: { create: [...need.values()].map((n) => ({ variantId: doc.lines.find((l) => l.batchId === n.batchId)!.variantId, batchId: n.batchId, stockType: n.stockType, qty: -n.qty })) },
+        },
+      });
+      await postDocumentTx(tx, reversal.id, userId);
+      // Giá vốn lô = bình quân các lần nhập CÒN hiệu lực (bỏ phiếu vừa đảo).
+      await refreshReceivedLots(tx, reversal, [...new Set(doc.lines.map((l) => l.batchId!))]);
+      let redo: { id: string; code: string } | null = null;
+      if (input.redo) {
+        redo = await createDocument(
+          {
+            type: "RECEIVE",
+            toId: doc.toId,
+            reason: `Nhập lại thay phiếu ${doc.code}`,
+            lines: doc.lines.map((l) => ({
+              variantId: l.variantId,
+              lotNo: l.batch!.lotNo,
+              ...(l.batch!.expiryDate && { expiryDate: l.batch!.expiryDate }),
+              expiryStatus: l.batch!.expiryStatus,
+              ...(l.batch!.mfgDate && { mfgDate: l.batch!.mfgDate }),
+              ...(l.unitCostVnd != null ? { unitCostVnd: l.unitCostVnd } : { unitCostMmk: l.unitCostMmk ?? l.batch!.unitCostMmk ?? 0 }),
+              qty: l.qty,
+              stockType: l.stockType,
+            })),
+          },
+          userId,
+          tx,
+        );
+      }
+      await tx.auditLog.create({
+        data: { userId, action: "stock.reverse", entity: "StockDocument", entityId: doc.id, data: { code: doc.code, reversal: reversal.code, redo: redo?.code ?? null, reason: input.reason } },
+      });
+      return { reversal: { id: reversal.id, code: reversal.code }, redo: redo && { id: redo.id, code: redo.code } };
+    },
+    { maxWait: 10_000, timeout: 30_000 },
+  );
 }
 
 /**

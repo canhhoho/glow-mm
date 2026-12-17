@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ManualPriceForm } from "@/components/admin/manual-price-form";
 import { LinkButton, Section } from "@/components/admin/ui";
@@ -14,7 +15,18 @@ export async function ManualPricingSheet({ view, canReview, canApprove, editAll 
   return (<>
       {view.groups.length === 0 && view.unplaced.length === 0 && <Notice tone="info">{t("empty")}</Notice>}
       {view.unplaced.length > 0 && (
-        <Notice tone="warning" data-testid="manual-unplaced">{t("unplaced", { skus: view.unplaced.join(", ") })}</Notice>
+        <Notice tone="warning" data-testid="manual-unplaced">
+          <p>{t("unplacedLead", { count: view.unplaced.length })}</p>
+          <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+            {view.unplacedProducts.map((p) => (
+              <li key={p.id}>
+                <Link href={`/admin/products/${p.id}?tab=stock#step-stock`} className="font-mono text-xs underline">
+                  {p.skus.join(", ")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Notice>
       )}
       {view.truncated && <Notice tone="warning">{t("truncated")}</Notice>}
       {view.groups.map((g) => {

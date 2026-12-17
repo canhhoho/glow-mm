@@ -46,7 +46,8 @@ export function ProductCreateForm({ kind, options, prefill }: { kind: "product" 
   const [labels, setLabels] = useState<string[]>(prefill?.labels ?? []);
   const [draftLabel, setDraftLabel] = useState("");
   const [components, setComponents] = useState(prefill?.components.length ? prefill.components : [{ componentId: "", qty: 1 }]);
-  const [warehouseId, setWarehouseId] = useState("");
+  // P26: Kho bán bắt buộc — chỉ có một kho bán thì chọn sẵn.
+  const [warehouseId, setWarehouseId] = useState(options.warehouses.length === 1 ? options.warehouses[0].id : "");
   const [stock, setStock] = useState<Record<string, { purchase: string; planned: string }>>({});
   const warehouse = options.warehouses.find((w) => w.id === warehouseId);
   const currency = warehouse?.pricingMode === "LOCAL_MMK" ? "MMK" : "VND";
@@ -203,7 +204,7 @@ export function ProductCreateForm({ kind, options, prefill }: { kind: "product" 
           <legend className="px-1 text-sm font-medium">{t("create.stockTitle")}</legend>
           <p className="text-xs text-muted-foreground">{t("create.stockHint")}</p>
           <Field label={tf("warehouse_code.label")}>
-            <select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} className={fieldClass}>
+            <select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} className={fieldClass} required>
               <option value="">{t("create.noWarehouse")}</option>
               {options.warehouses.map((w) => (
                 <option key={w.id} value={w.id}>

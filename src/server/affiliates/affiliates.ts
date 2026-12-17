@@ -307,6 +307,8 @@ const orderForCommission = {
   completedAt: true,
   status: true,
   paymentStatus: true,
+  paymentMethod: true,
+  codRemittedAt: true,
   recipientName: true,
   recipientPhone: true,
   recipientPhone2: true,
@@ -521,7 +523,7 @@ export async function affiliateOptions() {
 
 // ── Gán CTV cho đơn ──
 
-/** Gán / đổi / bỏ CTV (nguồn STAFF; hoa hồng bán hàng chốt lại theo mức ở Giá bán, % tầng trên hiện tại). Đơn đã có dòng chi trả hoặc đã huỷ thì không đổi được. */
+/** Gán / đổi / bỏ CTV (nguồn STAFF; hoa hồng bán hàng theo mức ở Giá bán đã chốt lúc đặt, % tầng trên hiện tại). Đơn đã có dòng chi trả hoặc đã huỷ thì không đổi được. */
 export async function assignOrderAffiliate(
   orderId: string,
   affiliateId: string | null,
@@ -554,10 +556,10 @@ export async function assignOrderAffiliate(
       };
     }
     const updated = await tx.order.update({ where: { id: orderId }, data });
-    // Mức hoa hồng cố định theo SP: chốt lại theo biến thể hiện tại khi gán/đổi CTV, xoá khi bỏ CTV.
-    const items = await tx.orderItem.findMany({ where: { orderId }, select: { id: true, variant: { select: { affiliateCommissionMmk: true } } } });
+    // Mức hoa hồng cố định theo SP: lấy mức ở Giá bán đã chốt LÚC ĐẶT (P26 Đợt 2 — không dùng mức hiện tại), xoá khi bỏ CTV.
+    const items = await tx.orderItem.findMany({ where: { orderId }, select: { id: true, priceListCommissionMmk: true } });
     for (const item of items) {
-      await tx.orderItem.update({ where: { id: item.id }, data: { commissionPerUnitMmk: commissionPerUnitSnapshot(item.variant.affiliateCommissionMmk, !!affiliateId) } });
+      await tx.orderItem.update({ where: { id: item.id }, data: { commissionPerUnitMmk: commissionPerUnitSnapshot(item.priceListCommissionMmk, !!affiliateId) } });
     }
     await tx.auditLog.create({
       data: {

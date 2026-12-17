@@ -122,7 +122,7 @@ Bạn **chỉ xem**, không sửa/huỷ đơn được. Cần đổi gì, báo c
 | Trạng thái | Nghĩa |
 |---|---|
 | **Chờ** | Đơn chưa hoàn tất, hoặc đang trong thời gian chờ đổi/trả |
-| **Đến hạn** | Đã qua **{n} ngày** kể từ khi đơn **Hoàn tất** (mặc định 7 ngày) — chờ cửa hàng chuyển ("Đến hạn — chờ shop chuyển") |
+| **Đến hạn** | Đã qua **{n} ngày** kể từ khi đơn **Hoàn tất** (mặc định 7 ngày); đơn **thu tiền khi nhận hàng (COD)** còn phải chờ tiền COD về cửa hàng — chờ cửa hàng chuyển ("Đến hạn — chờ shop chuyển") |
 | **Đã trả** | Cửa hàng đã chuyển và ghi nhận |
 | (Không tính) | Đơn bị huỷ, hoặc trả hàng trước khi hoàn tất |
 
@@ -165,6 +165,6 @@ Lỗi đổi mật khẩu: "Mật khẩu hiện tại không đúng"; "Mật kh�
 
 **Hoa hồng của đơn hiện "Không tính"?** Đơn bị huỷ hoặc trả hàng trước khi hoàn tất.
 
-**Đã quá 7 ngày mà chưa "Đến hạn"?** Thời gian tính từ lúc đơn **Hoàn tất**, không phải lúc đặt hàng; đơn COD chỉ hoàn tất khi hãng giao và đã thu tiền. Số ngày chờ do cửa hàng đặt, có thể khác 7.
+**Đã quá 7 ngày mà chưa "Đến hạn"?** Thời gian tính từ lúc đơn **Hoàn tất**, không phải lúc đặt hàng; đơn COD chỉ hoàn tất khi hãng giao và đã thu tiền, và (từ 16/12/2026) chỉ **đến hạn** khi hãng đã chuyển tiền COD về cửa hàng và cửa hàng đã đối soát. Số ngày chờ do cửa hàng đặt, có thể khác 7.
 
 **Đã "Đến hạn" mà chưa nhận tiền?** Cửa hàng chuyển theo từng đợt; liên hệ cửa hàng. Khi đã nhận, đơn chuyển sang **Đã trả** và có trong **Các lần đã nhận**.

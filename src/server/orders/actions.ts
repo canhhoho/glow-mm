@@ -19,6 +19,9 @@ import { transitionOrder } from "./transitions";
 import { remitCod, settleCodException } from "./cod";
 import { setShippingPayer } from "./shipping-payer";
 import { updateTracking } from "./tracking";
+import { recordRefund } from "./refunds";
+import { updateOrderRecipient } from "./recipient";
+import { applyBulkTracking, planBulkTracking, type TrackingState } from "./bulk-tracking";
 
 /** Server Action cho admin đơn hàng. Quyền luôn kiểm ở đây (requirePermission) và lần nữa trong domain. */
 
@@ -98,6 +101,62 @@ export async function setShippingPayerAction(_prev: ActionState, formData: FormD
     revalidatePath("/admin/orders/export");
     return { ok: "saved" };
   } catch (e) { return { error: await message(e) }; }
+}
+
+/**
+ * P26 Đợt 2: nhập mã vận đơn hàng loạt. `mode=preview` chỉ đọc (Kiểm tra); `mode=apply` bàn giao / cập nhật mã từng đơn
+ * (mỗi đơn một transaction, kết quả riêng — bulk-tracking.ts).
+ */
+export async function bulkTrackingAction(_prev: TrackingState, formData: FormData): Promise<TrackingState> {
+  const input = { text: String(formData.get("text") ?? ""), carrier: String(formData.get("carrier") ?? "") };
+  try {
+    const user = await requirePermission("orders:ship");
+    const actor = { userId: user.id, role: user.role };
+    if (formData.get("mode") !== "apply") {
+      const plan = await planBulkTracking(input, actor);
+      return { mode: "preview", rows: plan.rows, parseErrors: plan.errors, tooMany: plan.tooMany };
+    }
+    const { plan, results } = await applyBulkTracking(input, actor);
+    revalidatePath("/admin/orders");
+    revalidatePath("/admin");
+    return {
+      mode: "apply",
+      rows: plan.rows,
+      parseErrors: plan.errors,
+      tooMany: plan.tooMany,
+      results: await Promise.all(results.map(async (r) => (r.ok ? { line: r.line, code: r.code, ok: true, action: r.action } : { line: r.line, code: r.code, ok: false, message: await message(r.error) }))),
+    };
+  } catch (e) {
+    return { error: await message(e) };
+  }
+}
+
+/** P26 Đợt 2: sửa thông tin giao nhận trước khi bàn giao (cùng ô kiểm với tạo đơn). */
+export async function updateOrderRecipientAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const orderId = String(formData.get("orderId"));
+  try {
+    const user = await requirePermission("orders:create");
+    await updateOrderRecipient(Object.fromEntries(formData), { userId: user.id, role: user.role });
+  } catch (e) { return { error: await message(e) }; }
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath(`/admin/orders/${orderId}/label`);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/orders/export");
+  revalidatePath("/admin/orders/preorders");
+  return { ok: "saved" };
+}
+
+/** P26 Đợt 2: ghi nhận đã hoàn tiền cho khách (đơn chuyển khoản đã thu rồi huỷ / trả hết hàng). */
+export async function recordRefundAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const orderId = String(formData.get("orderId"));
+  try {
+    const user = await requirePermission("orders:confirm-payment");
+    await recordRefund(Object.fromEntries(formData), { userId: user.id, role: user.role });
+  } catch (e) { return { error: await message(e) }; }
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  return { ok: "refunded" };
 }
 
 export async function transitionOrderAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

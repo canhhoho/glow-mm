@@ -36,7 +36,7 @@
     "stateAll": "All statuses",
     "allWarehouses": "All warehouses",
     "clearFilters": "Clear filters",
-    "colCost": "Latest purchase price (excl. inbound fee)",
+    "colCost": "Latest purchase price",
     "colSource": "Price source",
     "pendingPrice": "Pending: {price}",
     "staleBadge": "New input — recalculate",
@@ -64,7 +64,6 @@
       "back": "Selling prices",
       "empty": "No SKU selected — go back to Selling prices and tick the SKUs to price.",
       "truncated": "Only the first 200 SKUs are shown — select fewer.",
-      "unplaced": "Cannot price products without a sales warehouse yet: {skus}. Assign the warehouse in step 2 of the product page (no receipt needed).",
       "groupVnd": "{name} — imported from VN (VND formula)",
       "groupMmk": "{name} — bought in Myanmar (MMK prices)",
       "noRate": "No exchange rate yet — add one first.",
@@ -84,7 +83,7 @@
       "colShip": "Freight (MMK/unit)",
       "colCtv": "Affiliate (MMK/unit)",
       "colFinal": "Final price (MMK)",
-      "colLastCost": "Latest purchase price (excl. inbound fee)",
+      "colLastCost": "Latest purchase price",
       "colPrice": "Price (MMK)",
       "lotOption": "Lot {lot} · {doc} · {date} · {price} {currency}",
       "comboLot": "Combo: sum of components' latest purchase prices",
@@ -102,7 +101,13 @@
       "currentPurchase": "Current purchase price",
       "colProfitMmk": "Profit (MMK)",
       "formulaMmk": "Myanmar warehouse: MMK selling price = MMK purchase price + MMK profit + affiliate commission, rounded up to a multiple of {round} MMK. No exchange rate; no shipping (customers pay local delivery).",
-      "incompleteMmk": "Fill in purchase price, profit, commission"
+      "incompleteMmk": "Fill in purchase price, profit, commission",
+      "unplacedLead": "{count} SKUs have no sales warehouse yet, so they cannot be priced. Click a SKU to open the product (Stock & receiving tab) and assign a warehouse:",
+      "bulkEditAll": "Edit all rows",
+      "bulkField": "{field} — apply to rows being edited",
+      "bulkKeep": "keep",
+      "bulkApply": "Apply to {count} rows being edited",
+      "bulkHint": "Pick rows with the pencil button (or \"Edit all rows\"), fill the fields to change, then Apply — blank fields stay as they are. Check the Price column before saving."
     }
   },
   "Nav": {
@@ -303,7 +308,8 @@
       "reviewHint": "Check readiness and approve",
       "publish": "Publish",
       "publishHint": "Show the product on the website"
-    }
+    },
+    "refundDue": "Refunds due"
   },
   "Role": {
     "ADMIN": "Administrator",
@@ -621,13 +627,21 @@
     "inboundFeeHint": "Freight, duties… per unit. Enter 0 if there is none; leave blank if unknown (the lot uses the estimated freight cost, or has no cost).",
     "variantArchived": "discontinued",
     "variantInactive": "turned off",
-    "postedNoteReceive": "Posted receipts can not be edited or deleted. Wrong quantity: create an adjustment (it only changes stock; purchase price, exchange rate, inbound cost and the quantity used for lot costing stay as they were). Wrong price, rate or inbound cost: tell an administrator — a separate correction process is needed.",
+    "postedNoteReceive": "This receipt is posted — it cannot be edited or deleted. Entered something wrong (quantity, purchase price, lot, warehouse)? Use \"Reverse receipt\" below, then receive again.",
     "replaceDraft": "Cancel and recreate",
     "replacingNote": "Recreating from draft {code}: when you save, {code} will be cancelled.",
     "source": "Created by",
     "sourceAll": "Anyone",
     "sourceAgent": "Created by AI assistant",
-    "sourceAgentBadge": "AI"
+    "sourceAgentBadge": "AI",
+    "reverseTitle": "Reverse receipt (entered wrong)",
+    "reverseHelp": "Creates an adjustment that subtracts exactly each lot quantity of this receipt at the receiving warehouse (the stock ledger is append-only; the original stays for reference). Only possible while all goods of this receipt are still in stock and not reserved for orders. Lot costs are recalculated without this receipt. The current purchase price updates when the new receipt is posted.",
+    "reverseReason": "Reason (required)",
+    "reverseRedo": "Create a draft receipt copying these lines to fix and post again",
+    "reverseSubmit": "Reverse receipt",
+    "reverseConfirm": "Reverse {code}? Stock of the lots in this receipt is subtracted immediately (cannot be undone).",
+    "reversalOf": "Reversal of receipt",
+    "reversedBy": "This receipt was reversed (no longer counts for stock / lot cost) by"
   },
   "Ship": {
     "title": "Shipments VN → MM",
@@ -709,7 +723,7 @@
     "warehouseNoneShort": "Not received",
     "moveTo": "Move to warehouse",
     "bulkMove": "Change warehouse",
-    "moveConfirm": "Change warehouse for {count} selected products? Stock left in the old warehouse needs a transfer to the new one before it sells.",
+    "moveConfirm": "Change warehouse for {count} selected products? Stock left in the old warehouse needs a transfer to the new one before it sells. Products holding stock for orders can not be moved.",
     "moveDone": "Changed warehouse for {count} products.",
     "allBrands": "All brands",
     "allCategories": "All categories",
@@ -855,9 +869,9 @@
     "newCombo": "New combo",
     "created": "Product created. Next, step 2: receive stock.",
     "create": {
-      "stockTitle": "Warehouse & purchase price (optional)",
-      "stockHint": "Same as the Warehouse / Purchase price / Planned quantity columns of the Excel file. Leave empty to set them in step 2 on the product page. Planned quantity creates no document and does not change stock — receipts prefill it.",
-      "noWarehouse": "— Choose later —",
+      "stockTitle": "Sales warehouse & purchase price",
+      "stockHint": "Sales warehouse is required (it decides VND or MMK purchase price and where goods are received). Purchase price / planned quantity are optional — same as the Excel columns. Planned quantity does not create a receipt or change stock — the receipt form suggests it.",
+      "noWarehouse": "— Choose a sales warehouse —",
       "variantCol": "Variant",
       "comboTitle": "New combo",
       "intro": "Step 1/5 — basic details only. Price, images, description and visibility come in later steps on the product page.",
@@ -893,7 +907,7 @@
     },
     "block": {
       "editInfo": "Edit product details",
-      "notReceived": "Not received yet: {skus}",
+      "notReceived": "Not received yet: {skus}. Receive stock, or turn on \"Pre-order\" below to sell before the goods arrive.",
       "notReceivedPreorder": "Not received yet: {skus} — selling as pre-order (toggle in Pre-order below). Create a receipt when goods arrive.",
       "receivedAll": "Every option has a posted receipt or transfer.",
       "warehouseTitle": "No sales warehouse yet",
@@ -947,7 +961,7 @@
       "sourceManual": "Manual",
       "sourceImport": "Excel",
       "sourceNone": "No history",
-      "lastCost": "Latest purchase cost (excl. inbound fee)",
+      "lastCost": "Latest purchase cost",
       "draftReceipt": "Draft receipt {code} not posted",
       "currentPurchase": "Current purchase price",
       "inactive": "off",
@@ -973,7 +987,7 @@
       "title": "Pre-order when out of stock",
       "on": "on",
       "off": "off",
-      "help": "When out of stock, customers can still order up to each variant's limit (blank = default {n} units, set in Settings). Bundles cannot be pre-ordered.",
+      "help": "Pre-order is OFF by default for new products — turn it on only for products you are sure will arrive. When on: out-of-stock items can still be ordered, up to each variant's limit (blank = default {n}, set in Settings). Combos cannot be pre-ordered.",
       "enabled": "Allow pre-orders when out of stock",
       "limit": "Limit (units)",
       "waiting": "Waiting for stock: {n} units",
@@ -1117,7 +1131,9 @@
       "product_image_delete": "Image deleted",
       "product_preorder": "Pre-order settings",
       "product_approve_backfill": "Approved by system on migration"
-    }
+    },
+    "moveStranded": "{count} SKUs still have stock in the old warehouse and cannot be sold yet: {skus}. Create a transfer to the new warehouse to keep selling.",
+    "moveTransfer": "Create a transfer"
   },
   "Orders": {
     "exportVtp": "Export VTP Excel",
@@ -1272,7 +1288,10 @@
       "invalid_form": "Order details are invalid — check the fields",
       "pick_mismatch": "The pick slip no longer matches (lot short / past cut-off or order changed) — reprint the pick slip",
       "pick_required": "Print the pick slip (Lock lots & print) before handover",
-      "cost_missing": "Cannot hand over: the lot to be issued has no cost yet. Check that the lot's receipt is posted with a purchase price and exchange rate, then hand over again"
+      "cost_missing": "Cannot hand over: the lot to be issued has no cost yet. Check that the lot's receipt is posted with a purchase price and exchange rate, then hand over again",
+      "refund_not_due": "This order does not need a refund (only paid bank-transfer orders that were cancelled / fully returned)",
+      "refund_too_much": "Refund amount cannot exceed the order total",
+      "edit_locked": "The order has been handed to the carrier or closed — delivery details can no longer be edited"
     },
     "ret": {
       "title": "Return items",
@@ -1358,10 +1377,31 @@
     "pageCount": "Page {page}/{pages} · {total} orders",
     "saveTracking": "Save tracking",
     "trackingSaved": "Tracking updated",
-    "preorderHint": "Pre-order, no stock reserved yet. Once stock is available, click \"Stock arrived — move to processing\" to reserve it and handle it like a new order.",
+    "preorderHint": "Pre-order, no stock reserved yet. Once stock is available, click \"Stock arrived — move to processing\" to reserve it and handle it like a new order. Stock held for a pre-order does not expire (the system will not auto-cancel) — remember to call the customer to confirm.",
     "preorderTag": "Pre-order",
     "estimatedCostShipped": "Handed over. Note: {count} lot(s) shipped with an estimated cost — the order's profit is provisional until the actual cost is known.",
-    "estimatedCostOrders": "{count} order(s) shipped lots with an estimated cost — profit is provisional."
+    "estimatedCostOrders": "{count} order(s) shipped lots with an estimated cost — profit is provisional.",
+    "refund": {
+      "title": "Refund",
+      "due": "This order was paid by bank transfer but has been cancelled / returned — transfer the money back to the customer, then record it here.",
+      "amount": "Amount refunded (MMK)",
+      "note": "Note (channel, transaction ID)",
+      "submit": "Record refund",
+      "confirm": "Confirm the money has been transferred back to the customer?",
+      "saved": "Refund recorded",
+      "done": "Refunded {amount} MMK · {time} · {note}",
+      "cancelHint": "This order is paid: after cancelling, refund the customer and record it in the Refund section.",
+      "badge": "Refund needed",
+      "filter": "Refund needed only"
+    },
+    "recipientEdit": {
+      "title": "Edit delivery details",
+      "hint": "Editable until the order is handed to the carrier. Reprint the shipping label if it was already printed; if the order was already exported to VTP, update it on VTP as well.",
+      "submit": "Save delivery details",
+      "saved": "Delivery details saved",
+      "name": "Recipient name"
+    },
+    "vtpExported": "Exported to VTP"
   },
   "Settings": {
     "description": "Manage accounts and store operating preferences.",
@@ -1592,8 +1632,10 @@
       "unknown": "Unknown expiry"
     },
     "note": "Stop selling below {block} days, warn below {warn} days. Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings.",
-    "reorderHint": "Suggested order = sales/day × (lead time + days of cover) + safety stock − sellable. Goods received into the sales warehouse are already in “sellable”; the “Stock elsewhere” column is for reference only and is not sellable until moved to the sales warehouse.",
-    "other": "Stock elsewhere (not counted)"
+    "reorderHint": "Suggested order = sales/day × (lead time + days of cover) + safety stock − sellable − on order (planned receive). Goods received into the sales warehouse are already in “sellable”; the “Stock elsewhere” column is for reference only and is not sellable until moved to the sales warehouse. Only products that have been received are counted.",
+    "other": "Stock elsewhere (not counted)",
+    "noteNoExpiry": "Sales velocity over the last {window} days, cover {cover} days after arrival. Change in Settings.",
+    "planned": "On order (planned receive)"
   },
   "Reports": {
     "slowMoved": "Slow movers moved to the Stock alerts page.",
@@ -1949,7 +1991,7 @@
     "statPending": "Pending commission",
     "statPayable": "Payable",
     "statPaid": "Paid",
-    "holdHint": "Commission becomes payable {days} days after the order is completed (see Settings).",
+    "holdHint": "Commission becomes payable {days} days after the order is completed (see Settings). COD orders also need the COD money reconciled.",
     "due": "Payable now",
     "dueEmpty": "Nothing payable yet.",
     "dueSummary": "{count} orders · total {amount} MMK",
@@ -2126,7 +2168,7 @@
     "payoutInfoHint": "To change your payout details, contact the shop.",
     "accountTitle": "Account",
     "orderCreated": "Order created. The shop will call the customer to confirm.",
-    "holdHint": "Commission becomes payable {days} days after the order is completed (the return window).",
+    "holdHint": "Commission becomes payable {days} days after the order is completed (the return window). Cash-on-delivery orders become payable once the COD money reaches the shop.",
     "join": {
       "title": "Become an affiliate",
       "subtitle": "Open the invite link an affiliate sent you to sign up.",
@@ -2304,7 +2346,9 @@
     "copied": "Copied",
     "copyFallback": "Select the field value and press Ctrl+C to copy.",
     "downloadInfo": "Download order information (.txt)",
-    "payerFromOrder": "Use saved payer per order"
+    "payerFromOrder": "Use saved payer per order",
+    "exportedAt": "Exported to VTP {time}",
+    "exportedHint": "{count} orders were already exported to VTP, so they are not preselected — tick them if you need to export again."
   },
   "Cod": {
     "review": "Review",
@@ -2794,5 +2838,37 @@
     "pageStatus": "Page {page}/{pages} · {total} entries",
     "prevPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "TrackingImport": {
+    "title": "Bulk tracking numbers",
+    "description": "Paste from Excel / the VTP file: one order per line with the order code and the tracking number (separated by tab, comma or space). Up to 200 lines.",
+    "back": "Orders",
+    "text": "Order code and tracking number",
+    "carrier": "Carrier (for newly handed-over orders)",
+    "check": "Check",
+    "apply": "Apply to {count} orders",
+    "confirm": "Hand over to the carrier (issue stock) for {ship} orders and update tracking for {update} orders?",
+    "hint": "Orders being prepared → handed over to the carrier with the tracking number (stock is issued, same as \"Handed to carrier\"). Orders already shipping → tracking number updated only. Check shows a preview; nothing changes yet.",
+    "colLine": "Line",
+    "colCode": "Order code",
+    "colTracking": "Tracking no.",
+    "colAction": "Will do",
+    "action": {
+      "ship": "Hand over + set tracking (issue stock)",
+      "update": "Update tracking (currently {current})",
+      "unchanged": "No change",
+      "not_found": "Order not found",
+      "status": "Order is {status} — tracking cannot be entered"
+    },
+    "parse": "Line {line}: could not read (need exactly two columns: order code, tracking number) — {raw}",
+    "duplicate": "Line {line}: duplicate order code, skipped — {raw}",
+    "tooMany": "More than 200 lines — split and paste again.",
+    "nothing": "No orders to process.",
+    "result": "Processed {done}/{total} orders",
+    "done": {
+      "ship": "handed over + tracking set",
+      "update": "tracking updated"
+    },
+    "link": "Enter tracking numbers"
   }
 }

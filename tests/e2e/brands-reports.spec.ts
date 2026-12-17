@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { login, pickCreateWarehouse } from "./helpers";
 
 // Đợt 3 audit (21/11/2026): khoảng ngày nhanh dùng chung, xuất Excel báo cáo bán hàng, trang Thương hiệu.
 test("báo cáo bán hàng: nút khoảng nhanh đổi kỳ; Xuất Excel tải file .xlsx cùng kỳ", async ({ page }) => {
@@ -39,6 +39,7 @@ test("thương hiệu: đổi tên rồi gộp vào thương hiệu khác", asyn
     await form.getByRole("textbox", { name: "Tên sản phẩm", exact: true }).fill(`Kem ${brand}`);
     await form.getByRole("combobox", { name: "Thương hiệu", exact: true }).fill(brand);
     await form.getByRole("combobox", { name: "Danh mục", exact: true }).selectOption({ index: 1 });
+    await pickCreateWarehouse(form);
     await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
     await expect(page).toHaveURL(/\?created=1$/, { timeout: 15_000 });
   }

@@ -4,7 +4,7 @@ import type { BatchReviewView } from "@/server/catalog/batch-review-text";
 
 /**
  * §6.4 — hai ô ở form xác nhận lượt nhập Excel / áp bảng tính giá: "Gửi duyệt ngay" (bật sẵn) và
- * "Duyệt luôn" (chỉ người có quyền duyệt, tắt sẵn, không tự đăng SP mới). Server kiểm lại quyền.
+ * "Duyệt luôn" (chỉ người có quyền duyệt; P26 16/12/2026: BẬT sẵn — chủ shop vừa đặt vừa duyệt; không tự đăng SP mới). Server kiểm lại quyền.
  */
 export function BatchReviewOptions({ canApprove, compact = false }: { canApprove: boolean; compact?: boolean }) {
   const t = useTranslations("BatchReview");
@@ -22,7 +22,7 @@ export function BatchReviewOptions({ canApprove, compact = false }: { canApprove
       </label>
       {canApprove && (
         <label className="flex items-start gap-2">
-          <input type="checkbox" name="approveNow" className="mt-0.5 size-4 accent-primary" />
+          <input type="checkbox" name="approveNow" defaultChecked className="mt-0.5 size-4 accent-primary" />
           <span>
             {t("approveNow")}
             <span className="block text-xs text-muted-foreground">{compact ? t("approveNowShort") : t("approveNowHint")}</span>

@@ -153,10 +153,13 @@ export async function createOrder(raw: unknown, ctx: CreateOrderContext) {
               commissionRateBp: saleRateSnapshotBp(),
               ...(await uplineSnapshot(tx, affiliate.parentId)),
             }),
-            // Đơn có CTV: chốt mức hoa hồng cố định của từng biến thể (null = dòng tính theo % của đơn).
+            // Chốt mức hoa hồng ở Giá bán của từng biến thể lúc đặt (mọi đơn — gán CTV sau dùng mức này);
+            // đơn có CTV: mức đó thành hoa hồng cố định của dòng (null = dòng tính theo % của đơn).
             items: {
               create: lines.map(({ variantId, sku, name, qty, unitPriceMmk, affiliateCommissionMmk }) => ({
-                variantId, sku, name, qty, unitPriceMmk, commissionPerUnitMmk: commissionPerUnitSnapshot(affiliateCommissionMmk, !!affiliate),
+                variantId, sku, name, qty, unitPriceMmk,
+                priceListCommissionMmk: affiliateCommissionMmk,
+                commissionPerUnitMmk: commissionPerUnitSnapshot(affiliateCommissionMmk, !!affiliate),
               })),
             },
             history: { create: { toStatus: status, userId: ctx.userId, createdAt: now } },
@@ -237,7 +240,7 @@ async function priceLines(tx: Tx, items: { variantId: string; qty: number }[], l
 /** Phần đơn khách được xem (trang đơn storefront). */
 const customerOrderInclude = {
   // Khách không được thấy mức hoa hồng CTV chốt trên dòng đơn.
-  items: { omit: { commissionPerUnitMmk: true } },
+  items: { omit: { commissionPerUnitMmk: true, priceListCommissionMmk: true } },
   paymentProofs: { orderBy: { createdAt: "desc" }, select: { id: true, status: true, createdAt: true } },
   deliveries: { orderBy: { createdAt: "desc" } },
   history: { orderBy: { createdAt: "asc" }, select: { toStatus: true, createdAt: true } },

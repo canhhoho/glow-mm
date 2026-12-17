@@ -14,6 +14,7 @@ import { ORDER_TAB_STATUSES, OrdersTabs, type OrdersTab } from "@/components/adm
 import { AdvancedFilters, Badge, checkboxClass, ClearFilters, DataTable, DateRangeFields, fieldClass, fieldLabelClass, FilterBar, FilterButton, LinkButton, Page, PageHeader, PageNumbers, SearchInput, Td } from "@/components/admin/ui";
 import { fmtDate, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { PhoneLink } from "@/components/admin/phone-link";
 
 const CHANNELS = ["WEB", "FACEBOOK", "VIBER", "PHONE"] as const;
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
@@ -27,15 +28,16 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     channel: str(sp.channel),
     q: str(sp.q),
     overdue: sp.overdue === "1",
+    refund: sp.refund === "1",
     affiliateId: str(sp.affiliate),
     ...optionalRange(sp), locationId: str(sp.locationId), page: pageNumber(sp.page), shippingDays: Number(sp.shippingDays) || undefined,
   };
-  const [t, tc, tcod, result, affiliates, locations] = await Promise.all([getTranslations("Orders"), getTranslations("Common"), getTranslations("Cod"), listOrdersPageAdmin(filter), affiliateOptions(), sellableLocations()]);
+  const [t, tc, tcod, tt, result, affiliates, locations] = await Promise.all([getTranslations("Orders"), getTranslations("Common"), getTranslations("Cod"), getTranslations("TrackingImport"), listOrdersPageAdmin(filter), affiliateOptions(), sellableLocations()]);
   const orders = result.orders;
   const pageHref = (page: number) => { const params = new URLSearchParams(); for (const [key,value] of Object.entries(sp)) { if (key !== "page") for (const v of Array.isArray(value) ? value : value ? [value] : []) params.append(key,v); } params.set("page",String(page)); return `/admin/orders?${params}`; };
   const tabStatus = ORDER_TAB_STATUSES.find((s) => s === filter.status);
   const activeTab: OrdersTab | null = tabStatus ?? (filter.status ? null : "all");
-  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
+  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.refund || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
 
   return (
     <Page>
@@ -45,6 +47,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           <>
           {can(user.role, "orders:reconcile-cod") && <LinkButton href="/admin/orders/cod">{tcod("title")}</LinkButton>}
           {can(user.role, "orders:ship") && <LinkButton href="/admin/orders/export">{t("exportVtp")}</LinkButton>}
+          {can(user.role, "orders:ship") && <LinkButton href="/admin/orders/tracking">{tt("link")}</LinkButton>}
           {can(user.role, "orders:create") && (
             <LinkButton href="/admin/orders/new" variant="primary" icon="new">
               {t("new")}
@@ -78,7 +81,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           </select>
         )}
         {/* 20/11/2026 (audit): lọc phụ thu gọn như danh sách SP; tự mở khi đang dùng. */}
-        <AdvancedFilters label={t("advancedFilters")} open={!!(filter.locationId || filter.shippingDays || filter.paymentMethod || filter.channel || filter.affiliateId || filter.overdue)}>
+        <AdvancedFilters label={t("advancedFilters")} open={!!(filter.locationId || filter.shippingDays || filter.paymentMethod || filter.channel || filter.affiliateId || filter.overdue || filter.refund)}>
           <select name="paymentMethod" defaultValue={filter.paymentMethod ?? ""} aria-label={t("paymentMethod")} className={cn(fieldClass, "w-auto")}>
             <option value="">{t("allPaymentMethods")}</option>
             <option value="COD">{t("method.COD")}</option>
@@ -107,6 +110,10 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
           <label className="flex h-9 items-center gap-1.5 text-sm">
             <input type="checkbox" name="overdue" value="1" defaultChecked={filter.overdue} className={checkboxClass} />
             {t("overdueOnly")}
+          </label>
+          <label className="flex h-9 items-center gap-1.5 text-sm">
+            <input type="checkbox" name="refund" value="1" defaultChecked={filter.refund} className={checkboxClass} />
+            {t("refund.filter")}
           </label>
         </AdvancedFilters>
         <FilterButton>{tc("filter")}</FilterButton>
@@ -140,7 +147,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             </Td>
             <Td label={t("colCustomer")}>
               {o.recipientName}
-              <div className="font-mono text-xs text-muted-foreground">{o.recipientPhone}</div>
+              <div className="text-xs"><PhoneLink phone={o.recipientPhone} /></div>
             </Td>
             <Td label={t("colChannel")}>
               {t(`channel.${o.channel}`)}
@@ -154,6 +161,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
               <div className="flex flex-col items-start gap-1">
                 <span className="text-xs">{t(`method.${o.paymentMethod}`)}</span>
                 <PaymentStatusBadge status={o.paymentStatus} />
+                {o.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
               </div>
             </Td>
             <Td label={t("colTotal")} className="text-right tabular-nums whitespace-nowrap">
@@ -163,6 +171,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
               <div className="flex flex-col items-start gap-1">
                 <OrderStatusBadge status={o.status} />
                 {o.overdue && <Badge tone="danger">{t("overdue")}</Badge>}
+                {o.vtpExportedAt && PREPARING_STATUSES.some((s) => s === o.status) && <Badge>{t("vtpExported")}</Badge>}
               </div>
             </Td>
           </tr>

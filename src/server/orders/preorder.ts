@@ -8,7 +8,7 @@ import { componentNeeds, lockVariants } from "./reservations";
 
 /**
  * QT3 — đặt trước khi hết hàng (docs/ke-hoach-quy-trinh-san-pham.md).
- * - SP bật `preorderEnabled` (mặc định bật), biến thể thường (không phải combo), đang bán + SP đang hiển thị.
+ * - SP bật `preorderEnabled` (P26 16/12/2026: SP mới mặc định TẮT — bật riêng ở trang SP), biến thể thường (không phải combo), đang bán + SP đang hiển thị.
  * - Hạn mức theo biến thể: `Variant.preorderLimit` hoặc cài đặt `preorder.defaultLimit`, trừ tổng SL của các đơn
  *   đang `AWAITING_STOCK`.
  * - Đơn có bất kỳ dòng nào thiếu hàng (và dòng đó đặt trước được) → cả đơn là đơn đặt trước, KHÔNG giữ hàng;

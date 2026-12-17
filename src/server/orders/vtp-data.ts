@@ -31,6 +31,7 @@ export type VtpSourceOrder = {
   id: string; code: string; recipientName: string; recipientPhone: string; recipientPhone2: string | null;
   addressText: string; zoneName: string; stateCode: string | null; districtCode: string | null; townshipCode: string | null;
   paymentMethod: string; paymentStatus: string; subtotalMmk: number; totalMmk: number; note: string | null;
+  vtpExportedAt?: Date | null;
   shippingPayer?: "RECEIVER" | "SENDER";
   items: { sku: string; name: string; qty: number; variant: { weightGrams: number | null } }[];
 };
@@ -48,6 +49,7 @@ export function vtpPreview(order: VtpSourceOrder) {
     chargePayer: order.shippingPayer === "SENDER" ? "Sender" as const : "Receiver" as const,
     codMmk: order.paymentMethod === "COD" && order.paymentStatus !== "PAID" ? order.totalMmk : 0,
     note: [order.recipientPhone2 ? `Phone 2: ${order.recipientPhone2}` : "", order.note ?? ""].filter(Boolean).join("; "),
+    exportedAt: order.vtpExportedAt ?? null,
   };
 }
 

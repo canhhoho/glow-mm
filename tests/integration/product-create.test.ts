@@ -19,7 +19,7 @@ describe("Bước 1: tạo sản phẩm tối giản (QT1a)", () => {
         nameEn: `Lip tint ${f.tag}`,
         brandName: `IT new brand ${f.tag}`,
         categoryId: f.categoryId,
-        stockLocationId: f.mm.id,
+        warehouseId: f.mm.id,
         labels: ["Đỏ", "Hồng"],
         defaultLabel: "Tiêu chuẩn",
       },
@@ -30,8 +30,8 @@ describe("Bước 1: tạo sản phẩm tối giản (QT1a)", () => {
       include: { variants: { orderBy: { sku: "asc" } }, translations: true, brand: true },
     });
     expect(saved.published).toBe(false);
-    // 16/11/2026: kho bán chọn lúc nhập hàng — tạo SP không gán kho (kể cả khi gửi kèm).
-    expect(saved.stockLocationId).toBeNull();
+    // P26 (16/12/2026): kho bán bắt buộc khi tạo SP.
+    expect(saved.stockLocationId).toBe(f.mm.id);
     expect(saved.slug).toBe(`lip-tint-${f.tag.toLowerCase()}`);
     expect(saved.brand.name).toBe(`IT new brand ${f.tag}`);
     expect(saved.variants.map((v) => [v.label, v.priceMmk])).toEqual([["Đỏ", 0], ["Hồng", 0]]);
@@ -48,18 +48,20 @@ describe("Bước 1: tạo sản phẩm tối giản (QT1a)", () => {
 
   it("không nhập phân loại → một loại chuẩn; thiếu tên/thương hiệu bị từ chối", async () => {
     const f = await makeFixture();
-    const p = await createProduct({ nameMy: `ဆပ်ပြာ ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, stockLocationId: f.mm.id, defaultLabel: "Tiêu chuẩn" }, f.userId);
+    const p = await createProduct({ nameMy: `ဆပ်ပြာ ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, warehouseId: f.mm.id, defaultLabel: "Tiêu chuẩn" }, f.userId);
     const variants = await prisma.variant.findMany({ where: { productId: p.id } });
     expect(variants.map((v) => v.label)).toEqual(["Tiêu chuẩn"]);
     await expect(createProduct({ brandId: f.brandId, categoryId: f.categoryId, defaultLabel: "x" }, f.userId)).rejects.toThrow();
     await expect(createProduct({ nameEn: "No brand", categoryId: f.categoryId, defaultLabel: "x" }, f.userId)).rejects.toThrow();
+    // P26: SP thường không chọn kho bán → từ chối.
+    await expect(createProduct({ nameEn: `No wh ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, defaultLabel: "x" }, f.userId)).rejects.toThrow(/Chọn Kho bán/);
   });
 
   it("sao chép: chép nội dung, KHÔNG chép giá; SP nguồn đã nhập kho → bản sao vẫn chưa nhập", async () => {
     const f = await saleFixture([{ lot: "CRT", expiryInDays: 365, qty: 3 }]);
     await prisma.productTranslation.update({ where: { productId_locale: { productId: f.productId, locale: "en" } }, data: { description: "Source description" } });
     const copy = await createProduct(
-      { nameEn: `Copy ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, stockLocationId: f.mm.id, defaultLabel: "Tiêu chuẩn", copyFromId: f.productId },
+      { nameEn: `Copy ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, warehouseId: f.mm.id, defaultLabel: "Tiêu chuẩn", copyFromId: f.productId },
       f.userId,
     );
     const saved = await prisma.product.findUniqueOrThrow({ where: { id: copy.id }, include: { variants: true, translations: true } });
@@ -74,7 +76,7 @@ describe("Bước 1: tạo sản phẩm tối giản (QT1a)", () => {
   it("tạo combo: lấy kho của thành phần; thành phần khác kho nhau bị chặn", async () => {
     const f = await makeFixture();
     const combo = await createProduct(
-      { kind: "combo", nameEn: `Set ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, stockLocationId: f.mm.id, defaultLabel: "Tiêu chuẩn", components: [{ componentId: f.variantId, qty: 2 }] },
+      { kind: "combo", nameEn: `Set ${f.tag}`, brandId: f.brandId, categoryId: f.categoryId, defaultLabel: "Tiêu chuẩn", components: [{ componentId: f.variantId, qty: 2 }] },
       f.userId,
     );
     const v = await prisma.variant.findFirstOrThrow({ where: { productId: combo.id }, include: { bundleItems: true } });

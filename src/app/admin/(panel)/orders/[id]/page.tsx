@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Printer } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePagePermission } from "@/server/auth/session";
 import { can } from "@/server/auth/roles";
 import { isPhoneEmail } from "@/server/auth/customer-policy";
@@ -17,7 +17,10 @@ import { fmtDateTime, fmtDay, fmtInt } from "@/lib/format";
 import { isSafeInternalPath } from "@/lib/safe-path";
 import { vtpPreview } from "@/server/orders/vtp-data";
 import { VtpSingleInfo } from "@/components/admin/vtp-single-info";
-import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderReturnSection } from "@/components/admin/order-detail";
+import { PhoneLink } from "@/components/admin/phone-link";
+import { OrderAffiliateSection, OrderCodSection, OrderItemsSection, OrderRecipientSection, OrderRefundSection, OrderReturnSection } from "@/components/admin/order-detail";
+import { RECIPIENT_EDITABLE } from "@/server/orders/recipient";
+import { loadAddressCatalog } from "@/server/locations/locations";
 
 export default async function OrderPage({ params, searchParams }: PageProps<"/admin/orders/[id]">) {
   const user = await requirePagePermission("orders:view");
@@ -32,6 +35,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
     canAssign ? affiliateOptions() : [],
   ]);
   if (!order) notFound();
+  const canEditRecipient = RECIPIENT_EDITABLE.includes(order.status) && can(user.role, "orders:create");
+  const catalog = canEditRecipient ? await loadAddressCatalog(await getLocale()) : null;
 
   // "returned" chỉ qua form Trả hàng (kèm phiếu nhập hàng trả vào Chờ kiểm tra).
   const transitions = availableTransitions(order).filter(
@@ -80,6 +85,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
         {order.preorder && <Badge tone="warning">{t("preorderTag")}</Badge>}
         <PaymentStatusBadge status={order.paymentStatus} />
         {order.overdue && <Badge tone="danger">{t("overdue")}</Badge>}
+        {order.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
+        {order.vtpExportedAt && <Badge>{`${t("vtpExported")} · ${fmtDateTime(order.vtpExportedAt)}`}</Badge>}
       </div>
       {/* Hành động tiếp theo hợp lệ (chuyển trạng thái) nằm ngay dưới trạng thái, trước các khối thông tin. */}
       {/* Đơn hoàn tất chỉ còn trả hàng → không hiện "Không còn thao tác nào" ngay trên form Trả hàng. */}
@@ -89,6 +96,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           {order.status === "PENDING" && <p className="text-sm text-muted-foreground">{t(`confirmHint.${order.paymentMethod}`)}</p>}
           {transitions.includes("confirmPrepayment") && <p className="text-sm text-muted-foreground">{t("prepayHint")}</p>}
           {order.status === "SHIPPING" && order.paymentMethod === "COD" && <p className="text-sm text-muted-foreground">{t("codCompleteHint")}</p>}
+          {transitions.includes("cancel") && order.paymentStatus === "PAID" && <p className="text-sm text-warning" data-testid="cancel-refund-hint">{t("refund.cancelHint")}</p>}
           {transitions.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noActions")}</p>
           ) : (
@@ -108,6 +116,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           )}
         </Section>
       )}
+
+      <OrderRefundSection order={order} canRecord={can(user.role, "orders:confirm-payment")} />
 
       {order.pick && (
         <Section title={t("bulk.pickTitle")} testId="order-pick" actions={!order.pick.consumedAt && <LinkButton href={`/admin/orders/pick-list?ids=${order.id}`}>{t("bulk.pickTitle")}</LinkButton>}>
@@ -132,9 +142,9 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           <dt className="text-muted-foreground">{t("recipient")}</dt>
           <dd>{order.recipientName}</dd>
           <dt className="text-muted-foreground">{t("phone")}</dt>
-          <dd className="font-mono">
-            {order.recipientPhone}
-            {order.recipientPhone2 && <span data-testid="order-phone2"> · {order.recipientPhone2}</span>}
+          <dd>
+            <PhoneLink phone={order.recipientPhone} testId="order-phone" />
+            {order.recipientPhone2 && <span data-testid="order-phone2"> · <PhoneLink phone={order.recipientPhone2} /></span>}
           </dd>
           <dt className="text-muted-foreground">{t("address")}</dt>
           <dd>{order.addressText}</dd>
@@ -184,6 +194,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/ad
           )}
         </dl>
       </Section>
+
+      {catalog && <OrderRecipientSection order={order} catalog={catalog} />}
 
       {/* 20/11/2026 (audit): Hàng + tổng tiền ngay sau khách / địa chỉ — thông tin lõi khi xác nhận / soạn đơn; phí ship, CTV xếp sau. */}
       <OrderItemsSection order={order} />

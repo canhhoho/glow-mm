@@ -287,3 +287,20 @@ export async function pickAddressAdmin(scope: Page | Locator, path = { state: "Y
   await scope.getByLabel("Huyện").selectOption({ label: path.district });
   await scope.getByLabel("Thị trấn").selectOption({ label: path.township });
 }
+
+/** P26 (16/12/2026): form tạo SP bắt buộc Kho bán — chọn kho theo mã (mặc định THAM). */
+export async function pickCreateWarehouse(form: Locator, code = "THAM") {
+  const select = form.getByTestId("create-stock").getByRole("combobox", { name: "Kho bán", exact: true });
+  await select.selectOption((await select.locator("option", { hasText: `(${code})` }).getAttribute("value"))!);
+}
+
+/** Dựng SP "chưa có kho bán" (như SP nhập Excel không có cột Kho) — form tạo SP không còn cho bỏ trống kho. Chỉ DB test. */
+export async function clearProductWarehouse(productId: string) {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query(`UPDATE "Product" SET "stockLocationId" = NULL WHERE id = $1`, [productId]);
+  } finally {
+    await client.end();
+  }
+}

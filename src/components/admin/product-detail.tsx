@@ -15,6 +15,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { ProductImageUpload } from "@/components/admin/product-images";
 import { ExpiryTag } from "@/components/admin/stock-parts";
+import { FEATURES } from "@/lib/features";
 import { Badge, DataTable, EmptyState, fieldClass, fieldLabelClass, Section, Td } from "@/components/admin/ui";
 
 /**
@@ -173,7 +174,7 @@ export async function ProductStockTable({ stock, stockNow }: { stock: NonNullabl
   const ti = await getTranslations("Inventory");
   return (
     stock.rows.some((r) => r.cols || r.reserved > 0) ? (
-  <DataTable dense numeric={[1, 2, 3]} head={[ti("colSku"), ti("colPhysical"), ti("colReserved"), ti("colAvailable"), ti("colEarliest")]}>
+  <DataTable dense numeric={[1, 2, 3]} head={[ti("colSku"), ti("colPhysical"), ti("colReserved"), ti("colAvailable"), ...(FEATURES.expiry ? [ti("colEarliest")] : [])]}>
     {stock.rows.map((r) => (
       <tr key={r.variantId} data-testid="product-stock-row">
         <Td>
@@ -182,9 +183,11 @@ export async function ProductStockTable({ stock, stockNow }: { stock: NonNullabl
         <Td className="text-right tabular-nums">{r.cols ? fmtInt(r.cols.vn + r.cols.inbound + r.cols.mm + r.cols.tester) : "—"}</Td>
         <Td className="text-right tabular-nums text-muted-foreground">{fmtInt(r.reserved)}</Td>
         <Td className={cn("text-right font-medium tabular-nums", r.available === 0 && "text-destructive")}>{fmtInt(r.available)}</Td>
-        <Td>
-          {r.cols?.earliest ? <ExpiryTag date={r.cols.earliest.expiryDate} now={stockNow} t={ti} th={stock.thresholds} /> : <span className="text-muted-foreground">—</span>}
-        </Td>
+        {FEATURES.expiry && (
+          <Td>
+            {r.cols?.earliest ? <ExpiryTag date={r.cols.earliest.expiryDate} now={stockNow} t={ti} th={stock.thresholds} /> : <span className="text-muted-foreground">—</span>}
+          </Td>
+        )}
       </tr>
     ))}
   </DataTable>

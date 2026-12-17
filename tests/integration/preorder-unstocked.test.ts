@@ -6,6 +6,7 @@ import { saveProduct, setProductsPublished } from "@/server/catalog/products";
 import { createDocument, postDocument } from "@/server/inventory/documents";
 import { createOrder } from "@/server/orders/orders";
 import { preorderCapacity, preorderQueue } from "@/server/orders/preorder";
+import { saveProductPreorder } from "@/server/catalog/product-preorder";
 import { isoDay, makeFixture, markApproved, unpublishTestProducts } from "./fixtures";
 
 afterAll(unpublishTestProducts);
@@ -36,9 +37,11 @@ describe("SP chưa nhập hàng → đăng bán đặt trước", () => {
     await saveProduct({ ...base, id: p.id, variants: [{ id: v.id, label: "x", sku: v.sku, priceMmk: 25_000 }] }, f.userId);
     expect(await codes()).toEqual([]);
 
-    // 4) Duyệt + bật hiển thị.
+    // 4) Duyệt + bật hiển thị. P26: SP mới mặc định tắt đặt trước → chưa nhận; bật riêng SP này (tab Tồn & nhập hàng).
     await markApproved(p.id);
     expect(await setProductsPublished({ ids: [p.id], published: true }, f.userId)).toMatchObject({ changed: 1, blocked: [] });
+    expect((await preorderCapacity(prisma, [v.id])).get(v.id) ?? 0).toBe(0);
+    await saveProductPreorder({ productId: p.id, enabled: true, limits: [] }, f.userId);
     expect((await preorderCapacity(prisma, [v.id])).get(v.id)).toBeGreaterThan(0); // web hiện "Pre-order"
 
     // 5) Khách đặt trên web → đơn chờ hàng về, không giữ hàng.

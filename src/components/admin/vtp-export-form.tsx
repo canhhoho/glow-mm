@@ -1,18 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { checkboxClass, DataTable, fieldClass, fieldLabelClass, Notice, Td } from "@/components/admin/ui";
-import { fmtInt } from "@/lib/format";
+import { Badge, checkboxClass, DataTable, fieldClass, fieldLabelClass, Notice, Td } from "@/components/admin/ui";
+import { fmtDateTime, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { VtpAddress, VtpPreview } from "@/server/orders/vtp-data";
 
 export function VtpExportForm({ orders, addresses, services, pickupTimes }: { orders: VtpPreview[]; addresses: VtpAddress[]; services: string[]; pickupTimes: string[] }) {
   const t = useTranslations("VtpExport");
-  const [selected, setSelected] = useState(new Set(orders.map((o) => o.id)));
+  const router = useRouter();
+  // P26 Đợt 2: chỉ chọn sẵn đơn chưa xuất file VTP (tránh vận đơn trùng); đơn đã xuất vẫn tick tay được.
+  const [selected, setSelected] = useState(new Set(orders.filter((o) => !o.exportedAt).map((o) => o.id)));
+  const exportedCount = orders.filter((o) => o.exportedAt).length;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -31,6 +35,9 @@ export function VtpExportForm({ orders, addresses, services, pickupTimes }: { or
         a.download = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "VTP-orders.xlsx";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        // Server đã đánh dấu các đơn vừa xuất → tải lại để hiện nhãn "Đã xuất", bỏ chọn.
+        setSelected(new Set());
+        router.refresh();
       } catch (e) { setError(e instanceof Error ? e.message : t("failed")); }
       finally { setBusy(false); }
     }}>
@@ -40,6 +47,7 @@ export function VtpExportForm({ orders, addresses, services, pickupTimes }: { or
         <label className={fieldLabelClass}><span className="text-muted-foreground">{t("pickup")}</span><select name="pickupTime" className={fieldClass} defaultValue=""><option value="">{t("noPickup")}</option>{pickupTimes.map((p) => <option key={p}>{p}</option>)}</select></label>
       </div>
       <p className="text-sm text-muted-foreground">{t("reviewHint")}</p>
+      {exportedCount > 0 && <Notice tone="warning">{t("exportedHint", { count: exportedCount })}</Notice>}
       <DataTable
         tableClassName="min-w-[1050px]"
         numeric={[4]}
@@ -52,7 +60,7 @@ export function VtpExportForm({ orders, addresses, services, pickupTimes }: { or
             const enabled = selected.has(order.id);
             return <tr key={order.id}>
               <Td><input aria-label={`${t("select")} ${order.code}`} type="checkbox" className={checkboxClass} checked={enabled} onChange={() => setSelected((current) => { const next = new Set(current); if (next.has(order.id)) next.delete(order.id); else next.add(order.id); return next; })} /></Td>
-              <Td className="w-60"><div className="space-y-1"><Link className="font-mono text-primary underline" href={`/admin/orders/${order.id}`}>{order.code}</Link><input name={`name:${order.id}`} aria-label={`${t("recipient")} ${order.code}`} defaultValue={order.recipientName} required={enabled} disabled={!enabled || busy} className={fieldClass} /><p className="font-mono text-xs">{order.phone}</p><p className="max-w-60 text-xs text-muted-foreground">{order.goods}</p></div></Td>
+              <Td className="w-60"><div className="space-y-1"><Link className="font-mono text-primary underline" href={`/admin/orders/${order.id}`}>{order.code}</Link>{order.exportedAt && <div><Badge tone="neutral">{t("exportedAt", { time: fmtDateTime(order.exportedAt) })}</Badge></div>}<input name={`name:${order.id}`} aria-label={`${t("recipient")} ${order.code}`} defaultValue={order.recipientName} required={enabled} disabled={!enabled || busy} className={fieldClass} /><p className="font-mono text-xs">{order.phone}</p><p className="max-w-60 text-xs text-muted-foreground">{order.goods}</p></div></Td>
               <Td className="max-w-sm"><div className="space-y-2"><p>{order.addressText}</p>{order.address ? <><p className="text-xs text-muted-foreground">{order.address.label}</p><input type="hidden" name={`address:${order.id}`} value={order.address.key} /></> : <><p className="text-xs text-warning">{t("addressMissing")} {order.zoneName}</p><select className={fieldClass} name={`address:${order.id}`} required={enabled} disabled={!enabled || busy} defaultValue=""><option value="" disabled>{t("chooseAddress")}</option>{addresses.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}</select></>}</div></Td>
               <Td className="w-40"><input className={fieldClass} name={`weight:${order.id}`} aria-label={`${t("weight")} ${order.code}`} type="number" min={1} max={2147483647} step={1} defaultValue={order.weightGrams ?? ""} required={enabled} disabled={!enabled || busy} />{order.missingWeights.length > 0 && <p className="mt-1 text-xs text-warning">{t("weightMissing")}: {order.missingWeights.join(", ")}</p>}</Td>
               <Td numeric className="whitespace-nowrap">{fmtInt(order.codMmk)}<p className="text-xs text-muted-foreground">{order.chargePayer === "Sender" ? t("senderPays") : t("receiverPays")}</p></Td>

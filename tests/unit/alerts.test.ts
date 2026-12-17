@@ -15,6 +15,7 @@ const v = (over: Partial<VariantStock>): VariantStock => ({
   available: 10,
   otherQty: 0,
   soldUnits: 0,
+  plannedQty: 0,
   ...over,
 });
 
@@ -42,6 +43,12 @@ describe("Gợi ý đặt hàng", () => {
     const r = reorderSuggestion(v({ soldUnits: 60, safetyStock: 5, available: 10, otherQty: 50 }), p);
     expect(r).toMatchObject({ dailySales: 1, need: 56, suggestQty: 46, coverDaysLeft: 10 });
     expect(reorderSuggestion(v({ soldUnits: 60, safetyStock: 5, available: 10, otherQty: 0 }), p).suggestQty).toBe(46);
+  });
+
+  it("trừ SL đang đặt (dự kiến nhập) để không đặt lặp; không đổi số ngày còn bán", () => {
+    // nhu cầu 56, khả dụng 10, đang đặt 30 → đặt thêm 16; đang đặt nhiều hơn nhu cầu → 0
+    expect(reorderSuggestion(v({ soldUnits: 60, safetyStock: 5, available: 10, plannedQty: 30 }), p)).toMatchObject({ need: 56, suggestQty: 16, coverDaysLeft: 10 });
+    expect(reorderSuggestion(v({ soldUnits: 60, safetyStock: 5, available: 10, plannedQty: 100 }), p).suggestQty).toBe(0);
   });
 
   it("không bán → chỉ bù tồn an toàn; đủ hàng → không đề xuất", () => {

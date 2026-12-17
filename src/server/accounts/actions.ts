@@ -25,7 +25,7 @@ import type { StoreActionState } from "@/server/cart/actions";
 import { AccountError, createAddress, deleteAddress, setDefaultAddress, updateAddress, updateProfile } from "./accounts";
 import { CustomerAccountError, deleteCustomerAccount, resetCustomerPassword, setCustomerActive, updateCustomerAccount } from "./admin";
 import { consumePhoneLoginLimit, MIN_CUSTOMER_PASSWORD, PhoneAccountError, registerPhoneCustomer } from "./phone";
-import { decidePasswordReset, PasswordResetError, requestPasswordReset } from "./password-reset";
+import { decidePasswordReset, PasswordResetError } from "./password-reset";
 
 /** Server Action khu tài khoản khách (P14b) + đăng ký/đăng nhập bằng SĐT (P17). `requireCustomer` → userId lấy từ phiên. */
 
@@ -93,22 +93,6 @@ export async function phoneRegisterAction(_prev: StoreActionState, formData: For
     return { error: phoneErrorKey(e) };
   }
   nextRedirect(safeNextPath(formData.get("next"), `${prefix}/account`));
-}
-
-/**
- * Khách quên mật khẩu (tài khoản SĐT): gửi yêu cầu kèm mật khẩu mới, chờ admin xác nhận. Thành công luôn `{ ok: true }`
- * dù SĐT có tài khoản hay không (không dò được SĐT đã đăng ký); lỗi định dạng / quá nhiều lần → khoá `Auth.err.*`.
- */
-export async function requestPasswordResetAction(_prev: StoreActionState, formData: FormData): Promise<StoreActionState> {
-  try {
-    await requestPasswordReset(
-      { phone: formData.get("phone"), password: formData.get("password"), confirmPassword: formData.get("confirmPassword") },
-      { ip: clientIp(await headers()) },
-    );
-  } catch (e) {
-    return { error: phoneErrorKey(e) };
-  }
-  return { ok: true };
 }
 
 function localeOf(fd: FormData): StoreLocale {

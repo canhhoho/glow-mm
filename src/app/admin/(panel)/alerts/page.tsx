@@ -56,12 +56,12 @@ export default async function AlertsPage({ searchParams }: PageProps<"/admin/ale
     <Page>
       <PageHeader
         title={t("title")}
-        description={t("note", {
-          block: settings.blockDays,
-          warn: settings.warnDays,
-          window: settings.salesWindowDays,
-          cover: settings.coverDays,
-        })}
+        description={
+          // Hạn dùng tắt (`FEATURES.expiry`): không nhắc ngưỡng ngừng bán / cảnh báo hạn.
+          FEATURES.expiry
+            ? t("note", { block: settings.blockDays, warn: settings.warnDays, window: settings.salesWindowDays, cover: settings.coverDays })
+            : t("noteNoExpiry", { window: settings.salesWindowDays, cover: settings.coverDays })
+        }
       />
       <TabNav
         label={t("title")}
@@ -121,11 +121,12 @@ export default async function AlertsPage({ searchParams }: PageProps<"/admin/ale
           <DataTable
             stack
             empty={t("empty")}
-            numeric={[1, 2, 3, 4, 5, 6]}
+            numeric={[1, 2, 3, 4, 5, 6, 7]}
             head={[
               t("product"),
               t("dailySales"),
               t("available"),
+              t("planned"),
               t("other"),
               t("coverDays"),
               t("leadTime"),
@@ -137,6 +138,7 @@ export default async function AlertsPage({ searchParams }: PageProps<"/admin/ale
                 <Td>{product(r.sku, r.name)}</Td>
                 <Td label={t("dailySales")} numeric>{r.dailySales}</Td>
                 <Td label={t("available")} numeric>{fmtInt(r.available)}</Td>
+                <Td label={t("planned")} numeric>{r.plannedQty > 0 ? fmtInt(r.plannedQty) : "—"}</Td>
                 <Td label={t("other")} numeric className="text-muted-foreground">{r.otherQty > 0 ? fmtInt(r.otherQty) : "—"}</Td>
                 <Td label={t("coverDays")} numeric>{r.coverDaysLeft ?? "—"}</Td>
                 <Td label={t("leadTime")} numeric>{r.leadTimeDays}</Td>

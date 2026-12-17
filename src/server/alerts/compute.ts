@@ -53,6 +53,11 @@ export type VariantStock = {
   otherQty: number;
   /** Số đã bán (đã xuất cho đơn, trừ hàng trả) trong cửa sổ tính tốc độ. */
   soldUnits: number;
+  /**
+   * SL dự kiến nhập (`Variant.plannedReceiveQty`, hàng đã đặt chưa về — về 0 khi ghi sổ phiếu nhập). P26 (16/12/2026):
+   * trừ vào gợi ý đặt để không đặt lặp; không cộng vào "còn bán được" / tồn thấp vì chưa bán được.
+   */
+  plannedQty: number;
 };
 
 export type ReorderParams = { salesWindowDays: number; coverDays: number };
@@ -79,7 +84,7 @@ export function reorderSuggestion(v: VariantStock, p: ReorderParams): ReorderSug
     dailySales: Math.round(dailySales * 100) / 100,
     coverDaysLeft: dailySales > 0 ? Math.floor(pipeline / dailySales) : null,
     need,
-    suggestQty: Math.max(0, need - pipeline),
+    suggestQty: Math.max(0, need - pipeline - Math.max(0, v.plannedQty)),
   };
 }
 

@@ -110,10 +110,13 @@ export async function manualPricingView(f: { variantIds?: string[]; productId?: 
   const groups = new Map<string, ManualGroup>();
   // SP chưa có kho bán (chưa nhập hàng): chưa có cách tính giá (VND hay MMK) → liệt kê riêng, không đặt giá.
   const unplaced: string[] = [];
+  /** SP chưa có kho (theo SP, không lặp) — link sang tab Tồn & nhập hàng để gán kho (P26). */
+  const unplacedProducts = new Map<string, string[]>();
   for (const v of variants) {
     const loc = v.product.stockLocation;
     if (!loc) {
       unplaced.push(v.sku);
+      unplacedProducts.set(v.productId, [...(unplacedProducts.get(v.productId) ?? []), v.sku]);
       continue;
     }
     const g = groups.get(loc.id) ?? { location: { id: loc.id, code: loc.code, name: loc.name, pricingMode: loc.pricingMode ?? "VN_IMPORT" }, rows: [] };
@@ -166,5 +169,5 @@ export async function manualPricingView(f: { variantIds?: string[]; productId?: 
       effectiveAt: r.effectiveAt.toISOString(),
       current: r.id === current?.id,
     }));
-  return { groups: [...groups.values()], unplaced, rates: rateRows, currentRateId: current?.id ?? null, roundTo, truncated: variants.length >= MAX_ROWS };
+  return { groups: [...groups.values()], unplaced, unplacedProducts: [...unplacedProducts].map(([id, skus]) => ({ id, skus })), rates: rateRows, currentRateId: current?.id ?? null, roundTo, truncated: variants.length >= MAX_ROWS };
 }

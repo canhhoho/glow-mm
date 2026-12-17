@@ -309,8 +309,8 @@ model Product {
   /// Lần đầu đăng bán — phân biệt "đã ẩn" với "chưa từng bán"; khoá slug sau lần đăng đầu.
   firstPublishedAt DateTime?
   changeRequest    ProductChangeRequest?
-  /// QT3: hết hàng thì nhận đặt trước (mặc định bật; tắt riêng SP không muốn nhận).
-  preorderEnabled  Boolean               @default(true)
+  /// QT3: hết hàng thì nhận đặt trước. P26 (16/12/2026): mặc định TẮT — bật riêng SP chắc chắn có hàng về.
+  preorderEnabled  Boolean               @default(false)
   createdAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
   translations     ProductTranslation[]
@@ -749,6 +749,10 @@ model StockDocument {
   estimatedShipMmkPerKg Int?
   /// Chống tạo trùng khi gửi lại cùng một form (mỗi lần mở form một khoá).
   idempotencyKey        String?             @unique
+  /// P26 (16/12/2026): phiếu ĐẢO (loại ADJUST, SL âm) của một phiếu nhập đã ghi sổ — mỗi phiếu nhập đảo tối đa một lần.
+  reversalOfId          String?             @unique
+  reversalOf            StockDocument?      @relation("DocReversal", fields: [reversalOfId], references: [id], onDelete: Restrict)
+  reversedBy            StockDocument?      @relation("DocReversal")
   /// Ai tạo phiếu (P25 gói A): STAFF = nhân viên / hệ thống; AGENT = trợ lý AI qua cổng /api/agent (luôn là nháp).
   source                DocSource           @default(STAFF)
   createdById           String
@@ -1043,6 +1047,12 @@ model Order {
   codRemittanceRef  String?
   codAdjustmentMmk  Int?
   codSettlementNote String?
+  /// P26 Đợt 2: hoàn tiền cho khách (đơn chuyển khoản đã thu rồi huỷ / trả hết hàng) — ghi nhận tay ở trang đơn.
+  refundedAt        DateTime?
+  refundedMmk       Int?
+  refundNote        String?
+  /// P26 Đợt 2: lần cuối đơn được xuất vào file VTP (trang Xuất VTP chỉ chọn sẵn đơn chưa xuất).
+  vtpExportedAt     DateTime?
   /// Thời điểm chuyển sang COMPLETED — mốc tính hạn giữ hoa hồng CTV.
   completedAt       DateTime?
   createdById       String?
@@ -1223,6 +1233,9 @@ model OrderItem {
   returnedQty          Int               @default(0)
   /// Hoa hồng CTV cố định (MMK/cái) chốt lúc gắn CTV cho đơn; null = dòng tính theo % hoa hồng của đơn.
   commissionPerUnitMmk Int?
+  /// Mức hoa hồng ở Giá bán (MMK/cái) của biến thể LÚC ĐẶT, chốt cho mọi đơn kể cả chưa có CTV (P26 Đợt 2).
+  /// Gán/đổi CTV sau dùng mức này, không dùng mức hiện tại. Null = SP không đặt hoa hồng.
+  priceListCommissionMmk Int?
   allocations          OrderAllocation[]
   pickLines            OrderPickLine[]
 

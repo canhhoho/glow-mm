@@ -35,7 +35,7 @@ test("danh sách: sửa giá trực tiếp, chọn kho và không cần bước 
   await expect(page.getByRole("link", { name: "Tự động", exact: true })).toHaveCount(0);
   await expect(page.getByTestId("manual-formula")).toHaveCount(0);
   await page.getByTestId("manual-row").getByRole("button", { name: "Sửa giá" }).click();
-  await expect(page.getByRole("spinbutton", { name: /^Lãi/ })).toBeEditable();
+  await expect(page.getByTestId("manual-row").getByRole("spinbutton", { name: /^Lãi/ })).toBeEditable();
   await page.goto("/admin/selling-prices?mode=auto");
   await expect(page).toHaveURL(/\/admin\/selling-prices\?mode=manual/);
 });

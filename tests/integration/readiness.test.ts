@@ -43,9 +43,8 @@ describe("Sẵn sàng mở bán (D2)", () => {
     expect(await prisma.auditLog.count({ where: { entityId: draft.id, action: "product.publish" } })).toBe(1);
     const r = (await loadReadiness(prisma, [draft.id])).get(draft.id)!;
     expect(r.errors).toEqual([]);
-    // QT3: SP mới mặc định nhận đặt trước → hết hàng không còn là cảnh báo.
-    expect(r.warnings.map((w) => w.code)).toEqual(expect.arrayContaining(["NO_IMAGE"]));
-    expect(r.warnings.map((w) => w.code)).not.toContain("OUT_OF_STOCK");
+    // P26 (16/12/2026): SP mới mặc định TẮT đặt trước → hết hàng là cảnh báo (không chặn mở bán).
+    expect(r.warnings.map((w) => w.code)).toEqual(expect.arrayContaining(["NO_IMAGE", "OUT_OF_STOCK"]));
   });
 
   it("P0-H1: form cũ (published=true) không bật lại SP đã bị ẩn ở nơi khác", async () => {

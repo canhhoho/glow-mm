@@ -22,6 +22,8 @@ const opts = { now: NOW, holdDays: 7 };
 const order = (o: Partial<CommissionOrder> = {}): CommissionOrder => ({
   status: "COMPLETED",
   completedAt: daysAgo(10),
+  paymentMethod: "BANK_TRANSFER",
+  codRemittedAt: null,
   commissionRateBp: 1000,
   items: [{ qty: 2, returnedQty: 0, unitPriceMmk: 15_000 }],
   paidMmk: 0,
@@ -48,6 +50,17 @@ describe("Hoa hồng CTV", () => {
     expect(orderCommission(order({ completedAt: daysAgo(7) }), opts).state).toBe("payable");
     const c = orderCommission(order({ completedAt: daysAgo(6) }), opts);
     expect(c).toMatchObject({ state: "pending", commissionMmk: 3000, dueMmk: 0 });
+  });
+
+  it("Q4: đơn COD hoàn tất chỉ đến hạn khi đã đối soát tiền COD (và qua hạn giữ); chuyển khoản như cũ", () => {
+    expect(orderCommission(order({ paymentMethod: "COD" }), opts)).toMatchObject({ state: "pending", dueMmk: 0, commissionMmk: 3000 });
+    expect(orderCommission(order({ paymentMethod: "COD", codRemittedAt: daysAgo(1) }), opts)).toMatchObject({ state: "payable", dueMmk: 3000 });
+    // Đã đối soát nhưng chưa qua hạn giữ → vẫn chờ.
+    expect(orderCommission(order({ paymentMethod: "COD", completedAt: daysAgo(2), codRemittedAt: daysAgo(1) }), opts).state).toBe("pending");
+    expect(orderCommission(order({ paymentMethod: "BANK_TRANSFER" }), opts).state).toBe("payable");
+    // Trả hàng sau khi đã chi: phần thu hồi không chờ đối soát COD.
+    const back = order({ paymentMethod: "COD", status: "RETURNED", items: [{ qty: 2, returnedQty: 2, unitPriceMmk: 15_000 }], paidMmk: 3000 });
+    expect(orderCommission(back, opts)).toMatchObject({ state: "payable", dueMmk: -3000 });
   });
 
   it("đơn đang xử lý: hoa hồng dự kiến, chưa đến hạn", () => {
@@ -109,6 +122,8 @@ describe("Hoa hồng hai tầng (P11)", () => {
       {
         status: "COMPLETED",
         completedAt: daysAgo(10),
+        paymentMethod: "BANK_TRANSFER",
+        codRemittedAt: null,
         commissionRateBp: 1000,
         uplineRateBp: 200,
         items: [{ qty: 2, returnedQty: 0, unitPriceMmk: 15_000 }],

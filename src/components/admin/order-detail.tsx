@@ -1,7 +1,9 @@
 import { RotateCcw } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { getOrderAdmin, quarantineLocations } from "@/server/orders/admin-queries";
-import { returnItemsAction } from "@/server/orders/actions";
+import { recordRefundAction, returnItemsAction, updateOrderRecipientAction } from "@/server/orders/actions";
+import type { AddressCatalog } from "@/server/locations/locations";
+import { AddressPicker } from "@/components/address-picker";
 import { assignOrderAffiliateAction, setOrderCommissionRatesAction } from "@/server/affiliates/actions";
 import type { affiliateOptions } from "@/server/affiliates/affiliates";
 import { bpToPercent, hasFixedCommission, splitCommissions } from "@/server/affiliates/commission";
@@ -9,7 +11,7 @@ import { getNumberSetting } from "@/server/settings";
 import { CommissionBadge } from "@/components/admin/affiliate-parts";
 import { ActionForm } from "@/components/admin/action-form";
 import { CodSettlement } from "@/components/admin/cod-settlement";
-import { checkboxClass, DataTable, fieldClass, fieldLabelClass, fieldLabelSmClass, Section, Td } from "@/components/admin/ui";
+import { checkboxClass, DataTable, fieldClass, fieldLabelClass, fieldLabelSmClass, Notice, Section, Td } from "@/components/admin/ui";
 import { fmtDateTime, fmtDay, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +33,88 @@ export async function OrderCodSection({ order, canReconcile }: { order: Order; c
   {order.codRemittedAt && (order.status === "RETURNED" || order.paymentStatus === "REFUNDED" || order.items.some((i) => i.returnedQty > 0)) && <p className="text-sm text-muted-foreground">{tc("exception")}</p>}
   {canReconcile && order.codCollectedAt && !order.codRemittedAt && ((order.status === "COMPLETED" || order.status === "RETURNED") ? <CodSettlement orderId={order.id} total={order.totalMmk} exception={order.status !== "COMPLETED" || order.paymentStatus !== "PAID" || order.items.some((i) => i.returnedQty > 0)} /> : <p className="text-sm text-muted-foreground">{tc("exception")}</p>)}
 </Section>
+  );
+}
+
+/**
+ * P26 Đợt 2 — hoàn tiền: đơn chuyển khoản đã thu rồi huỷ / trả hết hàng → nhắc + form ghi nhận (`recordRefundAction`);
+ * đã ghi nhận → hiện số tiền / thời điểm / ghi chú. Không có gì để hiện → không render.
+ */
+export async function OrderRefundSection({ order, canRecord }: { order: Order; canRecord: boolean }) {
+  if (!order.refundDue && !order.refundedAt) return null;
+  const t = await getTranslations("Orders");
+  return (
+    <Section title={t("refund.title")} testId="order-refund">
+      {order.refundedAt ? (
+        <p className="text-sm">{t("refund.done", { amount: fmtInt(order.refundedMmk), time: fmtDateTime(order.refundedAt), note: order.refundNote ?? "" })}</p>
+      ) : (
+        <>
+          <Notice tone="warning">{t("refund.due")}</Notice>
+          {canRecord && (
+            <ActionForm action={recordRefundAction} submitLabel={t("refund.submit")} okText={t("refund.saved")} confirm={t("refund.confirm")} className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="orderId" value={order.id} />
+              <label className={fieldLabelClass}>
+                <span className="text-muted-foreground">{t("refund.amount")}</span>
+                <input name="amountMmk" type="number" min={1} max={order.totalMmk} step={1} required defaultValue={order.totalMmk} className={cn(fieldClass, "w-40")} />
+              </label>
+              <label className={fieldLabelClass}>
+                <span className="text-muted-foreground">{t("refund.note")}</span>
+                <input name="note" required maxLength={500} className={cn(fieldClass, "w-72")} />
+              </label>
+            </ActionForm>
+          )}
+        </>
+      )}
+    </Section>
+  );
+}
+
+/** P26 Đợt 2 — sửa thông tin giao nhận trước khi bàn giao (`updateOrderRecipientAction`, cùng ô kiểm với tạo đơn). */
+export async function OrderRecipientSection({ order, catalog }: { order: Order; catalog: AddressCatalog }) {
+  const t = await getTranslations("Orders");
+  return (
+    <Section title={t("recipientEdit.title")} collapsible testId="order-recipient-edit">
+      <p className="text-xs text-muted-foreground">{t("recipientEdit.hint")}</p>
+      <ActionForm action={updateOrderRecipientAction} submitLabel={t("recipientEdit.submit")} okText={t("recipientEdit.saved")} className="grid gap-3 sm:grid-cols-2">
+        <input type="hidden" name="orderId" value={order.id} />
+        <label className={fieldLabelClass}>
+          <span className="text-muted-foreground">{t("recipientEdit.name")}</span>
+          <input name="name" required maxLength={100} defaultValue={order.recipientName} className={fieldClass} />
+        </label>
+        <label className={fieldLabelClass}>
+          <span className="text-muted-foreground">{t("phone")}</span>
+          <input name="phone" type="tel" inputMode="tel" required defaultValue={order.recipientPhone} className={fieldClass} />
+        </label>
+        <label className={fieldLabelClass}>
+          <span className="text-muted-foreground">{t("phone2")}</span>
+          <input name="phone2" type="tel" inputMode="tel" defaultValue={order.recipientPhone2 ?? ""} className={fieldClass} />
+        </label>
+        <AddressPicker
+          catalog={catalog}
+          labels={{
+            state: t("state"),
+            district: t("district"),
+            township: t("township"),
+            chooseState: t("chooseState"),
+            chooseDistrict: t("chooseDistrict"),
+            chooseTownship: t("chooseTownship"),
+          }}
+          defaultTownshipId={order.townshipId}
+          name="townshipId"
+          fieldClass={fieldClass}
+          labelClass={fieldLabelClass}
+          textClass="text-muted-foreground"
+        />
+        <label className={cn(fieldLabelClass, "sm:col-span-2")}>
+          <span className="text-muted-foreground">{t("address")}</span>
+          <input name="addressLine" required minLength={3} maxLength={500} defaultValue={order.addressText} className={fieldClass} />
+        </label>
+        <label className={cn(fieldLabelClass, "sm:col-span-2")}>
+          <span className="text-muted-foreground">{t("note")}</span>
+          <input name="note" maxLength={500} defaultValue={order.note ?? ""} className={fieldClass} />
+        </label>
+      </ActionForm>
+    </Section>
   );
 }
 

@@ -200,6 +200,14 @@ export function BulkPublishBar({
             : t(done.kind === "restore" ? "restoreDone" : done.kind === "move" ? "moveDone" : "bulkDone", { count: done.count })}
         </Notice>
       )}
+      {done?.kind === "move" && done.stranded.length > 0 && (
+        <Notice tone="warning" data-testid="move-stranded">
+          <p>{t("moveStranded", { count: done.stranded.length, skus: done.stranded.slice(0, 10).join(", ") })}</p>
+          <Link href="/admin/inventory/documents/new?type=TRANSFER" className="mt-1 inline-block font-medium underline">
+            {t("moveTransfer")}
+          </Link>
+        </Notice>
+      )}
       {state?.blocked && state.blocked.length > 0 && (
         <Notice tone="danger" data-testid="publish-blocked">
           <p className="font-medium">

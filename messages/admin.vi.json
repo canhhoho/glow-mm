@@ -36,7 +36,7 @@
     "stateAll": "Mọi tình trạng",
     "allWarehouses": "Mọi kho",
     "clearFilters": "Xoá lọc",
-    "colCost": "Giá mua gần nhất (chưa gồm phí về kho)",
+    "colCost": "Giá mua gần nhất",
     "colSource": "Nguồn giá",
     "pendingPrice": "Chờ duyệt: {price}",
     "staleBadge": "Đầu vào mới — nên tính lại",
@@ -64,7 +64,6 @@
       "back": "Giá bán",
       "empty": "Chưa chọn SKU nào — quay lại trang Giá bán và tick các SKU cần đặt giá.",
       "truncated": "Chỉ hiện 200 SKU đầu tiên — chọn ít SKU hơn.",
-      "unplaced": "Chưa đặt giá được cho SP chưa có kho bán: {skus}. Gán kho bán ở bước 2 trang sản phẩm (không cần nhập hàng).",
       "groupVnd": "{name} — hàng nhập VN (công thức VND)",
       "groupMmk": "{name} — hàng mua tại Myanmar (giá MMK)",
       "noRate": "Chưa có tỷ giá — thêm tỷ giá trước.",
@@ -84,7 +83,7 @@
       "colShip": "Vận chuyển (MMK)",
       "colCtv": "CTV (MMK)",
       "colFinal": "Giá bán (MMK)",
-      "colLastCost": "Giá mua gần nhất (chưa gồm phí về kho)",
+      "colLastCost": "Giá mua gần nhất",
       "colPrice": "Giá bán (MMK)",
       "lotOption": "Lô {lot} · {doc} · {date} · {price} {currency}",
       "comboLot": "Combo: tổng giá mua gần nhất của thành phần",
@@ -102,7 +101,13 @@
       "currentPurchase": "Giá mua hiện tại",
       "colProfitMmk": "Lãi (MMK)",
       "formulaMmk": "Kho mua tại Myanmar: Giá bán MMK = giá mua MMK + lãi MMK + CTV, làm tròn lên bội số {round} MMK. Không dùng tỷ giá; không có vận chuyển (khách tự trả phí chở nội địa).",
-      "incompleteMmk": "Điền giá mua, lãi, CTV"
+      "incompleteMmk": "Điền giá mua, lãi, CTV",
+      "unplacedLead": "{count} SKU chưa có kho bán nên chưa đặt giá được. Bấm từng SKU để mở trang sản phẩm (tab Tồn & nhập hàng) và gán kho bán:",
+      "bulkEditAll": "Sửa tất cả dòng",
+      "bulkField": "{field} — áp cho các dòng đang sửa",
+      "bulkKeep": "giữ nguyên",
+      "bulkApply": "Áp cho {count} dòng đang sửa",
+      "bulkHint": "Chọn dòng bằng nút bút chì (hoặc \"Sửa tất cả dòng\"), điền ô cần đổi rồi bấm Áp — ô để trống giữ nguyên. Kiểm tra cột Giá bán rồi mới Lưu giá."
     }
   },
   "Nav": {
@@ -303,7 +308,8 @@
       "reviewHint": "Kiểm tra điều kiện và phê duyệt",
       "publish": "Đăng bán",
       "publishHint": "Hiển thị sản phẩm trên website"
-    }
+    },
+    "refundDue": "Cần hoàn tiền"
   },
   "Role": {
     "ADMIN": "Quản trị viên",
@@ -621,13 +627,21 @@
     "inboundFeeHint": "Vận chuyển, thuế… phân bổ mỗi đơn vị. Điền 0 nếu không phát sinh; để trống = chưa biết (lô dùng giá vốn tạm theo cước tạm tính, không có thì thiếu giá vốn).",
     "variantArchived": "ngừng kinh doanh",
     "variantInactive": "đã tắt",
-    "postedNoteReceive": "Phiếu nhập đã ghi sổ — không sửa hay xoá được. Sai số lượng: tạo phiếu điều chỉnh (chỉ đổi tồn; giá mua, tỷ giá, phí về kho và số lượng dùng tính giá vốn không đổi). Sai giá, tỷ giá hoặc phí về kho: báo quản trị — cần quy trình sửa phiếu riêng.",
+    "postedNoteReceive": "Phiếu nhập đã ghi sổ — không sửa hay xoá được. Nhập sai (số lượng, giá mua, lô, kho): dùng \"Đảo phiếu nhập\" bên dưới rồi nhập lại.",
     "replaceDraft": "Huỷ và tạo lại",
     "replacingNote": "Đang tạo lại từ phiếu nháp {code}: khi lưu, phiếu {code} sẽ bị huỷ.",
     "source": "Người tạo",
     "sourceAll": "Mọi người tạo",
     "sourceAgent": "Do trợ lý AI tạo",
-    "sourceAgentBadge": "AI"
+    "sourceAgentBadge": "AI",
+    "reverseTitle": "Đảo phiếu nhập (nhập sai)",
+    "reverseHelp": "Tạo phiếu điều chỉnh trừ đúng số lượng từng lô của phiếu này tại kho nhận (sổ kho chỉ ghi thêm, phiếu gốc giữ nguyên để tra cứu). Chỉ đảo được khi hàng của phiếu còn nguyên trong kho và không đang giữ cho đơn. Giá vốn lô tính lại không gồm phiếu này. Giá mua hiện tại của phân loại cập nhật khi phiếu nhập lại được ghi sổ.",
+    "reverseReason": "Lý do đảo (bắt buộc)",
+    "reverseRedo": "Tạo phiếu nhập nháp chép các dòng cũ để sửa rồi ghi sổ lại",
+    "reverseSubmit": "Đảo phiếu nhập",
+    "reverseConfirm": "Đảo phiếu {code}? Tồn kho của các lô trong phiếu bị trừ ngay (không hoàn tác).",
+    "reversalOf": "Phiếu đảo của phiếu nhập",
+    "reversedBy": "Phiếu nhập này đã được đảo (không còn tính tồn / giá vốn) bằng phiếu"
   },
   "Ship": {
     "title": "Chuyến hàng VN → MM",
@@ -709,7 +723,7 @@
     "warehouseNoneShort": "Chưa nhập hàng",
     "moveTo": "Chuyển sang kho",
     "bulkMove": "Đổi kho",
-    "moveConfirm": "Đổi kho cho {count} sản phẩm đã chọn? Hàng còn ở kho cũ cần tạo phiếu chuyển kho sang kho mới để bán tiếp.",
+    "moveConfirm": "Đổi kho cho {count} sản phẩm đã chọn? SP đang giữ hàng cho đơn sẽ không đổi được. Hàng còn ở kho cũ cần tạo phiếu chuyển kho sang kho mới để bán tiếp.",
     "moveDone": "Đã đổi kho cho {count} sản phẩm.",
     "allBrands": "Mọi thương hiệu",
     "allCategories": "Mọi danh mục",
@@ -855,9 +869,9 @@
     "newCombo": "Tạo combo",
     "created": "Đã tạo sản phẩm. Làm tiếp bước 2: nhập kho.",
     "create": {
-      "stockTitle": "Kho bán & giá mua (không bắt buộc)",
-      "stockHint": "Giống cột Kho bán / Giá mua / SL dự kiến nhập của file Excel. Để trống thì làm ở bước 2 trên trang sản phẩm. SL dự kiến nhập không tạo phiếu, không đổi tồn — phiếu nhập kho gợi ý sẵn số này.",
-      "noWarehouse": "— Chọn sau —",
+      "stockTitle": "Kho bán & giá mua",
+      "stockHint": "Kho bán bắt buộc (quyết định giá mua theo VND hay MMK và hàng nhập vào kho nào). Giá mua / SL dự kiến nhập không bắt buộc — giống cột của file Excel. SL dự kiến nhập không tạo phiếu, không đổi tồn — phiếu nhập kho gợi ý sẵn số này.",
+      "noWarehouse": "— Chọn kho bán —",
       "variantCol": "Phân loại",
       "comboTitle": "Tạo combo",
       "intro": "Bước 1/5 — chỉ cần thông tin cơ bản. Giá, ảnh, mô tả và hiển thị làm ở các bước sau trên trang sản phẩm.",
@@ -893,7 +907,7 @@
     },
     "block": {
       "editInfo": "Sửa thông tin sản phẩm",
-      "notReceived": "Chưa nhập hàng: {skus}",
+      "notReceived": "Chưa nhập hàng: {skus}. Nhập hàng, hoặc bật \"Đặt trước\" bên dưới nếu muốn bán trước khi hàng về.",
       "notReceivedPreorder": "Chưa nhập hàng: {skus} — đang bán đặt trước (bật/tắt ở mục Đặt trước bên dưới). Hàng về thì tạo phiếu nhập.",
       "receivedAll": "Mọi phân loại đã có phiếu nhập hoặc chuyển kho đã ghi sổ.",
       "warehouseTitle": "Chưa có kho bán",
@@ -947,7 +961,7 @@
       "sourceManual": "Sửa tay",
       "sourceImport": "Excel",
       "sourceNone": "Chưa có lịch sử",
-      "lastCost": "Giá mua gần nhất (chưa gồm phí về kho)",
+      "lastCost": "Giá mua gần nhất",
       "draftReceipt": "Phiếu nháp {code} chưa ghi sổ",
       "currentPurchase": "Giá mua hiện tại",
       "inactive": "đang tắt",
@@ -973,7 +987,7 @@
       "title": "Đặt trước khi hết hàng",
       "on": "đang nhận",
       "off": "đã tắt",
-      "help": "Hết hàng thì khách vẫn đặt được, tối đa theo hạn mức của từng loại (để trống = mặc định {n} cái, đặt ở Cài đặt). Combo không nhận đặt trước.",
+      "help": "SP mới mặc định TẮT đặt trước — chỉ bật cho SP chắc chắn có hàng về. Khi bật: hết hàng thì khách vẫn đặt được, tối đa theo hạn mức của từng loại (để trống = mặc định {n} cái, đặt ở Cài đặt). Combo không nhận đặt trước.",
       "enabled": "Cho đặt trước khi hết hàng",
       "limit": "Hạn mức (cái)",
       "waiting": "Đang chờ hàng: {n} cái",
@@ -1117,7 +1131,9 @@
       "product_image_delete": "Xoá ảnh",
       "product_preorder": "Cài đặt đặt trước",
       "product_approve_backfill": "Hệ thống duyệt khi chuyển đổi"
-    }
+    },
+    "moveStranded": "{count} SKU còn hàng ở kho cũ nên chưa bán được: {skus}. Tạo phiếu chuyển kho sang kho mới để bán tiếp.",
+    "moveTransfer": "Tạo phiếu chuyển kho"
   },
   "Orders": {
     "exportVtp": "Xuất Excel VTP",
@@ -1272,7 +1288,10 @@
       "invalid_form": "Thông tin đơn chưa hợp lệ, kiểm tra lại các ô",
       "pick_mismatch": "Phiếu soạn không còn khớp (lô không đủ / hết hạn bán hoặc đơn đã đổi) — in lại phiếu soạn",
       "pick_required": "Cần in phiếu soạn (Chốt lô & In) trước khi bàn giao",
-      "cost_missing": "Không bàn giao được: lô sắp xuất chưa có giá vốn. Kiểm tra phiếu nhập của lô đã ghi sổ, có giá mua và tỷ giá, rồi bàn giao lại"
+      "cost_missing": "Không bàn giao được: lô sắp xuất chưa có giá vốn. Kiểm tra phiếu nhập của lô đã ghi sổ, có giá mua và tỷ giá, rồi bàn giao lại",
+      "refund_not_due": "Đơn không cần hoàn tiền (chỉ đơn chuyển khoản đã nhận tiền rồi huỷ / trả hết hàng)",
+      "refund_too_much": "Số tiền hoàn không được lớn hơn tổng đơn",
+      "edit_locked": "Đơn đã bàn giao vận chuyển hoặc đã đóng — không sửa thông tin giao nhận được"
     },
     "ret": {
       "title": "Trả hàng",
@@ -1358,10 +1377,31 @@
     "pageCount": "Trang {page}/{pages} · {total} đơn",
     "saveTracking": "Lưu vận đơn",
     "trackingSaved": "Đã cập nhật vận đơn",
-    "preorderHint": "Đơn đặt trước, chưa giữ hàng. Khi đủ hàng, bấm \"Hàng đã về — chuyển xử lý\" để giữ hàng và xử lý như đơn mới.",
+    "preorderHint": "Đơn đặt trước, chưa giữ hàng. Khi đủ hàng, bấm \"Hàng đã về — chuyển xử lý\" để giữ hàng và xử lý như đơn mới. Hàng giữ cho đơn đặt trước không hết hạn (hệ thống không tự huỷ) — nhớ gọi khách xác nhận.",
     "preorderTag": "Đặt trước",
     "estimatedCostShipped": "Đã bàn giao. Lưu ý: {count} lô xuất đang dùng giá vốn tạm — lợi nhuận của đơn là tạm tính cho đến khi có giá vốn thực tế.",
-    "estimatedCostOrders": "{count} đơn xuất lô đang dùng giá vốn tạm — lợi nhuận là tạm tính."
+    "estimatedCostOrders": "{count} đơn xuất lô đang dùng giá vốn tạm — lợi nhuận là tạm tính.",
+    "refund": {
+      "title": "Hoàn tiền",
+      "due": "Đơn đã nhận tiền chuyển khoản nhưng đã huỷ / trả hàng — chuyển trả tiền cho khách rồi ghi nhận tại đây.",
+      "amount": "Số tiền đã hoàn (MMK)",
+      "note": "Ghi chú (kênh, mã giao dịch)",
+      "submit": "Ghi nhận đã hoàn tiền",
+      "confirm": "Xác nhận đã chuyển trả tiền cho khách?",
+      "saved": "Đã ghi nhận hoàn tiền",
+      "done": "Đã hoàn {amount} MMK · {time} · {note}",
+      "cancelHint": "Đơn đã nhận tiền: huỷ xong cần chuyển trả tiền cho khách và ghi nhận ở khối Hoàn tiền.",
+      "badge": "Cần hoàn tiền",
+      "filter": "Chỉ đơn cần hoàn tiền"
+    },
+    "recipientEdit": {
+      "title": "Sửa thông tin giao nhận",
+      "hint": "Sửa được đến trước khi bàn giao vận chuyển. Sửa xong in lại nhãn giao hàng nếu đã in; đơn đã xuất file VTP thì sửa cả trên hệ thống VTP.",
+      "submit": "Lưu thông tin giao nhận",
+      "saved": "Đã lưu thông tin giao nhận",
+      "name": "Tên người nhận"
+    },
+    "vtpExported": "Đã xuất VTP"
   },
   "Settings": {
     "description": "Quản lý tài khoản và các thiết lập vận hành của cửa hàng.",
@@ -1592,8 +1632,10 @@
       "unknown": "Chưa biết hạn"
     },
     "note": "Ngừng bán khi còn < {block} ngày, cảnh báo < {warn} ngày. Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt.",
-    "reorderHint": "Nên đặt = bán/ngày × (thời gian về + số ngày cần đủ) + tồn an toàn − còn bán được. Hàng đã nhập vào kho bán đã nằm trong “còn bán được”; cột “Tồn ở vị trí khác” chỉ để xem, chưa bán được cho tới khi chuyển về kho bán.",
-    "other": "Tồn ở vị trí khác (chưa tính)"
+    "reorderHint": "Nên đặt = bán/ngày × (thời gian về + số ngày cần đủ) + tồn an toàn − còn bán được − đang đặt (SL dự kiến nhập). Hàng đã nhập vào kho bán đã nằm trong “còn bán được”; cột “Tồn ở vị trí khác” chỉ để xem, chưa bán được cho tới khi chuyển về kho bán. Chỉ tính SP đã từng nhập hàng.",
+    "other": "Tồn ở vị trí khác (chưa tính)",
+    "noteNoExpiry": "Tốc độ bán tính trong {window} ngày gần nhất, cần đủ hàng {cover} ngày sau khi về. Sửa ở Cài đặt.",
+    "planned": "Đang đặt (SL dự kiến nhập)"
   },
   "Reports": {
     "slowMoved": "Hàng bán chậm đã chuyển sang trang Cảnh báo kho.",
@@ -1949,7 +1991,7 @@
     "statPending": "Hoa hồng chờ",
     "statPayable": "Đến hạn trả",
     "statPaid": "Đã trả",
-    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (chỉnh ở Cài đặt).",
+    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (chỉnh ở Cài đặt). Đơn COD còn phải đối soát tiền COD về cửa hàng.",
     "due": "Đến hạn trả",
     "dueEmpty": "Chưa có hoa hồng đến hạn.",
     "dueSummary": "{count} đơn · tổng {amount} MMK",
@@ -2126,7 +2168,7 @@
     "payoutInfoHint": "Muốn đổi thông tin nhận tiền, liên hệ shop.",
     "accountTitle": "Tài khoản",
     "orderCreated": "Đã tạo đơn. Shop sẽ gọi khách xác nhận.",
-    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (thời gian khách đổi trả).",
+    "holdHint": "Hoa hồng đến hạn sau {days} ngày kể từ khi đơn hoàn thành (thời gian khách đổi trả). Đơn thu tiền khi nhận hàng (COD) đến hạn sau khi tiền COD đã về cửa hàng.",
     "join": {
       "title": "Đăng ký làm cộng tác viên",
       "subtitle": "Mở link mời do CTV gửi để đăng ký.",
@@ -2304,7 +2346,9 @@
     "copied": "Đã sao chép",
     "copyFallback": "Chọn nội dung trong ô rồi nhấn Ctrl+C để sao chép.",
     "downloadInfo": "Tải thông tin đơn (.txt)",
-    "payerFromOrder": "Theo từng đơn đã lưu"
+    "payerFromOrder": "Theo từng đơn đã lưu",
+    "exportedAt": "Đã xuất VTP {time}",
+    "exportedHint": "{count} đơn đã xuất file VTP trước đây nên không được chọn sẵn — tick nếu cần xuất lại."
   },
   "Cod": {
     "review": "Mở đối soát",
@@ -2794,5 +2838,37 @@
     "pageStatus": "Trang {page}/{pages} · {total} dòng",
     "prevPage": "Trang trước",
     "nextPage": "Trang sau"
+  },
+  "TrackingImport": {
+    "title": "Nhập mã vận đơn hàng loạt",
+    "description": "Dán từ Excel / file VTP: mỗi dòng một đơn gồm mã đơn và mã vận đơn (cách nhau bằng tab, dấu phẩy hoặc khoảng trắng). Tối đa 200 dòng.",
+    "back": "Danh sách đơn",
+    "text": "Mã đơn và mã vận đơn",
+    "carrier": "Đơn vị vận chuyển (cho đơn bàn giao mới)",
+    "check": "Kiểm tra",
+    "apply": "Áp dụng {count} đơn",
+    "confirm": "Bàn giao vận chuyển (xuất kho) {ship} đơn và cập nhật mã cho {update} đơn?",
+    "hint": "Đơn đang Chuẩn bị giao → bàn giao vận chuyển + gán mã (xuất kho như nút \"Đã bàn giao vận chuyển\"). Đơn đang giao → chỉ cập nhật mã. Bấm Kiểm tra để xem trước, chưa có gì thay đổi.",
+    "colLine": "Dòng",
+    "colCode": "Mã đơn",
+    "colTracking": "Mã vận đơn",
+    "colAction": "Sẽ làm",
+    "action": {
+      "ship": "Bàn giao + gán mã (xuất kho)",
+      "update": "Cập nhật mã (đang là {current})",
+      "unchanged": "Không đổi",
+      "not_found": "Không tìm thấy đơn",
+      "status": "Đơn đang ở bước {status} — không nhập mã được"
+    },
+    "parse": "Dòng {line}: không đọc được (cần đúng hai cột: mã đơn, mã vận đơn) — {raw}",
+    "duplicate": "Dòng {line}: mã đơn lặp lại, bỏ qua — {raw}",
+    "tooMany": "Quá 200 dòng — chia nhỏ rồi dán lại.",
+    "nothing": "Không có đơn nào cần xử lý.",
+    "result": "Đã xử lý {done}/{total} đơn",
+    "done": {
+      "ship": "đã bàn giao + gán mã",
+      "update": "đã cập nhật mã"
+    },
+    "link": "Nhập mã vận đơn"
   }
 }

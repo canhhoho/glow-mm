@@ -10,6 +10,7 @@ import { OrderStatusBadge } from "@/components/admin/order-badges";
 import { DataTable, Page, PageHeader, Section, Td } from "@/components/admin/ui";
 import { Notice } from "@/components/ui/notice";
 import { CopyLink } from "@/components/ctv/copy-link";
+import { PhoneLink } from "@/components/admin/phone-link";
 
 /** Chi tiết đơn của CTV — Section + DataTable theo chuẩn admin (18/11/2026); không có giá vốn / lô. */
 export default async function CtvOrderPage({ params, searchParams }: PageProps<"/ctv/orders/[id]">) {
@@ -51,8 +52,8 @@ export default async function CtvOrderPage({ params, searchParams }: PageProps<"
             <dd>{order.recipientName}</dd>
             <dt className="text-muted-foreground">{ta("phone")}</dt>
             <dd className="font-mono">
-              {order.recipientPhone}
-              {order.recipientPhone2 && <> · {order.recipientPhone2}</>}
+              <PhoneLink phone={order.recipientPhone} />
+              {order.recipientPhone2 && <> · <PhoneLink phone={order.recipientPhone2} /></>}
             </dd>
             <dt className="text-muted-foreground">{t("address")}</dt>
             <dd>

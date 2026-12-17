@@ -334,7 +334,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             </ActionForm>
           </div>
         )}
-        {/* QT3: hết hàng → nhận đặt trước (mặc định bật); combo không đặt trước. 20/11/2026: chuyển từ khối Đăng bán về bước 2 —
+        {/* QT3: hết hàng → nhận đặt trước (P26 16/12/2026: SP mới mặc định TẮT); combo không đặt trước. 20/11/2026: chuyển từ khối Đăng bán về bước 2 —
             bật đặt trước là một nhánh hợp lệ của "Kho bán & hàng" (productSteps). */}
         {!archived && (
         <ProductPreorderSettings product={product} approval={approval} preorderDefault={preorderDefault} preorderLimit={preorderLimit} waitingQty={waitingQty} />

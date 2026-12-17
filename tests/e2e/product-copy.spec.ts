@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, openProductEdit, openProductSettings, openProductTab } from "./helpers";
+import { login, openProductEdit, openProductSettings, openProductTab, pickCreateWarehouse } from "./helpers";
 
 // Bước 1 "Tạo sản phẩm" (QT1a): form 5 ô — tên · thương hiệu · danh mục · kho (khi > 1 kho) · phân loại. Giá đặt ở bước 3.
 
@@ -30,6 +30,7 @@ test("sao chép từ SP cũ: điền sẵn, không chép giá, tạo SP mới v�
   await expect(form.getByRole("spinbutton")).toHaveCount(0);
   await expect(form.getByRole("checkbox")).toHaveCount(0);
   await name.fill(`Copy ${originalName}`);
+  await pickCreateWarehouse(form);
   await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/?]+\?created=1$/);
   expect(page.url().split("?")[0]).not.toBe(originalUrl.split("?")[0]);
@@ -58,6 +59,7 @@ test("tạo SP có phân loại: mã tự sinh, giá 0, thanh 5 bước chỉ t�
   await labels.press("Enter");
   await labels.fill("Hồng,");
   await expect(form.getByTestId("variant-label-chip")).toHaveCount(2);
+  await pickCreateWarehouse(form);
   await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/?]+\?created=1$/);
 
@@ -105,6 +107,7 @@ test("tạo SP: một ô tên (gõ chữ Myanmar được) và thương hiệu g
   await expect(form.getByText("Thương hiệu mới — sẽ được tạo khi lưu")).toBeVisible();
   await form.getByRole("combobox", { name: "Danh mục", exact: true }).selectOption({ index: 1 });
   await page.screenshot({ path: "test-results/screens/product-form-new.png", fullPage: true });
+  await pickCreateWarehouse(form);
   await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/?]+\?created=1$/);
   await expect(page.getByRole("status").filter({ hasText: "Đã tạo sản phẩm" })).toBeVisible();
@@ -149,8 +152,7 @@ test("QT1b/QT2: tạo SP → nhập hàng từ bước 2 (điền sẵn, khối 
   await form.getByRole("textbox", { name: "Tên sản phẩm", exact: true }).fill(`Flow ${tag}`);
   await form.getByRole("combobox", { name: "Thương hiệu", exact: true }).fill(`E2E Brand ${tag}`);
   await form.getByRole("combobox", { name: "Danh mục", exact: true }).selectOption({ index: 1 });
-  const wh = form.getByRole("combobox", { name: "Kho", exact: true });
-  if (await wh.count()) await wh.selectOption((await wh.locator("option", { hasText: "(THAM)" }).getAttribute("value"))!);
+  await pickCreateWarehouse(form);
   await form.getByRole("button", { name: "Tạo sản phẩm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/?]+\?created=1$/);
   const productUrl = page.url().split("?")[0];
@@ -200,6 +202,9 @@ test("QT1b/QT2: tạo SP → nhập hàng từ bước 2 (điền sẵn, khối 
   await line.getByRole("spinbutton", { name: /^Vận chuyển/ }).fill("1200");
   await line.getByRole("spinbutton", { name: /^CTV/ }).fill("1000");
   await expect(vnd.getByRole("checkbox", { name: "Gửi duyệt ngay" })).toBeChecked();
+  // P26 Q2: "Duyệt luôn" tick sẵn cho người có quyền duyệt — bỏ tick ở đây để kiểm luồng gửi duyệt → duyệt tay.
+  await expect(vnd.getByRole("checkbox", { name: "Duyệt luôn" })).toBeChecked();
+  await vnd.getByRole("checkbox", { name: "Duyệt luôn" }).uncheck();
   await vnd.getByRole("button", { name: /^Lưu giá/ }).click();
   await expect(vnd.getByText(/Đã áp dụng 1 giá/)).toBeVisible({ timeout: 30_000 });
 

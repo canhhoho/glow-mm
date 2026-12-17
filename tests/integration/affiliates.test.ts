@@ -24,6 +24,7 @@ import {
 } from "@/server/affiliates/applications";
 import { createOrder, findOrderForCustomer } from "@/server/orders/orders";
 import { returnItems } from "@/server/orders/returns";
+import { remitCod } from "@/server/orders/cod";
 import { transitionOrder } from "@/server/orders/transitions";
 import { admin, orderInput, saleFixture as baseSaleFixture, unpublishTestProducts, type SaleFixture } from "./fixtures";
 
@@ -175,12 +176,16 @@ describe("Gắn CTV khi tạo đơn (P10)", () => {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Đơn của CTV đã hoàn thành `daysAgo` ngày trước (qua hạn giữ 7 ngày nếu > 7). */
-async function completedOrder(f: SaleFixture, affiliateCode: string, qty: number, daysAgo: number) {
+/**
+ * Đơn COD của CTV đã hoàn thành `daysAgo` ngày trước (qua hạn giữ 7 ngày nếu > 7).
+ * Q4 (P26): mặc định đã đối soát tiền COD về cửa hàng — `remitted: false` để giữ đơn chưa đối soát.
+ */
+async function completedOrder(f: SaleFixture, affiliateCode: string, qty: number, daysAgo: number, opts: { remitted?: boolean } = {}) {
   const order = await createOrder(orderInput(f, qty), { userId: null, affiliate: { source: "LINK", code: affiliateCode } });
   await transitionOrder(order.id, "confirmCod", admin(f));
   await transitionOrder(order.id, "ship", admin(f), { fromLocationId: f.mm.id, carrier: "Test" });
   await transitionOrder(order.id, "complete", admin(f), {}, new Date(Date.now() - daysAgo * DAY));
+  if (opts.remitted !== false) await remitCod({ orderId: order.id, receivedMmk: order.totalMmk, feeMmk: 0, reference: `R-${order.code}` }, admin(f));
   return order;
 }
 
@@ -289,6 +294,20 @@ describe("Quản lý CTV + chi trả (P10b)", () => {
 
     await expect(assignOrderAffiliate(old.id, null, admin(f))).rejects.toMatchObject({ code: "order_paid" });
     expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 0, pendingMmk: 1000, paidMmk: 2000 });
+  });
+
+  it("Q4: đơn COD qua hạn giữ nhưng chưa đối soát tiền → chưa đến hạn; đối soát xong → đến hạn và chi được", async () => {
+    const f = await saleFixture([{ lot: "A", expiryInDays: 400, qty: 10 }]);
+    const a = await makeAffiliate(f, { rateBp: 1000 });
+    const cod = await completedOrder(f, a.code, 2, 10, { remitted: false }); // 2 000, tiền COD chưa về
+
+    expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 0, pendingMmk: 2000, paidMmk: 0 });
+    await expect(recordPayout(a.id, {}, f.userId)).rejects.toMatchObject({ code: "nothing_due" });
+
+    await remitCod({ orderId: cod.id, receivedMmk: cod.totalMmk - 500, feeMmk: 500, reference: "VTP-01" }, admin(f));
+    expect((await getAffiliate(a.id))!.summary).toMatchObject({ payableMmk: 2000, pendingMmk: 0 });
+    const payout = await recordPayout(a.id, {}, f.userId);
+    expect(payout).toMatchObject({ amountMmk: 2000 });
   });
 
   it("khách trả hàng sau khi đã chi → số âm trừ vào lần chi sau", async () => {
@@ -587,18 +606,26 @@ describe("Hoa hồng cố định theo sản phẩm (MMK/cái)", () => {
     expect((await getAffiliateOrder(a.id, order.id))!.commission).toMatchObject({ commissionMmk: 3000, baseMmk: 20_000 });
     const forCustomer = await findOrderForCustomer(order.code, "+95 9 7812 3456");
     expect(forCustomer!.items[0]).not.toHaveProperty("commissionPerUnitMmk");
+    expect(forCustomer!.items[0]).not.toHaveProperty("priceListCommissionMmk");
   });
 
-  it("gán / đổi / bỏ CTV: chốt lại mức theo biến thể hiện tại hoặc xoá", async () => {
+  it("gán / đổi / bỏ CTV sau khi đặt: dùng mức ở Giá bán LÚC ĐẶT (P26 Đợt 2), không dùng mức hiện tại; bỏ CTV → xoá", async () => {
     const f = await saleFixture([{ lot: "A", expiryInDays: 400, qty: 5 }]);
+    await prisma.variant.update({ where: { id: f.variantId }, data: { affiliateCommissionMmk: 1200 } });
     const a = await makeAffiliate(f);
+    const b = await makeAffiliate(f, { suffix: "B2" });
     const order = await createOrder(orderInput(f, 1), { userId: null });
-    const level = async () => (await prisma.orderItem.findFirstOrThrow({ where: { orderId: order.id } })).commissionPerUnitMmk;
-    await prisma.variant.update({ where: { id: f.variantId }, data: { affiliateCommissionMmk: 800 } });
+    const item = async () => prisma.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+    expect(await item()).toMatchObject({ priceListCommissionMmk: 1200, commissionPerUnitMmk: null });
+
+    // Shop nâng hoa hồng sau khi khách đặt → gán CTV vẫn theo mức 1.200 lúc đặt.
+    await prisma.variant.update({ where: { id: f.variantId }, data: { affiliateCommissionMmk: 3000 } });
     await assignOrderAffiliate(order.id, a.id, admin(f));
-    expect(await level()).toBe(800);
+    expect((await item()).commissionPerUnitMmk).toBe(1200);
+    await assignOrderAffiliate(order.id, b.id, admin(f));
+    expect((await item()).commissionPerUnitMmk).toBe(1200);
     await assignOrderAffiliate(order.id, null, admin(f));
-    expect(await level()).toBeNull();
+    expect(await item()).toMatchObject({ commissionPerUnitMmk: null, priceListCommissionMmk: 1200 });
   });
 
   it("chi trả theo mức cố định; cấp trên vẫn hưởng % trên tiền hàng", async () => {

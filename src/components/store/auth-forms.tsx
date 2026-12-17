@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { customerAuthClient } from "@/lib/customer-auth-client";
-import { phoneRegisterAction, phoneSignInAction, requestPasswordResetAction } from "@/server/accounts/actions";
+import { phoneRegisterAction, phoneSignInAction } from "@/server/accounts/actions";
 import { Notice, primaryButton, storeField, storeLabel } from "./ui";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { PasswordToggle } from "@/components/ui/password-toggle";
@@ -213,45 +213,6 @@ export function RegisterForm({ prefix, next }: { prefix: string; next: string })
       {error && <Notice tone="danger">{t(`err.${error}`, { min: 8 })}</Notice>}
       <SubmitButton pending={pending} className={`${primaryButton} w-full`}>
         {t("submitRegister")}
-      </SubmitButton>
-    </form>
-  );
-}
-
-/**
- * Quên mật khẩu bằng SĐT: khách nhập SĐT + mật khẩu MỚI → yêu cầu chờ cửa hàng xác nhận trên web admin.
- * Luôn hiện cùng một câu khi gửi được (không lộ SĐT có tài khoản hay không). Gửi qua onSubmit để lỗi không xoá ô đã nhập.
- */
-export function PhoneResetRequestForm() {
-  const t = useTranslations("Auth");
-  const [state, action, pending] = useActionState(requestPasswordResetAction, undefined);
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    startTransition(() => action(data));
-  }
-  if (state?.ok) return <Notice tone="success">{t("resetRequested")}</Notice>;
-  return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <label className={storeLabel}>
-        <span>{t("phone")}</span>
-        <input
-          name="phone"
-          required
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          maxLength={30}
-          placeholder={t("phoneHint")}
-          className={storeField}
-        />
-      </label>
-      <PasswordInput name="password" autoComplete="new-password" label={t("newPassword")} />
-      <p className="-mt-2 text-xs text-muted-foreground">{t("passwordHint")}</p>
-      <PasswordInput name="confirmPassword" autoComplete="new-password" label={t("confirmPassword")} />
-      {state?.error && <Notice tone="danger">{t(`err.${state.error}`, { min: 8 })}</Notice>}
-      <SubmitButton pending={pending} className={`${primaryButton} w-full`}>
-        {t("submitResetRequest")}
       </SubmitButton>
     </form>
   );
