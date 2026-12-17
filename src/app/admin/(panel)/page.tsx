@@ -146,7 +146,7 @@ async function Exceptions({ showStock, showCatalog }: { showStock: boolean; show
     showCatalog ? catalogStats() : null,
   ]);
   const taskRows = tasks && stats ? [
-    { key: "noImage", icon: <ImageOff />, n: tasks.noImage, href: "/admin/products" },
+    { key: "noImage", icon: <ImageOff />, n: tasks.noImage, href: "/admin/products/images" },
     { key: "noPrice", icon: <Tag />, n: tasks.noPrice, href: "/admin/selling-prices?state=zero" },
     { key: "notReceived", icon: <Box />, n: tasks.notReceived, href: "/admin/inventory?received=no" },
     { key: "outOfStock", icon: <TriangleAlert />, n: stats.published.outOfStock - stats.published.preorder, href: "/admin/products?status=published&sell=out" },

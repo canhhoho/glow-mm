@@ -2409,6 +2409,27 @@
     "Tags.delete",
     "Tags.deleted",
     "Tags.deleteConfirm",
-    "Tags.empty"
+    "Tags.empty",
+    "BulkImages.title",
+    "BulkImages.intro",
+    "BulkImages.howTo",
+    "BulkImages.rule1",
+    "BulkImages.rule2",
+    "BulkImages.rule3",
+    "BulkImages.choose",
+    "BulkImages.onlyEmpty",
+    "BulkImages.summary",
+    "BulkImages.unmatched",
+    "BulkImages.tooBig",
+    "BulkImages.skipped",
+    "BulkImages.colProduct",
+    "BulkImages.colFiles",
+    "BulkImages.colExisting",
+    "BulkImages.upload",
+    "BulkImages.progress",
+    "BulkImages.done",
+    "BulkImages.added",
+    "BulkImages.approvedNote",
+    "Products.list.bulkImages"
   ]
 }

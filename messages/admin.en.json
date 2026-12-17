@@ -953,7 +953,8 @@
       "showing": "Showing {from}–{to} of {total} products",
       "pageSize": "Show:",
       "prev": "Previous page",
-      "next": "Next page"
+      "next": "Next page",
+      "bulkImages": "Bulk image import"
     },
     "priceBlock": {
       "calcThis": "Calculate automatically",
@@ -3102,5 +3103,27 @@
     "deleted": "Tag deleted",
     "deleteConfirm": "Delete tag \"{name}\"? It will be removed from {count} products and from the storefront filters.",
     "empty": "No tags in this group yet."
+  },
+  "BulkImages": {
+    "title": "Bulk image import",
+    "intro": "Pick many images at once, named by SKU — each is attached to the right product.",
+    "howTo": "Name each image file by its SKU, then select them all:",
+    "rule1": "SV-SUN-50.jpg → first (cover) image of the product with SKU SV-SUN-50.",
+    "rule2": "SV-SUN-50_2.jpg or SV-SUN-50 (2).jpg → 2nd, 3rd… image. SKUs of the same product share one gallery.",
+    "rule3": "JPG / PNG / WebP, up to 5MB each. Approved products: new images go to the pending change for review.",
+    "choose": "Choose images",
+    "onlyEmpty": "Only add to products without images (avoids duplicates when re-run)",
+    "summary": "{files} files · {matched} matched · {products} products · {upload} to upload",
+    "unmatched": "{count} files match no SKU (skipped): {names}",
+    "tooBig": "Over 5MB (skipped): {names}",
+    "skipped": "{count} products already have images — skipped (untick above to add anyway).",
+    "colProduct": "Product",
+    "colFiles": "Image files (in order)",
+    "colExisting": "Existing images",
+    "upload": "Upload {count} images",
+    "progress": "Uploading {done}/{total}…",
+    "done": "Added {added} images to {products} products",
+    "added": "{count} images",
+    "approvedNote": "Approved products: new images are in the pending change — submit it on the product page."
   }
 }

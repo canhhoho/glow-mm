@@ -953,7 +953,8 @@
       "showing": "Hiển thị {from}–{to} trên {total} sản phẩm",
       "pageSize": "Hiển thị:",
       "prev": "Trang trước",
-      "next": "Trang sau"
+      "next": "Trang sau",
+      "bulkImages": "Nhập ảnh hàng loạt"
     },
     "priceBlock": {
       "calcThis": "Tính tự động",
@@ -3102,5 +3103,27 @@
     "deleted": "Đã xoá tag",
     "deleteConfirm": "Xoá tag \"{name}\"? Tag sẽ bị bỏ khỏi {count} sản phẩm đang gắn và biến mất khỏi bộ lọc web khách.",
     "empty": "Chưa có tag nào trong nhóm này."
+  },
+  "BulkImages": {
+    "title": "Nhập ảnh hàng loạt",
+    "intro": "Chọn nhiều ảnh cùng lúc, đặt tên file theo mã SKU — hệ thống tự gắn vào đúng sản phẩm.",
+    "howTo": "Đặt tên file ảnh theo mã SKU rồi chọn tất cả cùng lúc:",
+    "rule1": "SV-SUN-50.jpg → ảnh đầu (ảnh đại diện) của sản phẩm có SKU SV-SUN-50.",
+    "rule2": "SV-SUN-50_2.jpg hoặc SV-SUN-50 (2).jpg → ảnh thứ 2, thứ 3… Nhiều SKU của cùng sản phẩm dùng chung bộ ảnh.",
+    "rule3": "JPG / PNG / WebP, tối đa 5MB mỗi ảnh. Sản phẩm đã duyệt: ảnh mới vào bản chờ duyệt.",
+    "choose": "Chọn ảnh",
+    "onlyEmpty": "Chỉ thêm cho sản phẩm chưa có ảnh (tránh ảnh trùng khi chạy lại)",
+    "summary": "{files} file · {matched} khớp SKU · {products} sản phẩm · sẽ tải {upload} ảnh",
+    "unmatched": "{count} file không khớp SKU nào (bỏ qua): {names}",
+    "tooBig": "Quá 5MB (bỏ qua): {names}",
+    "skipped": "{count} sản phẩm đã có ảnh — bỏ qua (bỏ tick ô trên để vẫn thêm).",
+    "colProduct": "Sản phẩm",
+    "colFiles": "File ảnh (theo thứ tự)",
+    "colExisting": "Ảnh hiện có",
+    "upload": "Tải {count} ảnh lên",
+    "progress": "Đang tải {done}/{total}…",
+    "done": "Đã thêm {added} ảnh cho {products} sản phẩm",
+    "added": "{count} ảnh",
+    "approvedNote": "Sản phẩm đã duyệt: ảnh mới nằm trong bản chờ duyệt — gửi duyệt ở trang sản phẩm."
   }
 }
