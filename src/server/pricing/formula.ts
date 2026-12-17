@@ -163,6 +163,28 @@ export function priceMmkManual(input: { purchaseMmk: number; profitMmk: number; 
   return Math.ceil((purchaseMmk + profitMmk + commissionMmk) / roundTo) * roundTo;
 }
 
+/**
+ * Đề xuất #2 (17/12/2026): gõ giá muốn bán → lãi tương ứng (ngược của `priceVndManual`). Lãi = phần nguyên lớn nhất sao cho
+ * giá tính xuôi KHÔNG vượt giá muốn bán trước làm tròn → tính xuôi lại ra đúng giá muốn bán nếu giá đó là bội số làm tròn
+ * (không thì làm tròn lên bội số kế tiếp). Lãi âm (giá muốn bán dưới giá mua + vận chuyển + CTV) → null.
+ */
+export function profitForTargetVnd(input: RateValue & { purchaseVnd: number; shipMmk: number; commissionMmk: number; targetMmk: number }): number | null {
+  const { purchaseVnd, shipMmk, commissionMmk, targetMmk } = input;
+  assertWhole(purchaseVnd, "Giá mua NCC (VND)");
+  assertWhole(targetMmk, "Giá muốn bán (MMK)");
+  const goodsMmk = targetMmk - shipMmk - commissionMmk;
+  if (goodsMmk < 0) return null;
+  const rate = rateFraction(input);
+  const profit = Number((BigInt(goodsMmk) * rate.den) / rate.num) - purchaseVnd;
+  return profit >= 0 ? profit : null;
+}
+
+/** Như trên cho kho mua tại Myanmar: lãi = giá muốn bán − giá mua − CTV (null nếu âm). */
+export function profitForTargetMmk(input: { purchaseMmk: number; commissionMmk: number; targetMmk: number }): number | null {
+  const profit = input.targetMmk - input.purchaseMmk - input.commissionMmk;
+  return Number.isInteger(profit) && profit >= 0 ? profit : null;
+}
+
 /** Giá bán VND ÷ tỷ giá → MMK chưa làm tròn (hiển thị bảng thủ công), làm tròn nửa lên tới 1 MMK. */
 export function sellVndToMmk(sellVnd: number, rate: RateValue): number {
   return convertVndToMmk(sellVnd, rate);

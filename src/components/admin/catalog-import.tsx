@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { MAX_CATALOG_FILE_BYTES, visibleXlsxSheets } from "@/lib/xlsx-sheets";
 import { BatchReviewOptions, BatchReviewSummary } from "@/components/admin/batch-review";
 import { FormMessage } from "@/components/ui/form-message";
+import { focusQuery } from "@/lib/price-focus";
 
 const ACTION_TONE = { create: "brand", update: "warning", same: "neutral", error: "danger" } as const;
 const FILTERS = ["all", "error", "warning", "create", "update", "same"] as const;
@@ -41,7 +42,7 @@ const matches = (r: ImportRowView, f: Filter) =>
   f === "all" ? true : f === "warning" ? r.issues.some((i) => i.level === "warning") : r.action === f;
 
 /** Một luồng cho tạo mới + cập nhật + nhập tồn: tải mẫu → chọn file → xem trước → xác nhận. */
-export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) {
+export function CatalogImport({ canApprove = false, singleStep = false }: { canApprove?: boolean; singleStep?: boolean }) {
   const t = useTranslations("CatalogImport");
   const [actionState, action, pending] = useActionState(catalogImportAction, undefined);
   const [ignoredState, setIgnoredState] = useState<CatalogImportState>();
@@ -111,7 +112,7 @@ export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) 
       {workbook?.status === "error" && <Notice tone="danger">{t(workbook.message)}</Notice>}
       {state?.error && <Notice tone="danger" className="whitespace-pre-line">{state.error}</Notice>}
 
-      {preview && <ImportPreview preview={preview} sheetName={state.sheetName} action={action} pending={pending} canApprove={canApprove} />}
+      {preview && <ImportPreview preview={preview} sheetName={state.sheetName} action={action} pending={pending} canApprove={canApprove} singleStep={singleStep} />}
 
       {state?.result && (
         <Notice tone="success" className="space-y-2 p-4">
@@ -123,6 +124,15 @@ export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) 
               <Link className="text-primary underline" href="/admin/inventory/documents/new?type=RECEIVE">{t("createReceipt")}</Link>
             </p>
           )}
+          {/* Đề xuất #6 (17/12/2026): SP vừa nhập còn giá 0 → mở trang Giá bán lọc sẵn đúng các SKU đó (tối đa 200 / lần). */}
+          {state.result.unpricedVariantIds.length > 0 && (
+            <p data-testid="catalog-import-price-note">
+              {t("unpricedNote", { n: state.result.unpricedVariantIds.length })}{" "}
+              <Link className="text-primary underline" href={`/admin/selling-prices?${focusQuery({ ids: state.result.unpricedVariantIds.slice(0, 200) })}`}>
+                {t("setPrices", { n: Math.min(state.result.unpricedVariantIds.length, 200) })}
+              </Link>
+            </p>
+          )}
           {state.review && <BatchReviewSummary review={state.review} />}
           <Link href="/admin/products" className="text-primary underline">{t("finishProducts")}</Link>
         </Notice>
@@ -131,7 +141,7 @@ export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) 
   );
 }
 
-function ImportPreview({ preview, sheetName, action, pending, canApprove }: { preview: CatalogImportPreview; sheetName?: string; action: (formData: FormData) => void; pending: boolean; canApprove: boolean }) {
+function ImportPreview({ preview, sheetName, action, pending, canApprove, singleStep }: { preview: CatalogImportPreview; sheetName?: string; action: (formData: FormData) => void; pending: boolean; canApprove: boolean; singleStep: boolean }) {
   const t = useTranslations("CatalogImport");
   const tf = useTranslations("ProductFields");
   const [filter, setFilter] = useState<Filter>("all");
@@ -178,7 +188,7 @@ function ImportPreview({ preview, sheetName, action, pending, canApprove }: { pr
       <form action={action} className="space-y-2">
         <input type="hidden" name="step" value="confirm" />
         <input type="hidden" name="payload" value={JSON.stringify(preview.input)} />
-        <BatchReviewOptions canApprove={canApprove} />
+        <BatchReviewOptions canApprove={canApprove} singleStep={singleStep} />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="lg" disabled={pending || blocked} aria-describedby="catalog-import-confirm-help"><Check aria-hidden />{t("confirm")}</Button>
           {blocked && rc.error > 0 && (

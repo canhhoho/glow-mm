@@ -6,6 +6,7 @@ import { can } from "@/server/auth/roles";
 import { computeAlerts } from "@/server/alerts/queries";
 import { defaultRange, salesReport, workQueue } from "@/server/reports/queries";
 import { outstandingCodSummary } from "@/server/orders/cod";
+import { PREORDER_STALE_DAYS } from "@/server/orders/preorder-release";
 import { stockExceptions } from "@/server/inventory/overview";
 import { catalogStats } from "@/server/catalog/stats";
 import Link from "next/link";
@@ -114,14 +115,17 @@ async function WorkQueue({ showOrders, showCatalog }: { showOrders: boolean; sho
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {queue && (
           <>
-            <Stat label={t("codToConfirm")} value={queue.codToConfirm} href="/admin/orders?status=PENDING&paymentMethod=COD" tone={tone(queue.codToConfirm)} testId="todo-cod" />
-            <Stat label={t("bankToConfirm")} value={queue.bankToConfirm} href="/admin/orders?status=PENDING&paymentMethod=BANK_TRANSFER" tone={tone(queue.bankToConfirm)} testId="todo-bank" />
-            <Stat label={t("awaitingStock")} value={queue.awaitingStock} href="/admin/orders/preorders" tone={tone(queue.awaitingStock)} testId="todo-preorder" />
-            <Stat label={t("preparing")} value={queue.preparing} href="/admin/orders?status=PREPARING" tone={tone(queue.preparing)} testId="todo-preparing" />
-            <Stat label={t("shipping")} value={queue.shipping} href="/admin/orders?status=SHIPPING" />
+            {/* Đề xuất #5: thứ tự theo bước tiếp theo của đơn; mỗi ô mở danh sách đã lọc (?task=) kèm hướng dẫn + nút phù hợp. */}
+            <Stat label={t("codToConfirm")} value={queue.codToConfirm} href="/admin/orders?task=call" tone={tone(queue.codToConfirm)} testId="todo-cod" />
+            <Stat label={t("bankToConfirm")} value={queue.bankToConfirm} href="/admin/orders?task=bank" tone={tone(queue.bankToConfirm)} testId="todo-bank" />
+            <Stat label={t("toPick")} value={queue.toPick} href="/admin/orders?task=pick" tone={tone(queue.toPick)} testId="todo-pick" />
+            <Stat label={t("toVtp")} value={queue.toVtp} href="/admin/orders?task=vtp" tone={tone(queue.toVtp)} testId="todo-vtp" />
+            <Stat label={t("toTrack")} value={queue.toTrack} href="/admin/orders?task=tracking" tone={tone(queue.toTrack)} testId="todo-tracking" />
             <Stat label={t("longShipping", { days: 7 })} value={queue.longShipping} href="/admin/orders?shippingDays=7" tone={tone(queue.longShipping, "danger")} />
+            <Stat label={t("awaitingStock")} value={queue.awaitingStock} href="/admin/orders/preorders" tone={tone(queue.awaitingStock)} testId="todo-preorder" />
             <Stat label={t("overdue")} value={queue.overdue} href="/admin/orders?overdue=1" tone={tone(queue.overdue, "danger")} />
             {queue.refundDue > 0 && <Stat label={t("refundDue")} value={queue.refundDue} href="/admin/orders?refund=1" tone="danger" testId="todo-refund" />}
+            {queue.stalePreorders > 0 && <Stat label={t("stalePreorders", { days: PREORDER_STALE_DAYS })} value={queue.stalePreorders} href="/admin/orders?stalePreorder=1" tone="danger" testId="todo-stale-preorder" />}
           </>
         )}
         {stats && (

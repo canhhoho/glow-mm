@@ -20,7 +20,8 @@ import { createProduct } from "./product-create";
 import { mergeBrands, renameBrand } from "./brand-admin";
 import { createTag, deleteTag, updateTagNames } from "./tags";
 import { saveProductPricing } from "./product-pricing";
-import { discardChanges, reviewProducts, saveAndApprove, submitProducts, type ReviewResult } from "./review";
+import { approveNow, discardChanges, reviewProducts, saveAndApprove, submitProducts, type ReviewResult } from "./review";
+import { singleStepApproval } from "./single-step";
 import { finishBatchReview, type BatchReviewView } from "./batch-review-text";
 import { saveProductPreorder } from "./product-preorder";
 import { refreshPrices } from "./refresh-prices";
@@ -75,6 +76,14 @@ export async function saveProductAction(_prev: ActionState, formData: FormData):
       id = (await saveAndApprove(payload, user.id, { publish: can(user.role, "catalog:publish") })).id;
     } else {
       id = (await saveProduct(payload, user.id)).id;
+      // Đề xuất #1: chế độ một người duyệt — lưu SP đã duyệt là áp dụng ngay (không áp được thì giữ bản đang sửa + báo lý do).
+      if (intent === "save") {
+        const notApplied = await applyIfSingleStep(user, [id]);
+        if (notApplied) {
+          revalidatePath(`/admin/products/${id}`);
+          return { error: notApplied };
+        }
+      }
       if (intent === "submit") {
         const [res] = await submitProducts({ ids: [id] }, user.id);
         if (!res.ok) {
@@ -383,17 +392,19 @@ function revalidateProduct(productId: string) {
 
 export async function addProductImagesAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   let productId: string;
+  let notApplied: string | null = null;
   try {
     const user = await requirePermission("catalog:manage");
     productId = id.parse(formData.get("productId"));
     const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
     const uploads = await Promise.all(files.map(async (f) => ({ data: Buffer.from(await f.arrayBuffer()), mime: f.type })));
     await addProductImages(productId, uploads, user.id);
+    notApplied = await applyIfSingleStep(user, [productId]);
   } catch (e) {
     return { error: message(e) };
   }
   revalidateProduct(productId);
-  return { ok: "uploaded" };
+  return notApplied ? { error: notApplied } : { ok: "uploaded" };
 }
 
 export async function reorderProductImageAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -424,7 +435,9 @@ export async function deleteProductImageAction(_prev: ActionState, formData: For
   try {
     const user = await requirePermission("catalog:manage");
     const { productId } = await deleteProductImage(id.parse(formData.get("imageId")), user.id);
+    const notApplied = await applyIfSingleStep(user, [productId]);
     revalidateProduct(productId);
+    if (notApplied) return { error: notApplied };
   } catch (e) {
     return { error: message(e) };
   }
@@ -442,8 +455,10 @@ export async function catalogImportAction(_prev: CatalogImportState, formData: F
     if (formData.get("step") === "confirm") {
       const input = catalogImportInputSchema.parse(JSON.parse(z.string().max(6_000_000).parse(formData.get("payload"))));
       // §6.4: "Gửi duyệt ngay" (form bật sẵn) chạy cùng transaction; "Duyệt luôn" chỉ người có quyền duyệt, chạy sau commit.
-      const submit = formData.get("submitNow") === "on";
-      const approve = submit && formData.get("approveNow") === "on";
+      // Đề xuất #1: chế độ một người duyệt → luôn gửi + duyệt luôn (không còn ô chọn).
+      const single = await singleStepApproval(user.role);
+      const submit = single || formData.get("submitNow") === "on";
+      const approve = single || (submit && formData.get("approveNow") === "on");
       if (approve) await requirePermission("catalog:approve");
       const { review, ...result } = await commitCatalogImport(input, user.id, { submit });
       // 16/11: xoá cache ngay sau commit (trước bước duyệt luôn) — bước sau lỗi thì web vẫn không giữ giá cũ.
@@ -595,4 +610,39 @@ export async function saveProductPreorderAction(_prev: ActionState, formData: Fo
   updateTag(CATALOG_TAG); // nhãn "Đặt trước" trên storefront
   revalidatePath(`/admin/products/${productId}`);
   return { ok: "1" };
+}
+
+/**
+ * Đề xuất #1 (17/12/2026): chế độ một người duyệt (`single-step.ts`) → áp ngay bản đang sửa của các SP vừa ghi (ảnh /
+ * nội dung). Trả về câu báo khi không áp được (vd còn lỗi mở bán — thay đổi vẫn nằm ở bản đang sửa), null khi xong.
+ */
+async function applyIfSingleStep(user: { id: string; role: Parameters<typeof singleStepApproval>[0] }, productIds: string[]): Promise<string | null> {
+  if (!(await singleStepApproval(user.role))) return null;
+  const results = await approveNow(productIds, user.id, { publish: false, onlyChanges: true });
+  if (results.some((r) => r.ok)) refreshPrices();
+  const failed = results.filter((r) => !r.ok);
+  if (failed.length === 0) return null;
+  const t = await getTranslations("Products");
+  return `${t("singleStep.notApplied")} ${(await Promise.all(failed.map(async (r) => (r.issues ? await issuesText(r.issues) : r.error ?? "")))).join("; ")}`;
+}
+
+const applyNowSchema = z.object({ id: formId(40), publish: z.enum(["1", "0"]).catch("0").transform((v) => v === "1") });
+
+/** Đề xuất #1: nút "Đăng bán" (SP mới) / "Áp dụng thay đổi" (SP đã duyệt) của chế độ một người duyệt — gửi + duyệt (+ đăng) một bước. */
+export async function applyNowAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  let productId: string;
+  try {
+    const user = await requirePermission("catalog:approve");
+    const input = applyNowSchema.parse({ id: formData.get("id"), publish: formData.get("publish") });
+    if (input.publish) await requirePermission("catalog:publish");
+    if (!(await singleStepApproval(user.role))) return { error: (await getTranslations("Products"))("singleStep.off") };
+    productId = input.id;
+    const [res] = await approveNow([productId], user.id, { publish: input.publish });
+    if (res && !res.ok) return { error: res.issues ? `${(await getTranslations("Products"))("readiness.blockedSave")} ${await issuesText(res.issues)}` : (res.error ?? "") };
+  } catch (e) {
+    return { error: message(e) };
+  }
+  refreshPrices();
+  revalidateProduct(productId);
+  return { ok: "applied" };
 }

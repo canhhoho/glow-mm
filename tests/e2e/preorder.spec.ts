@@ -65,12 +65,14 @@ test("khách đặt trước SP hết hàng → admin thấy ở danh sách ch�
 
     // Hàng về: nhả giữ hàng tạm + nhập 1 cái qua phiếu nhập (seed không có tồn SKU này) → phiếu nhắc có đơn đặt trước chờ.
     await release();
+    // Đề xuất #3 chuyển theo thứ tự đặt: nhập đủ cho mọi đơn đang chờ SKU này (glow_test có thể còn đơn sót từ lần chạy trước).
+    const waitingQty = await db(async (c) => Number((await c.query(`SELECT COALESCE(SUM(i.qty),0) AS n FROM "OrderItem" i JOIN "Order" o ON o.id = i."orderId" WHERE i.sku = $1 AND o.status = 'AWAITING_STOCK'`, [SKU])).rows[0].n));
     const lot = `PO${Date.now().toString(36).toUpperCase()}`;
     await page.goto("/admin/inventory/documents/new?type=RECEIVE");
     await page.getByRole("checkbox", { name: `Chọn ${SKU}`, exact: true }).check();
     await page.getByRole("button", { name: "Tiếp tục nhập thông số", exact: true }).click();
     await page.getByLabel("Áp kho này cho tất cả").selectOption({ label: "THAM — Kho Thắm" });
-    await page.getByLabel(`Số lượng ${SKU}`, { exact: true }).fill("1");
+    await page.getByLabel(`Số lượng ${SKU}`, { exact: true }).fill(String(waitingQty));
     await page.getByLabel(`Số lô ${SKU}`, { exact: true }).fill(lot);
     await page.getByLabel(`Giá mua/đv (VND) ${SKU}`, { exact: true }).fill("85000");
     await page.getByRole("button", { name: "Lưu nháp" }).click();
@@ -78,10 +80,11 @@ test("khách đặt trước SP hết hàng → admin thấy ở danh sách ch�
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Ghi sổ" }).click();
     await expect(page.getByTestId("receipt-preorders")).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId("receipt-preorders").getByRole("link").click();
-    await expect(page).toHaveURL(/\/admin\/orders\/preorders$/);
-    await expect(card).toContainText("Đủ hàng");
-    await card.getByRole("button", { name: "Hàng đã về — chuyển xử lý" }).click();
+    // Đề xuất #3: chuyển ngay trên phiếu nhập (một nút cho mọi đơn đủ hàng, theo thứ tự đặt).
+    page.once("dialog", (d) => d.accept());
+    await page.getByTestId("receipt-preorders").getByRole("button", { name: /^Chuyển \d+ đơn đủ hàng sang xử lý$/ }).click();
+    await expect(page.getByTestId("preorders-released")).toContainText(/Đã chuyển \d+ đơn đặt trước sang xử lý/, { timeout: 15_000 });
+    await page.goto("/admin/orders/preorders");
     await expect(page.getByTestId("preorder-order").filter({ hasText: code })).toHaveCount(0, { timeout: 15_000 });
 
     await page.goto(`/admin/orders?q=${code}`);

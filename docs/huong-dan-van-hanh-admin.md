@@ -138,7 +138,7 @@ Làm theo vai trò. Mục ghi "(QTV)" chỉ Quản trị viên mới thấy.
 **Nhân viên đơn hàng / Quản trị viên**
 - [ ] Đơn mới từ Facebook, Viber, điện thoại: **Đơn hàng › Danh sách đơn › Tạo đơn** ([mục 10.2](#102-tạo-đơn-thủ-công)).
 - [ ] **Xác nhận đơn** (COD) / **Đã nhận tiền** (chuyển khoản) cho các đơn đã gọi/đối chiếu.
-- [ ] **Đơn đặt trước**: đơn nào hiện **Đủ hàng** thì bấm **Hàng đã về — chuyển xử lý** ([mục 10.9](#109-đơn-đặt-trước)).
+- [ ] **Đơn đặt trước**: có đơn **Đủ hàng** thì bấm **Chuyển N đơn đủ hàng sang xử lý** ([mục 10.9](#109-đơn-đặt-trước)).
 - [ ] Duyệt **Đánh giá** của khách (**Đăng** / **Từ chối**).
 
 **Quản lý kho / Quản trị viên**
@@ -488,6 +488,7 @@ Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nh�
 - **Sản phẩm đã duyệt:** nội dung đổi qua Excel đi vào **bản đang sửa** chờ duyệt ([9.4](#94-sửa-sản-phẩm-đã-duyệt)); khối lượng áp dụng ngay. Excel không đổi giá / hoa hồng.
 - **Excel chỉ là giai đoạn tạo sản phẩm (19/11/2026):** bảng xem trước ghi dưới nhãn trạng thái từng dòng: **"Chỉ hồ sơ sản phẩm"**, **"Hồ sơ sản phẩm · giá mua … · SL dự kiến nhập N"**. Cột **Số lô / Loại hàng / Hạn sử dụng / Ngày sản xuất** của file cũ được bỏ qua kèm lưu ý (file mẫu mới không còn các cột này). File "danh sách sản phẩm hiện có" điền sẵn Giá mua hiện tại và SL dự kiến nhập (0 = để trống).
 - 📦 **Excel không tạo phiếu nhập:** hộp kết quả ghi "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi." kèm link **Tạo phiếu nhập kho**. Khi hàng về, tạo phiếu ở [8.2](#82-phiếu-nhập-kho) — số lượng và giá mua được điền sẵn.
+- **Đặt giá ngay sau khi nhập (17/12/2026):** nếu lượt nhập còn SKU giá 0, hộp kết quả có nút **Đặt giá cho {n} SKU vừa nhập**. Nút mở trang Giá bán lọc sẵn đúng các SKU đó (tối đa 200).
 - **Gửi duyệt ngay** bỏ qua sản phẩm chưa đủ điều kiện (vd chưa có giá): "Chưa gửi được {n} sản phẩm (chưa đủ điều kiện): … Giá bán ≤ 0". Đặt giá ([mục 7](#7-giá-bán-và-tỷ-giá)) rồi gửi duyệt.
 - **Duyệt luôn** chỉ duyệt sản phẩm mà lượt nhập này là thay đổi duy nhất. Sản phẩm đã có thay đổi / đang chờ duyệt từ trước được liệt kê "Chưa duyệt luôn … — mở xem đầy đủ rồi duyệt".
 
@@ -589,6 +590,10 @@ Giá bán MMK = Giá bán VND ÷ tỷ giá (VND cho 1 MMK) + Vận chuyển (MMK
    - Điền **Lãi mong muốn (VND/sp)**, **Vận chuyển (MMK/sp)**, **CTV (MMK/sp)** (gợi ý lấy từ lần thủ công trước / cước tính giá gần nhất).
    - **Giá bán VND** và **Giá bán cuối (MMK)** tự tính; giá cuối **không sửa tay**. Muốn đổi giá thì đổi lãi / vận chuyển / CTV.
 4. Tuỳ chọn **Gửi duyệt ngay** / **Duyệt luôn** (tick sẵn cho người có quyền duyệt), rồi bấm **Lưu giá**.
+
+**Giá muốn bán (17/12/2026):** mỗi dòng có ô **Giá muốn bán**. Gõ giá MMK muốn bán, hệ thống tự điền **Lãi** sao cho ra đúng giá đó: lãi = (giá muốn bán − vận chuyển − CTV) quy về VND − giá mua, làm tròn xuống. Giá cuối vẫn qua làm tròn lên nên có thể cao hơn vài trăm, và ô sẽ báo khi bị làm tròn. Giá muốn bán thấp hơn giá vốn thì báo, không điền. Lãi dưới 10% giá mua thì hiện cảnh báo **Lãi dưới 10% giá mua**.
+
+**Đặt giá ngay trong trang sản phẩm (17/12/2026):** bước 3 (Giá) của trang sản phẩm có khối **Đặt giá ngay tại đây**. Đây chính là bảng nhập thủ công ở trên, chỉ gồm các SKU của sản phẩm đó, nên không phải sang trang Giá bán. Nút **Đặt giá** vẫn giữ.
 
 **Áp hàng loạt (16/12/2026):** bấm bút chì ở các dòng cần đổi (hoặc **Sửa tất cả dòng**), điền **Lãi / Vận chuyển / CTV** ở thanh phía trên bảng rồi bấm **Áp cho N dòng đang sửa** — ô để trống giữ nguyên; chỉ điền ô, công thức không đổi; kiểm cột Giá bán rồi mới **Lưu giá**. SKU chưa có kho bán được liệt kê ở thông báo đầu trang — bấm SKU để mở trang sản phẩm và gán kho.
 
@@ -793,6 +798,14 @@ Bước 5: **Bật hiển thị trên web** (chỉ hiện khi các bước trư�
 - Đổi tồn kho, khối lượng, hoa hồng, đặt trước **không** kích hoạt duyệt lại.
 - Khi bật hiển thị hàng loạt mà có sản phẩm còn lỗi, hệ thống báo "{count} sản phẩm chưa bật được vì còn lỗi:" kèm lý do từng sản phẩm.
 
+### 9.7. Chế độ một bước (tắt duyệt hai bước)
+
+17/12/2026. Bỏ tick **Duyệt hai bước khi sửa sản phẩm** ở **Cấu hình cửa hàng** ([15.1](#151-cấu-hình-cửa-hàng)). Chế độ này **chỉ áp cho Quản trị viên** (người có quyền duyệt). Người không có quyền duyệt vẫn **Gửi duyệt** như cũ.
+- **Trang sản phẩm:** không còn **Gửi duyệt** / **Lưu & Gửi duyệt**, chỉ có **Lưu**. Sửa sản phẩm đã duyệt (tên, mô tả, ảnh, giá…) thì 👁 **khách thấy ngay**, không tạo bản chờ duyệt. Nếu sản phẩm còn lỗi mở bán (thiếu giá/kho/phân loại), thay đổi được giữ lại kèm thông báo "Đã lưu nhưng chưa áp dụng cho khách: …". Sửa xong lỗi thì bấm **Áp dụng thay đổi**.
+- **Sản phẩm mới:** nút **Đăng bán** (duyệt + bật hiển thị trong một lần bấm, có hộp xác nhận). Người không có quyền đăng bán thấy **Duyệt (chưa đăng)**.
+- **Giá bán / nhập Excel / áp bảng giá:** không còn ô **Gửi duyệt ngay** / **Duyệt luôn**; dòng ghi chú cho biết thay đổi áp dụng ngay. Khi giá đổi **từ 20% trở lên** so với giá đang bán, **Lưu giá** hỏi lại kèm danh sách SKU.
+- Mọi thay đổi vẫn ghi **Nhật ký thao tác**. Tắt/bật cài đặt cũng được ghi lại.
+
 ---
 
 ## 10. Đơn hàng
@@ -866,7 +879,7 @@ Khách **không còn tải được ảnh biên lai**; chuyển khoản chỉ đ
 ### 10.5. In nhãn, phiếu lấy hàng và xuất file VTP
 
 **Phiếu lấy hàng (soạn hàng)**
-1. Ở danh sách đơn tick các đơn cần soạn → **In phiếu lấy hàng**.
+1. Ở danh sách đơn tick các đơn cần soạn → **In phiếu soạn + nhãn** (17/12/2026: trước đây là **In phiếu lấy hàng**). Một trang in gồm phiếu lấy hàng khổ A4, sau đó mỗi đơn một **nhãn ship khổ A6**. Nếu nhãn in bằng máy in nhãn riêng, bấm **Chỉ in phiếu (bỏ nhãn)** rồi in nhãn bằng nút **In nhãn** ở danh sách đơn. Trình duyệt không hỗ trợ trang khổ khác nhau thì in nhãn riêng như vậy [CẦN XÁC MINH trên máy in của shop].
 2. Phiếu gom theo kho → SKU → lô gợi ý (**Lô / HSD**), có phần **Đóng gói theo đơn**.
 3. Bấm **Chốt lô & In** để **khoá lô** cho các đơn đã xác nhận rồi in → "Đã chốt lô cho {count} đơn". Trạng thái từng đơn: "Đã có lô đề xuất", "Chưa xác nhận — không chốt lô", "Thiếu hàng — không chốt được".
 4. Phiếu đã chốt **không giữ thêm hàng**, nhưng khi bàn giao hệ thống xuất **đúng các lô đã chốt**; nếu không còn khớp: "Phiếu soạn không còn khớp (lô không đủ / hết hạn bán hoặc đơn đã đổi) — in lại phiếu soạn".
@@ -915,11 +928,20 @@ Lỗi: "Chỉ trả hàng cho đơn đang giao hoặc đã hoàn tất"; "Trả 
 
 ### 10.7. Thao tác hàng loạt
 
-Ở danh sách đơn: **Chọn / bỏ chọn tất cả**, tick từng đơn ("Đã chọn {count} đơn"), rồi dùng thanh công cụ: **In nhãn**, **In phiếu lấy hàng**, **Xác nhận đơn COD**, ô đơn vị vận chuyển (mặc định "VTP") + **Đã bàn giao vận chuyển**, **Giao thành công**.
+Ở danh sách đơn: **Chọn / bỏ chọn tất cả**, tick từng đơn ("Đã chọn {count} đơn"), rồi dùng thanh công cụ: **In nhãn**, **In phiếu soạn + nhãn**, **Xác nhận đơn COD**, ô đơn vị vận chuyển (mặc định "VTP") + **Đã bàn giao vận chuyển**, **Giao thành công**.
 
 - Tối đa **100 đơn** một lần; mỗi đơn xử lý độc lập, kết quả "Đã xử lý {done}/{total} đơn" kèm danh sách đơn lỗi.
 - Hộp xác nhận: "Bàn giao {count} đơn đã chọn? Hàng sẽ được xuất kho theo FEFO, không hoàn tác được."
 - **Huỷ đơn** và **Đã nhận tiền** **không** làm hàng loạt được (cố ý, tránh nhầm).
+- **Hàng việc (17/12/2026):** mở từ ô ở **Tổng quan** ([14.1](#141-tổng-quan)), danh sách được lọc theo **bước tiếp theo** (`?task=`), **đơn cũ nhất lên đầu**. Đầu danh sách có dòng hướng dẫn việc cần làm, và thanh công cụ chỉ hiện nút hợp với bước đó:
+
+  | Hàng việc | Đơn nằm ở đây | Làm gì |
+  |---|---|---|
+  | **Cần gọi xác nhận** | COD chờ xác nhận | Gọi khách → tick → **Xác nhận đơn COD** |
+  | **Cần kiểm tiền chuyển khoản** | Chuyển khoản chờ xác nhận | Mở từng đơn → **Đã nhận tiền** (không có hàng loạt) |
+  | **Cần soạn & in** | Chuẩn bị giao, chưa **Chốt lô & In** | Chọn tất cả → **In phiếu soạn + nhãn** → **Chốt lô & In** |
+  | **Chưa gửi VTP** | Chuẩn bị giao, chưa xuất file VTP | **Mở trang Xuất VTP**; giao cho VTP xong → **Đã bàn giao vận chuyển** |
+  | **Chờ mã vận đơn** | Đang giao, chưa có mã vận đơn | **Mở trang Nhập mã vận đơn** (dán danh sách từ VTP) |
 
 ### 10.8. Người trả cước, địa chỉ, phí ship
 
@@ -936,7 +958,7 @@ Lỗi: "Chỉ trả hàng cho đơn đang giao hoặc đã hoàn tất"; "Trả 
 
 **Khi hàng về:**
 1. Nhập kho và **Ghi sổ** phiếu nhập ([8.2](#82-phiếu-nhập-kho)).
-2. Vào **Đơn đặt trước**; đơn **Đủ hàng** thì bấm **Hàng đã về — chuyển xử lý**.
+2. Ngay trên phiếu nhập vừa ghi sổ (khối "Có {count} đơn đặt trước…"), hoặc ở đầu trang **Đơn đặt trước**, bấm **Chuyển {count} đơn đủ hàng sang xử lý** (17/12/2026). Một lần bấm chuyển mọi đơn đủ hàng **theo thứ tự đặt**. Trên phiếu nhập, nút chỉ tính đơn có hàng trong phiếu đó. Đơn đã trả trước sang **Chuẩn bị giao**, đơn khác sang **Chờ xác nhận**. Kết quả hiện "Đã chuyển {count} đơn đặt trước sang xử lý — nhớ gọi khách xác nhận.". Đơn lỗi (vd tồn vừa đổi) được liệt kê riêng, các đơn khác vẫn chuyển. Muốn chuyển từng đơn thì vẫn có nút **Hàng đã về — chuyển xử lý** ở từng đơn.
 3. Hệ thống kiểm tồn, 📦 **giữ hàng**, đơn sang **Chờ xác nhận** và **thời gian giữ hàng bắt đầu tính từ lúc này**. Sau đó xử lý như đơn thường ([10.4](#104-xác-nhận-đơn-và-ghi-nhận-tiền)).
 
 **Khách chuyển khoản trước (21/11/2026):** đơn đặt trước chuyển khoản được trả tiền ngay khi còn chờ hàng.
@@ -946,7 +968,7 @@ Lỗi: "Chỉ trả hàng cho đơn đang giao hoặc đã hoàn tất"; "Trả 
 
 Muốn bỏ đơn đặt trước: **Huỷ đơn** ở trang đơn.
 
-Từ 17/12/2026, sau **Hàng đã về — chuyển xử lý** hàng giữ cho đơn **không hết hạn**: hệ thống không tự huỷ đơn khách đã chờ nhiều ngày; nhớ gọi khách xác nhận hoặc huỷ tay.
+Từ 17/12/2026, sau **Hàng đã về — chuyển xử lý**, hàng giữ cho đơn **không hết hạn**: hệ thống không tự huỷ đơn khách đã chờ nhiều ngày, nên nhớ gọi khách xác nhận hoặc huỷ tay. Đơn đặt trước đã chuyển sang **Chờ xác nhận** quá **3 ngày** mà chưa xác nhận sẽ hiện ở ô **Đặt trước đã có hàng, chờ gọi quá 3 ngày** ở **Tổng quan** (danh sách lọc `?stalePreorder=1`).
 
 ### 10.10. Đánh giá của khách
 
@@ -1100,7 +1122,7 @@ Bấm tên bạn (góc phải trên) → **Tài khoản của tôi** → **Đổ
 ### 14.1. Tổng quan
 
 **Tổng quan** (chọn xem 7 hoặc 30 ngày). Mỗi người thấy các khối theo quyền:
-- **Việc cần làm** (mọi vai trò; mỗi ô bấm vào ra danh sách lọc sẵn): **COD chờ gọi xác nhận**, **Chờ nhận chuyển khoản**, **Chờ hàng về (đặt trước)**, **Chuẩn bị giao**, **Đang giao**, **Đang giao từ 7 ngày**, **Đơn quá hạn giữ hàng**; Quản trị viên thêm **Chờ tiền về cửa hàng**.
+- **Việc cần làm** (mọi vai trò; mỗi ô bấm vào ra danh sách lọc sẵn). Từ 17/12/2026 các ô xếp theo **bước tiếp theo** của đơn: **COD chờ gọi xác nhận**, **Chờ nhận chuyển khoản**, **Cần soạn & in**, **Chưa gửi VTP**, **Chờ mã vận đơn**, **Đang giao từ 7 ngày**, rồi **Chờ hàng về (đặt trước)** và **Đơn quá hạn giữ hàng**. Khi có đơn thì thêm **Cần hoàn tiền** và **Đặt trước đã có hàng, chờ gọi quá 3 ngày**. Năm ô đầu mở **hàng việc** ([10.7](#107-thao-tác-hàng-loạt)). Quản trị viên thấy thêm **Chờ tiền về cửa hàng**.
 - **Cảnh báo kho** (mọi vai trò): **Tồn thấp**, **Hết hạn / ngừng bán / cận date**, **Nên đặt thêm**, **Lô chưa biết hạn sử dụng**.
 - (Quản trị viên) khối sản phẩm: **Sản phẩm**, **SKU còn hàng**, **SP chờ duyệt**, **Đang bán**, số đơn; **Công việc cần xử lý** (17/12/2026: "SKU chưa có giá bán" và "SKU chưa nhập hàng" đếm theo **SKU**, khớp số ở trang Giá bán và Tồn kho; "thiếu hình ảnh" đếm sản phẩm và mở trang nhập ảnh hàng loạt); **Phiếu nhập kho gần đây**; **Sản phẩm cập nhật gần đây**; **Quy trình đăng bán sản phẩm**.
 - (Quản trị viên) **Kinh doanh 30 ngày**: doanh thu hôm nay, doanh thu, biên lợi nhuận, đơn hoàn tất, **Xem báo cáo**.
@@ -1150,6 +1172,7 @@ Chỉ **Quản trị viên**.
 |---|---|---|---|
 | **Cửa hàng web** | **Nhận đơn trên web** | bật | 👁 **Tắt** → khách vẫn xem hàng nhưng không đặt được ("Đang tạm ngừng nhận đơn trên web"). **Đơn tạo trong admin không bị ảnh hưởng.** Dùng khi nghỉ lễ, kiểm kê, sự cố |
 | | **Bắt buộc in phiếu soạn (chốt lô) trước khi bàn giao** | tắt | Bật → không bàn giao được nếu chưa **Chốt lô & In** |
+| | **Duyệt hai bước khi sửa sản phẩm (gửi duyệt → duyệt)** | bật | 17/12/2026. **Tắt** khi chỉ chủ shop làm sản phẩm → chế độ **một bước** ([9.7](#97-chế-độ-một-bước-tắt-duyệt-hai-bước)). Bật lại khi có người khác soạn sản phẩm |
 | **Hạn dùng** | **Ngừng bán khi còn hạn dưới (ngày)** | 90 | 📦 Lô cận hạn hơn mức này không bán/xuất, không tính vào **Còn bán** |
 | | **Cảnh báo cận date dưới (ngày)** | 180 | Hiện cảnh báo "Cận date". Phải ≥ ngưỡng ngừng bán, nếu không: "Ngưỡng cảnh báo phải ≥ ngưỡng ngừng bán" |
 | **Đơn hàng** | **Giữ hàng chờ chuyển khoản (giờ)** | 24 (1–168) | Quá giờ → tự huỷ đơn chuyển khoản |

@@ -22,6 +22,8 @@ import { updateTracking } from "./tracking";
 import { recordRefund } from "./refunds";
 import { updateOrderRecipient } from "./recipient";
 import { applyBulkTracking, planBulkTracking, type TrackingState } from "./bulk-tracking";
+import { releaseReadyPreorders } from "./preorder-release";
+import { salesBlockDays } from "@/server/inventory/documents";
 
 /** Server Action cho admin đơn hàng. Quyền luôn kiểm ở đây (requirePermission) và lần nữa trong domain. */
 
@@ -275,4 +277,35 @@ export async function returnItemsAction(_prev: ActionState, formData: FormData):
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
   return { ok: "returned" };
+}
+
+/**
+ * Đề xuất #3 (17/12/2026): chuyển mọi đơn đặt trước đã đủ hàng sang xử lý (theo thứ tự đặt). `documentId` (phiếu nhập đã ghi
+ * sổ) → chỉ đơn có hàng trong phiếu đó; không có → mọi đơn đủ hàng (trang Đơn đặt trước).
+ */
+export async function releasePreordersAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  let back: string;
+  try {
+    const user = await requirePermission(TRANSITIONS.stockArrived.permission);
+    const documentId = formData.get("documentId");
+    let variantIds: string[] | undefined;
+    if (typeof documentId === "string" && documentId) {
+      const doc = await prisma.stockDocument.findUnique({ where: { id: documentId }, select: { type: true, status: true, lines: { select: { variantId: true } } } });
+      if (!doc || doc.type !== "RECEIVE" || doc.status !== "POSTED") return { error: (await getTranslations("Preorders"))("releaseNoDoc") };
+      variantIds = doc.lines.map((l) => l.variantId);
+    }
+    const results = await releaseReadyPreorders({ now: new Date(), blockDays: await salesBlockDays(), variantIds }, { userId: user.id, role: user.role });
+    revalidatePath("/admin/orders", "layout");
+    revalidatePath("/admin");
+    const t = await getTranslations("Preorders");
+    if (results.length === 0) return { error: t("releaseNone") };
+    const failed = await Promise.all(results.flatMap((r) => (r.ok ? [] : [message(r.error).then((m) => `${r.code}: ${m}`)])));
+    const done = results.length - failed.length;
+    if (failed.length) return { error: `${t("released", { done, total: results.length })} ${failed.join("; ")}` };
+    // Trang tự làm mới sau action (khối nhắc / nút biến mất) → báo kết quả qua tham số URL.
+    back = `${variantIds ? `/admin/inventory/documents/${documentId}` : "/admin/orders/preorders"}?released=${done}`;
+  } catch (e) {
+    return { error: await message(e) };
+  }
+  redirect(back);
 }

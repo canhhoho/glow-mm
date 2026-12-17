@@ -15,6 +15,7 @@ import { productName } from "@/server/inventory/queries";
 import { PRODUCT_EDIT_INCLUDE, toProductEditData, type ProductEditData } from "./admin-queries";
 import { saveProduct } from "./products";
 import { IMPORT_PRICE_PREFIX } from "./product-pricing";
+import { ZERO_PRICE_VARIANT } from "@/server/pricing/selling-prices";
 import { brandSlug } from "./brands";
 import { MAX_SHEET_ROWS } from "./catalog-sheet-read";
 import { isStandardVariantLabel } from "@/lib/variant-label";
@@ -591,6 +592,10 @@ export async function commitCatalogImport(raw: unknown, userId: string, opts: { 
         data: { ...result, fileTag, ...(review && { submitted: review.submitted.length, notSubmitted: review.skipped.length }) },
       },
     });
-    return { ...result, review };
+    // Đề xuất #6 (17/12/2026): SKU của các SP vừa nhập còn giá 0 → nút "Đặt giá cho N SKU vừa nhập" (trang Giá bán lọc sẵn).
+    const unpricedVariantIds = touched.length
+      ? (await tx.variant.findMany({ where: { ...ZERO_PRICE_VARIANT, productId: { in: touched } }, orderBy: { sku: "asc" }, select: { id: true } })).map((v) => v.id)
+      : [];
+    return { ...result, review, unpricedVariantIds };
   }, { maxWait: 10_000, timeout: 120_000 });
 }

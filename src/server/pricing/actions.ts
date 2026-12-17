@@ -10,6 +10,7 @@ import { assertFeature } from "@/server/feature-guard";
 import { can } from "@/server/auth/roles";
 import { finishBatchReview } from "@/server/catalog/batch-review-text";
 import { refreshPrices } from "@/server/catalog/refresh-prices";
+import { singleStepApproval } from "@/server/catalog/single-step";
 import type { ActionState } from "@/server/inventory/actions";
 import { applyManualPricing, applyRun, cancelRun, createRate, previewRun } from "./runs";
 
@@ -89,6 +90,8 @@ async function outcomeText(res: ApplyOutcome, runId: string, userId: string, app
 
 /** §6.4: gửi duyệt = thao tác của người quản lý SP; "Duyệt luôn" chỉ người có quyền duyệt (server kiểm lại). */
 async function reviewOptions(formData: FormData, role: Parameters<typeof can>[0]) {
+  // Đề xuất #1 (17/12/2026): chế độ một người duyệt → giá áp dụng ngay khi lưu (gửi + duyệt luôn, không còn ô chọn).
+  if (can(role, "catalog:manage") && (await singleStepApproval(role))) return { submit: true, approve: true };
   const submit = formData.get("submitNow") === "on" && can(role, "catalog:manage");
   const approve = submit && formData.get("approveNow") === "on";
   if (approve) await requirePermission("catalog:approve");

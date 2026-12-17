@@ -11,13 +11,15 @@ import { normalizeMmPhone, phoneSearchDigits } from "@/lib/phone";
 import { toUnicode } from "@/lib/myanmar";
 import { ORDER_STATUSES, PREPARING_STATUSES } from "./state-machine";
 import { needsRefund, REFUND_DUE_WHERE } from "./refunds";
+import { stalePreorderWhere } from "./preorder-release";
+import { orderTaskWhere, type OrderTask } from "./task-queue";
 import { pageNumber } from "@/lib/pagination";
 import { optionalRange } from "@/lib/date-range";
 import { addDays, yangonDayStart } from "@/lib/time";
 
 /** Truy vấn cho admin đơn hàng (đọc, không thay đổi dữ liệu). */
 
-export type OrderListFilter = { status?: string; paymentMethod?: string; channel?: string; q?: string; overdue?: boolean; refund?: boolean; affiliateId?: string; from?: string; to?: string; locationId?: string; page?: number; shippingDays?: number };
+export type OrderListFilter = { status?: string; paymentMethod?: string; channel?: string; q?: string; overdue?: boolean; refund?: boolean; stalePreorder?: boolean; task?: OrderTask; affiliateId?: string; from?: string; to?: string; locationId?: string; page?: number; shippingDays?: number };
 
 const CHANNELS = ["WEB", "FACEBOOK", "VIBER", "PHONE"] as const;
 
@@ -60,14 +62,15 @@ export async function listOrdersPageAdmin(filter: OrderListFilter, now = new Dat
     status: "PENDING",
     reservations: { some: { status: "ACTIVE", expiresAt: { lte: now } } },
   };
-  where.AND = [...(filter.overdue ? [overdueWhere] : []), ...(filter.refund ? [REFUND_DUE_WHERE] : [])];
+  where.AND = [...(filter.overdue ? [overdueWhere] : []), ...(filter.refund ? [REFUND_DUE_WHERE] : []), ...(filter.stalePreorder ? [stalePreorderWhere(now)] : []), ...(filter.task ? [orderTaskWhere(filter.task)] : [])];
 
   const take = Math.max(1, Math.min(200, Math.trunc(pageSize)));
   return prisma.$transaction(async tx => {
     const total = await tx.order.count({ where });
     const pages = Math.max(1, Math.ceil(total / take));
     const page = Math.min(pages, pageNumber(filter.page));
-    const orders = await tx.order.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], take, skip: (page-1)*take,
+    // Hàng việc (đề xuất #5): đơn cũ nhất lên đầu — làm theo thứ tự đến.
+    const orders = await tx.order.findMany({ where, orderBy: [{ createdAt: filter.task ? "asc" : "desc" }, { id: "asc" }], take, skip: (page-1)*take,
       include: { _count: { select: { items: true } }, affiliate: { select: { code: true } }, reservations: { where: { status: "ACTIVE", expiresAt: { lte: now } }, select: { id: true }, take: 1 } } });
     return { total, page, pages, orders: orders.map(({ reservations, ...o })=>({ ...o, overdue: o.status === "PENDING" && reservations.length > 0, refundDue: needsRefund(o) })) };
   }, { isolationLevel: "RepeatableRead" });

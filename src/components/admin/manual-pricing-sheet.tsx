@@ -4,6 +4,7 @@ import { ManualPriceForm } from "@/components/admin/manual-price-form";
 import { LinkButton, Section } from "@/components/admin/ui";
 import { Notice } from "@/components/ui/notice";
 import type { manualPricingView } from "@/server/pricing/manual";
+import { getBoolSetting } from "@/server/settings";
 
 /**
  * Bảng đặt giá thủ công, mỗi kho bán một khung (19/11/2026: kho nhập VN và kho mua tại Myanmar dùng CHUNG một bảng —
@@ -12,6 +13,8 @@ import type { manualPricingView } from "@/server/pricing/manual";
  */
 export async function ManualPricingSheet({ view, canReview, canApprove, editAll = false }: { view: Awaited<ReturnType<typeof manualPricingView>>; canReview: boolean; canApprove: boolean; editAll?: boolean }) {
   const t = await getTranslations("SellingPrices.manualPage");
+  // Đề xuất #1: người có quyền duyệt + cài đặt "Duyệt hai bước" tắt → giá áp dụng ngay (cùng điều kiện `singleStepApproval`).
+  const singleStep = canReview && canApprove && !(await getBoolSetting("catalog.twoStepApproval"));
   return (<>
       {view.groups.length === 0 && view.unplaced.length === 0 && <Notice tone="info">{t("empty")}</Notice>}
       {view.unplaced.length > 0 && (
@@ -49,6 +52,7 @@ export async function ManualPricingSheet({ view, canReview, canApprove, editAll 
               roundTo={view.roundTo}
               canReview={canReview}
               canApprove={canApprove}
+              singleStep={singleStep}
               editAll={editAll && !mmk}
             />
           </Section>

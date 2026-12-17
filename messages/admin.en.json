@@ -107,7 +107,12 @@
       "bulkField": "{field} — apply to rows being edited",
       "bulkKeep": "keep",
       "bulkApply": "Apply to {count} rows being edited",
-      "bulkHint": "Pick rows with the pencil button (or \"Edit all rows\"), fill the fields to change, then Apply — blank fields stay as they are. Check the Price column before saving."
+      "bulkHint": "Pick rows with the pencil button (or \"Edit all rows\"), fill the fields to change, then Apply — blank fields stay as they are. Check the Price column before saving.",
+      "targetPrice": "Target price",
+      "targetBelowCost": "Below cost (purchase + shipping + affiliate) — no profit possible",
+      "targetRounded": "Price will round up to {price}",
+      "lowProfit": "Profit below 10% of purchase price",
+      "bigChangeConfirm": "Prices go live immediately. {count} SKUs change by 20% or more: {list}. Save?"
     }
   },
   "Nav": {
@@ -310,7 +315,11 @@
       "publish": "Publish",
       "publishHint": "Show the product on the website"
     },
-    "refundDue": "Refunds due"
+    "refundDue": "Refunds due",
+    "stalePreorders": "Pre-orders in stock, awaiting call over {days} days",
+    "toPick": "To pick & print",
+    "toVtp": "Not sent to VTP",
+    "toTrack": "Awaiting tracking no."
   },
   "Role": {
     "ADMIN": "Administrator",
@@ -974,7 +983,8 @@
       "saved": "Prices saved",
       "setPrice": "Set price",
       "whereHelp": "Selling price and CTV commission are set on the Selling prices page (manual entry).",
-      "commission": "Affiliate: {value}"
+      "commission": "Affiliate: {value}",
+      "inlineTitle": "Set prices here"
     },
     "approval": {
       "approve": "Approve",
@@ -1135,7 +1145,17 @@
       "product_approve_backfill": "Approved by system on migration"
     },
     "moveStranded": "{count} SKUs still have stock in the old warehouse and cannot be sold yet: {skus}. Create a transfer to the new warehouse to keep selling.",
-    "moveTransfer": "Create a transfer"
+    "moveTransfer": "Create a transfer",
+    "singleStep": {
+      "publish": "Publish",
+      "approve": "Approve (not published)",
+      "apply": "Apply changes",
+      "publishConfirm": "Publish this product? Customers will see it on the website right away.",
+      "applyConfirm": "Apply the changes so customers see them right away?",
+      "notApplied": "Saved but not applied for customers yet:",
+      "off": "Two-step approval is on — use Submit, then Approve.",
+      "help": "Two-step approval is off (Store settings): saved content, images and prices go live immediately; if the product still has launch errors, the changes are kept until you press \"Apply changes\" after fixing them."
+    }
   },
   "Orders": {
     "exportVtp": "Export VTP Excel",
@@ -1326,7 +1346,7 @@
       "toggleAll": "Select / clear all",
       "selected": "{count} orders selected",
       "printLabels": "Print labels",
-      "printPick": "Print pick list",
+      "printPick": "Print pick list + labels",
       "confirmCod": "Confirm COD orders",
       "carrier": "Carrier",
       "ship": "Handed to carrier",
@@ -1362,7 +1382,10 @@
       },
       "pickCostEstimated": "Estimated cost",
       "pickCostMissingLot": "No cost — cannot hand over yet",
-      "pickCostMissing": "{count} lots on the list have no cost yet — orders using these lots cannot be handed over. Check those lots' receipts first (purchase price + rate, posted)."
+      "pickCostMissing": "{count} lots on the list have no cost yet — orders using these lots cannot be handed over. Check those lots' receipts first (purchase price + rate, posted).",
+      "pickWithLabels": "Include shipping labels",
+      "pickWithoutLabels": "Pick list only (no labels)",
+      "pickLabelsNote": "{count} A6 shipping labels at the end. Using a separate label printer → choose \"Pick list only\" and use \"Print labels\" on the order list."
     },
     "shippingPayer": "Delivery charge payer",
     "receiverPays": "Receiver pays delivery",
@@ -1404,7 +1427,31 @@
       "saved": "Delivery details saved",
       "name": "Recipient name"
     },
-    "vtpExported": "Exported to VTP"
+    "vtpExported": "Exported to VTP",
+    "task": {
+      "call": {
+        "title": "Call to confirm",
+        "hint": "Call each customer (tap the phone number), then tick confirmed orders → \"Confirm COD orders\"."
+      },
+      "bank": {
+        "title": "Check bank transfers",
+        "hint": "Open each order, check the bank account for the exact amount → \"Payment received\". No bulk action."
+      },
+      "pick": {
+        "title": "To pick & print",
+        "hint": "Select all → \"Print pick list + labels\" → on the print page press \"Lock lots & print\"."
+      },
+      "vtp": {
+        "title": "Not sent to VTP",
+        "hint": "Export the VTP file for these orders; after handing over to VTP, select them → \"Handed to carrier\".",
+        "link": "Open VTP export"
+      },
+      "tracking": {
+        "title": "Awaiting tracking numbers",
+        "hint": "Handed over but no tracking number yet — paste the code list from VTP to update in one go.",
+        "link": "Open tracking import"
+      }
+    }
   },
   "Settings": {
     "description": "Manage accounts and store operating preferences.",
@@ -1462,13 +1509,17 @@
       },
       "preorder": {
         "defaultLimit": "Default pre-order limit per variant (units, 0 = off)"
+      },
+      "catalog": {
+        "twoStepApproval": "Two-step approval for product edits (submit → approve)"
       }
     },
     "save": "Save settings",
     "saved": "Saved",
     "store": "Web store",
     "checkoutHint": "Untick during maintenance or server migration: customers can browse but cannot place orders. Manual orders in admin are not affected.",
-    "requirePickHint": "Turn on once the warehouse uses pick slips: orders without locked lots cannot be handed over. Off: orders without a slip are issued by FEFO as before."
+    "requirePickHint": "Turn on once the warehouse uses pick slips: orders without locked lots cannot be handed over. Off: orders without a slip are issued by FEFO as before.",
+    "twoStepHint": "Keep on when someone else prepares products so an approver can review. Turn off when only the owner edits products: admins' saved content, images and prices go live immediately (missing price/warehouse/variant is still blocked and everything is logged); price changes of 20% or more ask for confirmation; new products get a one-step \"Publish\" button."
   },
   "Pricing": {
     "rateConfirmed": "Confirmed {count} SKUs keep their price at the new rate",
@@ -2749,7 +2800,9 @@
     "showErrors": "Show error rows",
     "noRows": "No rows match this filter.",
     "plannedNote": "Planned receive qty saved for {n} variants — stock unchanged.",
-    "createReceipt": "Create stock receipt"
+    "createReceipt": "Create stock receipt",
+    "unpricedNote": "{n} imported SKUs have no selling price yet (customers cannot buy them).",
+    "setPrices": "Set prices for {n} imported SKUs"
   },
   "Preorders": {
     "title": "Pre-orders",
@@ -2761,7 +2814,13 @@
     "status": "Status",
     "missing": "Short {n}",
     "ok": "Ready",
-    "paid": "Prepaid"
+    "paid": "Prepaid",
+    "releaseButton": "Move {count} ready orders to processing",
+    "releaseConfirm": "Move {count} ready pre-orders to processing (in order placed)? Stock will be held for them; prepaid orders go to Preparing, others to Awaiting confirmation — remember to call the customers.",
+    "released": "Moved {done}/{total} orders to processing.",
+    "releaseNone": "No ready pre-orders left.",
+    "releaseNoDoc": "Not a posted receipt.",
+    "releasedDone": "Moved {count} pre-orders to processing — remember to call the customers."
   },
   "BatchReview": {
     "legend": "Review after this batch",
@@ -2776,7 +2835,8 @@
     "approved": "{n} approved",
     "notReady": "{n} products not submitted (not ready):",
     "approveFailed": "{n} products not approved (still pending):",
-    "needsReview": "{n} product(s) were not approved now because they have other earlier changes (content, images or prices) — open them to review in full:"
+    "needsReview": "{n} product(s) were not approved now because they have other earlier changes (content, images or prices) — open them to review in full:",
+    "singleStepNote": "Applied immediately on save (two-step approval is off in Store settings)."
   },
   "Agents": {
     "description": "Tokens that let AI assistants (OpenClaw) read store data via /api/agent/mcp. One token per agent; effective permissions never exceed the role of the linked account.",

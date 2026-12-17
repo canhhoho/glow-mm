@@ -44,6 +44,11 @@ export default async function SettingsPage() {
                 <span>{t("keys.orders.requirePickList")}</span>
               </label>
               <p className="text-xs leading-relaxed text-muted-foreground">{t("requirePickHint")}</p>
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border bg-muted/30 p-3 text-sm font-medium">
+                <input name="catalog.twoStepApproval" type="checkbox" defaultChecked={settings.twoStepApproval} className="size-5 shrink-0 accent-primary" />
+                <span>{t("keys.catalog.twoStepApproval")}</span>
+              </label>
+              <p className="text-xs leading-relaxed text-muted-foreground">{t("twoStepHint")}</p>
             </fieldset>
             {/* Hạn dùng tắt (`FEATURES.expiry`): không hiện nhóm nhưng vẫn gửi giá trị cũ bằng ô ẩn — action lưu cài đặt đọc đủ mọi
                 khoá số, thiếu khoá sẽ lưu sai / báo lỗi. */}

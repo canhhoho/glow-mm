@@ -29,9 +29,13 @@ test("DT: chọn nhiều đơn → xác nhận COD hàng loạt → in phiếu l
   await expect(bar.getByTestId("bulk-count")).toHaveText("Đã chọn 2 đơn");
 
   // Phiếu lấy hàng gộp: 2 đơn × 1 = 2 món cùng SKU.
-  const [pick] = await Promise.all([page.waitForEvent("popup"), bar.getByRole("button", { name: "In phiếu lấy hàng" }).click()]);
+  // Đề xuất #5: một lần in = phiếu lấy hàng + nhãn ship ở cuối.
+  const [pick] = await Promise.all([page.waitForEvent("popup"), bar.getByRole("button", { name: "In phiếu soạn + nhãn" }).click()]);
   await expect(pick.getByRole("heading", { name: "Phiếu lấy hàng" })).toBeVisible();
   await expect(pick.getByTestId("pick-line").filter({ hasText: "SV-SUN-50" })).toContainText(`${codes[0]}×1`);
+  await expect(pick.getByTestId("pick-labels").getByTestId("order-label")).toHaveCount(2);
+  await pick.getByRole("link", { name: "Chỉ in phiếu (bỏ nhãn)" }).click();
+  await expect(pick.getByTestId("pick-labels")).toHaveCount(0);
   await pick.screenshot({ path: "test-results/screens/pick-list.png", fullPage: true });
   await pick.close();
   const [labels] = await Promise.all([page.waitForEvent("popup"), bar.getByRole("button", { name: "In nhãn" }).click()]);
@@ -44,9 +48,17 @@ test("DT: chọn nhiều đơn → xác nhận COD hàng loạt → in phiếu l
   await expect(bar.getByTestId("bulk-count")).toHaveText("Đã chọn 0 đơn");
   await page.screenshot({ path: "test-results/screens/bulk-orders.png", fullPage: true });
 
+  // Đề xuất #5: hàng việc "Cần soạn & in" (Tổng quan → ?task=pick): có hướng dẫn, không còn nút xác nhận COD.
+  await page.goto("/admin");
+  await expect(page.getByTestId("todo-pick")).toHaveAttribute("href", "/admin/orders?task=pick");
+  await page.goto(`/admin/orders?task=pick&q=${phone}`);
+  await expect(page.getByTestId("order-task-hint")).toContainText("Cần soạn & in");
+  await expect(bar.getByRole("button", { name: "Xác nhận đơn COD" })).toHaveCount(0);
+  await page.screenshot({ path: "test-results/screens/order-task-pick.png", fullPage: true });
+
   // D3-lite: đơn đã xác nhận → phiếu lấy hàng có lô FEFO; "Chốt lô & In" lưu phiếu soạn.
   for (const code of codes) await page.getByLabel(`Chọn đơn ${code}`).check();
-  const [slip] = await Promise.all([page.waitForEvent("popup"), bar.getByRole("button", { name: "In phiếu lấy hàng" }).click()]);
+  const [slip] = await Promise.all([page.waitForEvent("popup"), bar.getByRole("button", { name: "In phiếu soạn + nhãn" }).click()]);
   await expect(slip.getByTestId("pick-line").filter({ hasText: codes[0] }).getByTestId("pick-lot")).not.toHaveText("—");
   await slip.evaluate(() => {
     window.print = () => {};
@@ -63,7 +75,8 @@ test("DT: chọn nhiều đơn → xác nhận COD hàng loạt → in phiếu l
   await details.close();
   for (const code of codes) await page.getByLabel(`Chọn đơn ${code}`).uncheck();
 
-  // Đã xác nhận rồi → chạy lại báo lỗi từng đơn, không đổi gì.
+  // Đã xác nhận rồi → chạy lại báo lỗi từng đơn, không đổi gì (danh sách thường — hàng việc "pick" không có nút này).
+  await page.goto(`/admin/orders?q=${phone}`);
   for (const code of codes) await page.getByLabel(`Chọn đơn ${code}`).check();
   page.once("dialog", (d) => d.accept());
   await bar.getByRole("button", { name: "Xác nhận đơn COD" }).click();

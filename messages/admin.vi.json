@@ -107,7 +107,12 @@
       "bulkField": "{field} — áp cho các dòng đang sửa",
       "bulkKeep": "giữ nguyên",
       "bulkApply": "Áp cho {count} dòng đang sửa",
-      "bulkHint": "Chọn dòng bằng nút bút chì (hoặc \"Sửa tất cả dòng\"), điền ô cần đổi rồi bấm Áp — ô để trống giữ nguyên. Kiểm tra cột Giá bán rồi mới Lưu giá."
+      "bulkHint": "Chọn dòng bằng nút bút chì (hoặc \"Sửa tất cả dòng\"), điền ô cần đổi rồi bấm Áp — ô để trống giữ nguyên. Kiểm tra cột Giá bán rồi mới Lưu giá.",
+      "targetPrice": "Giá muốn bán",
+      "targetBelowCost": "Thấp hơn giá vốn (giá mua + vận chuyển + CTV) — không tính được lãi",
+      "targetRounded": "Giá sẽ làm tròn lên {price}",
+      "lowProfit": "Lãi dưới 10% giá mua",
+      "bigChangeConfirm": "Giá áp dụng ngay cho khách. {count} SKU đổi từ 20% trở lên: {list}. Lưu?"
     }
   },
   "Nav": {
@@ -310,7 +315,11 @@
       "publish": "Đăng bán",
       "publishHint": "Hiển thị sản phẩm trên website"
     },
-    "refundDue": "Cần hoàn tiền"
+    "refundDue": "Cần hoàn tiền",
+    "stalePreorders": "Đặt trước đã có hàng, chờ gọi quá {days} ngày",
+    "toPick": "Cần soạn & in",
+    "toVtp": "Chưa gửi VTP",
+    "toTrack": "Chờ mã vận đơn"
   },
   "Role": {
     "ADMIN": "Quản trị viên",
@@ -974,7 +983,8 @@
       "saved": "Đã lưu giá",
       "setPrice": "Đặt giá",
       "whereHelp": "Giá bán và hoa hồng CTV đặt ở trang Giá bán (nhập thủ công).",
-      "commission": "CTV: {value}"
+      "commission": "CTV: {value}",
+      "inlineTitle": "Đặt giá ngay tại đây"
     },
     "approval": {
       "approve": "Duyệt",
@@ -1135,7 +1145,17 @@
       "product_approve_backfill": "Hệ thống duyệt khi chuyển đổi"
     },
     "moveStranded": "{count} SKU còn hàng ở kho cũ nên chưa bán được: {skus}. Tạo phiếu chuyển kho sang kho mới để bán tiếp.",
-    "moveTransfer": "Tạo phiếu chuyển kho"
+    "moveTransfer": "Tạo phiếu chuyển kho",
+    "singleStep": {
+      "publish": "Đăng bán",
+      "approve": "Duyệt (chưa đăng)",
+      "apply": "Áp dụng thay đổi",
+      "publishConfirm": "Đăng bán sản phẩm này? Khách sẽ thấy ngay trên web.",
+      "applyConfirm": "Áp dụng các thay đổi cho khách thấy ngay?",
+      "notApplied": "Đã lưu nhưng chưa áp dụng cho khách:",
+      "off": "Đang bật duyệt hai bước — dùng Gửi duyệt rồi Duyệt.",
+      "help": "Đang tắt duyệt hai bước (Cấu hình cửa hàng): lưu nội dung, ảnh, giá là áp dụng ngay cho khách; sản phẩm còn lỗi mở bán thì thay đổi được giữ lại để bấm \"Áp dụng thay đổi\" sau khi sửa."
+    }
   },
   "Orders": {
     "exportVtp": "Xuất Excel VTP",
@@ -1326,7 +1346,7 @@
       "toggleAll": "Chọn / bỏ chọn tất cả",
       "selected": "Đã chọn {count} đơn",
       "printLabels": "In nhãn",
-      "printPick": "In phiếu lấy hàng",
+      "printPick": "In phiếu soạn + nhãn",
       "confirmCod": "Xác nhận đơn COD",
       "carrier": "Hãng vận chuyển",
       "ship": "Đã bàn giao vận chuyển",
@@ -1362,7 +1382,10 @@
       },
       "pickCostEstimated": "Giá vốn tạm",
       "pickCostMissingLot": "Thiếu giá vốn — chưa bàn giao được",
-      "pickCostMissing": "{count} lô trên phiếu chưa có giá vốn — đơn dùng các lô này sẽ không bàn giao được. Kiểm tra phiếu nhập của các lô đó (giá mua + tỷ giá, đã ghi sổ) trước."
+      "pickCostMissing": "{count} lô trên phiếu chưa có giá vốn — đơn dùng các lô này sẽ không bàn giao được. Kiểm tra phiếu nhập của các lô đó (giá mua + tỷ giá, đã ghi sổ) trước.",
+      "pickWithLabels": "Kèm nhãn ship",
+      "pickWithoutLabels": "Chỉ in phiếu (bỏ nhãn)",
+      "pickLabelsNote": "Kèm {count} nhãn ship khổ A6 ở cuối. Nhãn in bằng máy in nhãn riêng → bấm \"Chỉ in phiếu\" rồi dùng nút \"In nhãn\" ở danh sách đơn."
     },
     "shippingPayer": "Người trả cước giao khách",
     "receiverPays": "Người nhận trả cước",
@@ -1404,7 +1427,31 @@
       "saved": "Đã lưu thông tin giao nhận",
       "name": "Tên người nhận"
     },
-    "vtpExported": "Đã xuất VTP"
+    "vtpExported": "Đã xuất VTP",
+    "task": {
+      "call": {
+        "title": "Cần gọi xác nhận",
+        "hint": "Gọi từng khách (bấm số điện thoại), rồi tick các đơn đã chốt → \"Xác nhận đơn COD\"."
+      },
+      "bank": {
+        "title": "Cần kiểm tiền chuyển khoản",
+        "hint": "Mở từng đơn, kiểm tài khoản ngân hàng đúng số tiền → \"Đã nhận tiền\". Không có nút hàng loạt."
+      },
+      "pick": {
+        "title": "Cần soạn & in",
+        "hint": "Chọn tất cả → \"In phiếu soạn + nhãn\" → trên trang in bấm \"Chốt lô & In\"."
+      },
+      "vtp": {
+        "title": "Chưa gửi VTP",
+        "hint": "Xuất file VTP cho các đơn này; giao hàng cho VTP xong thì chọn đơn → \"Đã bàn giao vận chuyển\".",
+        "link": "Mở trang Xuất VTP"
+      },
+      "tracking": {
+        "title": "Chờ mã vận đơn",
+        "hint": "Đơn đã bàn giao nhưng chưa có mã vận đơn — dán danh sách mã từ VTP để cập nhật một lần.",
+        "link": "Mở trang Nhập mã vận đơn"
+      }
+    }
   },
   "Settings": {
     "description": "Quản lý tài khoản và các thiết lập vận hành của cửa hàng.",
@@ -1462,13 +1509,17 @@
       },
       "preorder": {
         "defaultLimit": "Hạn mức đặt trước mặc định mỗi phân loại (cái, 0 = không nhận)"
+      },
+      "catalog": {
+        "twoStepApproval": "Duyệt hai bước khi sửa sản phẩm (gửi duyệt → duyệt)"
       }
     },
     "save": "Lưu cài đặt",
     "saved": "Đã lưu",
     "store": "Cửa hàng web",
     "checkoutHint": "Bỏ chọn khi bảo trì hoặc chuyển server: khách vẫn xem được hàng nhưng không đặt được đơn. Đơn tạo tay trong admin không bị ảnh hưởng.",
-    "requirePickHint": "Bật khi kho đã quen phiếu soạn: đơn chưa chốt lô sẽ không bàn giao được. Tắt: đơn chưa có phiếu vẫn xuất theo FEFO như trước."
+    "requirePickHint": "Bật khi kho đã quen phiếu soạn: đơn chưa chốt lô sẽ không bàn giao được. Tắt: đơn chưa có phiếu vẫn xuất theo FEFO như trước.",
+    "twoStepHint": "Bật khi có người khác soạn sản phẩm để người duyệt xem lại. Tắt khi chỉ chủ shop làm sản phẩm: Quản trị viên lưu nội dung, ảnh, giá là áp dụng ngay cho khách (vẫn chặn khi thiếu giá/kho/phân loại, vẫn ghi nhật ký); đổi giá từ 20% trở lên sẽ hỏi lại; sản phẩm mới có nút \"Đăng bán\" một bước."
   },
   "Pricing": {
     "rateConfirmed": "Đã xác nhận {count} SKU giữ nguyên giá theo tỷ giá mới",
@@ -2749,7 +2800,9 @@
     "showErrors": "Xem các dòng lỗi",
     "noRows": "Không có dòng nào khớp bộ lọc.",
     "plannedNote": "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi.",
-    "createReceipt": "Tạo phiếu nhập kho"
+    "createReceipt": "Tạo phiếu nhập kho",
+    "unpricedNote": "{n} SKU vừa nhập chưa có giá bán (khách chưa mua được).",
+    "setPrices": "Đặt giá cho {n} SKU vừa nhập"
   },
   "Preorders": {
     "title": "Đơn đặt trước",
@@ -2761,7 +2814,13 @@
     "status": "Tình trạng",
     "missing": "Thiếu {n}",
     "ok": "Đủ",
-    "paid": "Đã trả trước"
+    "paid": "Đã trả trước",
+    "releaseButton": "Chuyển {count} đơn đủ hàng sang xử lý",
+    "releaseConfirm": "Chuyển {count} đơn đặt trước đã đủ hàng sang xử lý (theo thứ tự đặt)? Hàng sẽ được giữ cho các đơn này; đơn đã trả trước sang Chuẩn bị giao, đơn khác sang Chờ xác nhận — nhớ gọi khách.",
+    "released": "Đã chuyển {done}/{total} đơn sang xử lý.",
+    "releaseNone": "Không còn đơn đặt trước nào đủ hàng.",
+    "releaseNoDoc": "Phiếu không phải phiếu nhập đã ghi sổ.",
+    "releasedDone": "Đã chuyển {count} đơn đặt trước sang xử lý — nhớ gọi khách xác nhận."
   },
   "BatchReview": {
     "legend": "Gửi duyệt sau lượt này",
@@ -2776,7 +2835,8 @@
     "approved": "đã duyệt {n}",
     "notReady": "Chưa gửi được {n} sản phẩm (chưa đủ điều kiện):",
     "approveFailed": "Duyệt chưa được {n} sản phẩm (vẫn chờ duyệt):",
-    "needsReview": "Chưa duyệt luôn {n} sản phẩm vì có thay đổi khác từ trước (nội dung, ảnh hoặc giá) — mở xem đầy đủ rồi duyệt:"
+    "needsReview": "Chưa duyệt luôn {n} sản phẩm vì có thay đổi khác từ trước (nội dung, ảnh hoặc giá) — mở xem đầy đủ rồi duyệt:",
+    "singleStepNote": "Áp dụng ngay khi lưu (đang tắt duyệt hai bước ở Cấu hình cửa hàng)."
   },
   "Agents": {
     "description": "Token để trợ lý AI (OpenClaw) đọc dữ liệu web qua cổng /api/agent/mcp. Mỗi agent một token; quyền thực tế không vượt quá vai trò của tài khoản gắn token.",

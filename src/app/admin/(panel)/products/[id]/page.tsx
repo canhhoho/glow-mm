@@ -10,7 +10,10 @@ import type { ChangeItem } from "@/server/catalog/change-summary";
 import { changeItemText } from "@/components/admin/change-text";
 import { productEditView, productReadinessView } from "@/server/catalog/review";
 import { getProductForEdit, getProductImages, productFormOptions } from "@/server/catalog/admin-queries";
-import { assignProductWarehouseAction, discardChangesAction, restoreProductAction, reviewProductsAction, submitProductsAction, setProductPublishedAction } from "@/server/catalog/actions";
+import { applyNowAction, assignProductWarehouseAction, discardChangesAction, restoreProductAction, reviewProductsAction, submitProductsAction, setProductPublishedAction } from "@/server/catalog/actions";
+import { singleStepApproval } from "@/server/catalog/single-step";
+import { manualPricingView } from "@/server/pricing/manual";
+import { ManualPricingSheet } from "@/components/admin/manual-pricing-sheet";
 import { productPrimaryAction } from "@/server/catalog/product-actions";
 import { isSafeInternalPath } from "@/lib/safe-path";
 import { loadProductPricing } from "@/server/catalog/product-pricing";
@@ -103,16 +106,20 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   const canApprove = can(user.role, "catalog:approve");
   const canPublish = can(user.role, "catalog:publish");
   const pendingReview = approval.approvalStatus === "PENDING";
+  // Đề xuất #1 (17/12/2026): tắt "Duyệt hai bước" → một nút thay Gửi duyệt + Duyệt: "Đăng bán" (SP mới) / "Áp dụng thay đổi"
+  // (SP đã duyệt còn bản đang sửa, vd lần lưu trước còn lỗi). SP đang chờ duyệt từ trước vẫn dùng nút duyệt cũ.
+  const singleStep = await singleStepApproval(user.role);
   const canSubmit = canManage && !approval.archivedAt && !pendingReview && (!approval.approvedAt || !!cr) && readiness.errors.length === 0;
   const versionItems = JSON.stringify([{ id: product.id, version: approval.approvalVersion }]);
   const changeText = (c: ChangeItem) => changeItemText(t as Parameters<typeof changeItemText>[0], c);
   const pricingMode = options.warehouses.find((w) => w.id === product.stockLocationId)?.pricingMode ?? null;
   const stockNow = new Date();
   const archived = !!approval.archivedAt;
-  const [pricing, stock, adjacent] = await Promise.all([
+  const [pricing, stock, adjacent, inlinePricing] = await Promise.all([
     tab === "price" ? loadProductPricing(product.variants.map((v) => v.id), pricingMode) : null,
     tab === "stock" ? productStockRows(product.id, stockNow) : null,
     adjacentProducts(product.id),
+    tab === "price" && !approval.archivedAt && can(user.role, "pricing:manage") ? manualPricingView({ productId: product.id }) : null,
   ]);
   const flow = productSteps({ published: product.published, notReceivedSkus: readiness.notReceivedSkus, approved: !!approval.approvedAt && !cr, preorderEnabled: approval.preorderEnabled }, readiness);
   const step = (key: ProductStep) => flow.steps.find((s) => s.key === key)!;
@@ -153,11 +160,24 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   const variantIds = product.variants.map((v) => v.id);
 
   // Một nút chính theo trạng thái + quyền (đầu trang); các nút còn lại vẫn nằm trong khối Duyệt / Đăng bán.
+  const quickAction: "publish" | "approve" | "apply" | null =
+    singleStep && !archived && !pendingReview && readiness.errors.length === 0 && (!approval.approvedAt || !!cr)
+      ? approval.approvedAt ? "apply" : canPublish ? "publish" : "approve"
+      : null;
+  const quickButton = quickAction && (
+    <ActionButton
+      action={applyNowAction}
+      fields={{ id: product.id, publish: quickAction === "publish" ? "1" : "0" }}
+      label={t(`singleStep.${quickAction}`)}
+      confirm={t(quickAction === "apply" ? "singleStep.applyConfirm" : "singleStep.publishConfirm")}
+      iconOnly={false}
+    />
+  );
   const primaryKind = productPrimaryAction({
     archived, published: product.published, pendingReview, approved: !!approval.approvedAt, hasChanges: !!cr,
     ready: readiness.errors.length === 0, canManage, canApprove, canPublish, canSubmit,
   });
-  const primaryAction = (() => {
+  const primaryAction = quickButton || (() => {
     switch (primaryKind) {
       case "restore":
         return <ActionButton action={restoreProductAction} fields={{ id: product.id }} label={t("restore")} iconOnly={false} />;
@@ -284,7 +304,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
               draftBrandName={view.draftBrandName}
               slugLocked={!!approval.firstPublishedAt}
               options={options}
-              review={{ submit: canManage && !approval.archivedAt, approve: canApprove && !approval.archivedAt }}
+              review={singleStep ? undefined : { submit: canManage && !approval.archivedAt, approve: canApprove && !approval.archivedAt }}
             />
           </div>
         </details>
@@ -353,7 +373,16 @@ export default async function EditProductPage({ params, searchParams }: PageProp
       >
         <ProductPriceTable product={product} pricing={pricing} cr={cr} />
         {stepIssues("price").length > 0 && <IssueList rows={stepIssues("price")} />}
-        {/* 16/11: đặt giá ở trang Giá bán (thủ công, chọn lô cơ sở; Tự động đang tắt) — không còn form riêng ở đây. */}
+        {/* Đề xuất #1 (17/12/2026): đặt giá ngay trong tab — CÙNG bảng `ManualPricingSheet` của trang Giá bán (lọc theo SP), khỏi chuyển trang. */}
+        {inlinePricing && (
+          <details open className="rounded-xl border p-3" data-testid="inline-pricing">
+            <summary className="cursor-pointer font-medium">{t("priceBlock.inlineTitle")}</summary>
+            <div className="mt-3 space-y-3">
+              <ManualPricingSheet view={inlinePricing} canReview={canManage} canApprove={canApprove} />
+            </div>
+          </details>
+        )}
+        {/* 16/11: trang Giá bán vẫn là nơi đặt giá nhiều SP (thủ công, chọn lô cơ sở; Tự động đang tắt). */}
         {can(user.role, "pricing:manage") && !archived && (
           <div className="flex flex-wrap items-center gap-2" data-testid="price-actions">
             <LinkButton href={`/admin/selling-prices?productId=${product.id}`} variant="primary" icon="edit">{t("priceBlock.setPrice")}</LinkButton>
@@ -419,7 +448,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           </div>
         )}
         <div className="flex flex-wrap items-start gap-2" data-testid="review-actions">
-          {canSubmit && <ActionButton action={submitProductsAction} fields={{ ids: product.id }} label={t("review.submit")} iconOnly={false} />}
+          {quickButton || (canSubmit && <ActionButton action={submitProductsAction} fields={{ ids: product.id }} label={t("review.submit")} iconOnly={false} />)}
           {pendingReview && canApprove && (
             <>
               {approval.approvedAt ? (
@@ -460,7 +489,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           </details>
         )}
         {errors.length + warnings.length === 0 && <Badge tone="success"><Check className="mr-1 size-3" aria-hidden />{t("readiness.allGood")}</Badge>}
-        <p className="text-xs text-muted-foreground">{t("approval.help")}</p>
+        <p className="text-xs text-muted-foreground">{t(singleStep ? "singleStep.help" : "approval.help")}</p>
       </Section>
 
       {/* ── Đăng bán ── */}

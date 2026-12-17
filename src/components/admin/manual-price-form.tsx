@@ -11,7 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { fmtDate, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { applyManualPricingAction } from "@/server/pricing/actions";
-import { priceMmkManual, priceVndManual } from "@/server/pricing/formula";
+import { priceMmkManual, priceVndManual, profitForTargetMmk, profitForTargetVnd } from "@/server/pricing/formula";
 import type { ManualRate, ManualRow } from "@/server/pricing/manual";
 
 /** `sourceLineId` "" = giá mua hiện tại của phân loại (sửa được ở ô Giá mua); khác "" = một lần nhập đã ghi sổ. */
@@ -39,6 +39,7 @@ export function ManualPriceForm({
   canReview,
   canApprove,
   editAll = false,
+  singleStep = false,
 }: {
   mode: Mode;
   location: { id: string; code: string; name: string };
@@ -50,6 +51,8 @@ export function ManualPriceForm({
   canApprove: boolean;
   /** Mở sẵn sửa mọi dòng (tính lại theo tỷ giá mới); dòng thiếu dữ liệu vẫn hiện lý do và không được gửi. */
   editAll?: boolean;
+  /** Đề xuất #1: chế độ một người duyệt — giá áp dụng ngay khi lưu; đổi ≥ 20% so với giá đang bán thì hỏi lại. */
+  singleStep?: boolean;
 }) {
   const t = useTranslations("SellingPrices.manualPage");
   const mmk = mode === "LOCAL_MMK";
@@ -79,6 +82,22 @@ export function ManualPriceForm({
   const lotText = (s?: ManualRow["sources"][number]) =>
     s && t("lotOption", { lot: s.lotNo, doc: s.documentCode, date: s.postedAt ? fmtDate(new Date(s.postedAt)) : "—", price: fmtInt(lotPrice(s)), currency: mmk ? "MMK" : "VND" });
   const set = (id: string, patch: Partial<RowState>) => setState((s) => ({ ...s, [id]: { ...s[id], ...patch } }));
+  // Đề xuất #2 (17/12/2026): gõ "Giá muốn bán" → điền lãi tương ứng (ngược công thức, máy chủ vẫn tính xuôi khi lưu).
+  const [targets, setTargets] = useState<Record<string, string>>({});
+  const setTarget = (r: ManualRow, value: string) => {
+    setTargets((m) => ({ ...m, [r.variantId]: value }));
+    const st = state[r.variantId];
+    const source = r.sources.find((s) => s.lineId === st.sourceLineId);
+    const purchase = r.isBundle ? r.comboCost : source ? lotPrice(source) : whole(st.purchase);
+    const target = whole(value);
+    const ship = mmk ? 0 : whole(st.ship);
+    const ctv = whole(st.ctv);
+    if (target == null || target === 0 || purchase == null || ship == null || ctv == null || (!mmk && !rate)) return;
+    const profit = mmk
+      ? profitForTargetMmk({ purchaseMmk: purchase, commissionMmk: ctv, targetMmk: target })
+      : profitForTargetVnd({ ...rate!, purchaseVnd: purchase, shipMmk: ship, commissionMmk: ctv, targetMmk: target });
+    if (profit != null) set(r.variantId, { profit: String(profit) });
+  };
   // P26 (Q6): áp cùng lãi / vận chuyển / CTV cho mọi dòng đang sửa (bút chì hoặc "Sửa tất cả"); ô trống = giữ nguyên.
   // Chỉ điền ô trên trình duyệt — công thức giữ nguyên, máy chủ tính lại khi lưu.
   const [bulk, setBulk] = useState({ profit: "", ship: "", ctv: "" });
@@ -130,6 +149,13 @@ export function ManualPriceForm({
   // Tính lại theo tỷ giá mới: dòng giá không đổi cũng được xác nhận (hết cảnh báo tỷ giá mới).
   const payload = JSON.stringify({ locationId: location.id, ...(!mmk && { rateId }), lines, ...(editAll && { confirmUnchanged: true }) });
   const changedCount = computed.filter((c) => c.changed && editing.includes(c.r.variantId)).length;
+  // Đề xuất #1: giá áp dụng ngay (một người duyệt) → dòng đổi ≥ 20% so với giá đang bán phải xác nhận lại.
+  const bigChanges = singleStep
+    ? computed.filter((c) => c.changed && editing.includes(c.r.variantId) && c.price != null && c.r.livePrice > 0 && Math.abs(c.price - c.r.livePrice) * 5 >= c.r.livePrice)
+    : [];
+  const confirmText = bigChanges.length
+    ? t("bigChangeConfirm", { count: bigChanges.length, list: bigChanges.slice(0, 5).map((c) => `${c.r.sku}: ${fmtInt(c.r.livePrice)} → ${fmtInt(c.price!)}`).join(", ") })
+    : undefined;
 
   const colPurchase = mmk ? t("colPurchaseMmk") : t("colPurchase");
   const colProfit = mmk ? t("colProfitMmk") : t("colProfit");
@@ -151,7 +177,7 @@ export function ManualPriceForm({
   const numeric = mmk ? [1, 3, 4, 5] : [1, 3, 4, 5, 6];
 
   return (
-    <ActionForm action={applyManualPricingAction} submitLabel={editAll ? t("saveConfirm", { count: lines.length, changed: changedCount }) : t("save", { count: changedCount })} icon={<Calculator aria-hidden />} className="flex flex-wrap items-end gap-x-6 gap-y-4" actionsClassName="ml-auto">
+    <ActionForm action={applyManualPricingAction} confirm={confirmText} submitLabel={editAll ? t("saveConfirm", { count: lines.length, changed: changedCount }) : t("save", { count: changedCount })} icon={<Calculator aria-hidden />} className="flex flex-wrap items-end gap-x-6 gap-y-4" actionsClassName="ml-auto">
       <input type="hidden" name="payload" value={payload} />
       {/* Thanh cấu hình ngang trên bảng: tỷ giá (chỉ kho nhập VN) + mức làm tròn + hướng dẫn tính. */}
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 basis-full rounded-lg border bg-muted/30 px-3 py-2" data-testid="manual-toolbar">
@@ -304,6 +330,14 @@ export function ManualPriceForm({
                   <>
                     <div className="text-base font-semibold tabular-nums" data-testid="manual-final">{c.price != null ? fmtInt(c.price) : "—"}</div>
                     {!c.ready && <div className="text-xs text-muted-foreground">{missing}</div>}
+                    <TargetPrice
+                      sku={c.r.sku}
+                      value={targets[id] ?? ""}
+                      price={c.price}
+                      roundTo={roundTo}
+                      lowProfit={c.ready && c.purchase != null && c.purchase > 0 && (whole(c.st.profit) ?? 0) * 10 < c.purchase}
+                      onChange={(v) => setTarget(c.r, v)}
+                    />
                   </>
                 ) : (
                   <>
@@ -338,7 +372,42 @@ export function ManualPriceForm({
         })}
       </DataTable>
       {/* Hàng thao tác: ô gửi duyệt / duyệt luôn bên trái, nút Lưu bên phải (actionsClassName="ml-auto"). */}
-      {canReview ? <BatchReviewOptions canApprove={canApprove} compact /> : <span aria-hidden />}
+      {canReview ? <BatchReviewOptions canApprove={canApprove} compact singleStep={singleStep} /> : <span aria-hidden />}
     </ActionForm>
+  );
+}
+
+/**
+ * Đề xuất #2: ô "Giá muốn bán" dưới giá cuối (dòng đang sửa) — gõ giá, lãi được điền tương ứng. Báo khi giá thấp hơn giá vốn
+ * (không tính được lãi), khi giá không phải bội số làm tròn (lưu sẽ ra giá làm tròn lên) và khi lãi dưới 10% giá mua.
+ */
+function TargetPrice({ sku, value, price, roundTo, lowProfit, onChange }: { sku: string; value: string; price: number | null; roundTo: number; lowProfit: boolean; onChange: (v: string) => void }) {
+  const t = useTranslations("SellingPrices.manualPage");
+  const target = whole(value);
+  const note =
+    value.trim() === "" || target == null || target === 0
+      ? null
+      : price == null || price < target - roundTo || price > target + roundTo
+        ? { tone: "text-destructive", text: t("targetBelowCost") }
+        : price !== target
+          ? { tone: "text-muted-foreground", text: t("targetRounded", { price: fmtInt(price) }) }
+          : null;
+  return (
+    <div className="mt-1 space-y-0.5">
+      <input
+        aria-label={`${t("targetPrice")} ${sku}`}
+        type="number"
+        min={0}
+        step={roundTo}
+        inputMode="numeric"
+        value={value}
+        placeholder={t("targetPrice")}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(fieldClass, "h-8 text-right text-xs tabular-nums md:w-full")}
+        data-testid="manual-target"
+      />
+      {note && <div className={cn("text-xs", note.tone)}>{note.text}</div>}
+      {lowProfit && <div className="text-xs text-warning" data-testid="manual-low-profit">{t("lowProfit")}</div>}
+    </div>
   );
 }

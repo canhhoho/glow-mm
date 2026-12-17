@@ -8,6 +8,9 @@ import { salesBlockDays } from "@/server/inventory/documents";
 import { preorderQueue } from "@/server/orders/preorder";
 import { OrdersTabs } from "@/components/admin/orders-tabs";
 import { TransitionForm } from "@/components/admin/transition-form";
+import { ActionForm } from "@/components/admin/action-form";
+import { Notice } from "@/components/ui/notice";
+import { releasePreordersAction } from "@/server/orders/actions";
 import { Badge, DataTable, EmptyState, Page, PageHeader, Section, Td } from "@/components/admin/ui";
 import { fmtDateTime, fmtInt } from "@/lib/format";
 import { PhoneLink } from "@/components/admin/phone-link";
@@ -16,7 +19,8 @@ import { PhoneLink } from "@/components/admin/phone-link";
  * QT3 — "Đơn đặt trước": đơn chờ hàng về theo thứ tự đặt; mỗi dòng báo đủ / thiếu theo tồn hiện tại (chia FIFO).
  * Đơn đủ hàng → "Hàng đã về — chuyển xử lý" (giữ hàng, về Chờ xác nhận như đơn mới). Server kiểm tồn lại khi bấm.
  */
-export default async function PreordersPage() {
+export default async function PreordersPage({ searchParams }: PageProps<"/admin/orders/preorders">) {
+  const { released } = await searchParams;
   const user = await requirePagePermission("orders:view");
   await connection();
   const [t, tp, blockDays] = await Promise.all([getTranslations("Orders"), getTranslations("Preorders"), salesBlockDays()]);
@@ -28,9 +32,16 @@ export default async function PreordersPage() {
     <Page>
       <PageHeader title={t("title")} description={tp("help")} />
       <OrdersTabs active="awaitingStock" />
+      {typeof released === "string" && /^\d+$/.test(released) && <Notice tone="success" data-testid="preorders-released">{tp("releasedDone", { count: Number(released) })}</Notice>}
       <p className="text-sm" data-testid="preorder-summary">
         {tp("summary", { count: queue.length, ready })}
       </p>
+      {/* Đề xuất #3: chuyển mọi đơn đủ hàng một lần (theo thứ tự đặt) — từng đơn vẫn bấm riêng được bên dưới. */}
+      {canMove && ready > 0 && (
+        <ActionForm action={releasePreordersAction} submitLabel={tp("releaseButton", { count: ready })} confirm={tp("releaseConfirm", { count: ready })} className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="documentId" value="" />
+        </ActionForm>
+      )}
       {queue.length === 0 && <EmptyState>{tp("empty")}</EmptyState>}
       {queue.map((o, index) => (
         <Section
