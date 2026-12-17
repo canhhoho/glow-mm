@@ -60,7 +60,7 @@ export default async function AuditLogPage({ searchParams }: PageProps<"/admin/s
               <Td label={t("user")}>{r.user?.name ?? (r.userId ? r.userId : t("system"))}</Td>
               <Td label={t("action")} className="text-sm">
                 <div data-testid="audit-action">{actionLabel(r.action)}</div>
-                <div className="font-mono text-[11px] text-muted-foreground" title={t("code")}>{r.action}</div>
+                <div className="font-mono text-2xs text-muted-foreground" title={t("code")}>{r.action}</div>
               </Td>
               <Td label={t("entity")} className="text-xs">
                 <div>{entityLabel(r.entity)}</div>
