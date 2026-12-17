@@ -28,7 +28,8 @@ export type NavIcon =
   | "warehouse"
   | "gear"
   | "bot"
-  | "history";
+  | "history"
+  | "hash";
 
 /** Số đếm hiện ở badge (xem `navCounts`). Badge menu chỉ cho việc cần xử lý; các số còn lại dùng ở tab/lối tắt trong trang. */
 export type NavCountKey =
@@ -73,6 +74,7 @@ export const NAV: NavGroup[] = [
       { href: "/admin/selling-prices", key: "sellingPrices", permission: "pricing:manage", icon: "coins", match: ["/admin/pricing"] },
       { href: "/admin/categories", key: "categories", permission: "catalog:manage", icon: "folder" },
       { href: "/admin/brands", key: "brands", permission: "catalog:manage", icon: "layers" },
+      { href: "/admin/tags", key: "tags", permission: "catalog:manage", icon: "hash" },
     ],
   },
   {

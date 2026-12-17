@@ -160,7 +160,8 @@
     "websiteContent": "Nội dung website",
     "aiAgents": "Trợ lý AI",
     "auditLog": "Nhật ký thao tác",
-    "agentDraftsBadge": "phiếu nháp do AI tạo"
+    "agentDraftsBadge": "phiếu nháp do AI tạo",
+    "tags": "Tag"
   },
   "Warehouses": {
     "title": "Kho hàng",
@@ -3071,5 +3072,35 @@
       "update": "đã cập nhật mã"
     },
     "link": "Nhập mã vận đơn"
+  },
+  "Tags": {
+    "title": "Tag",
+    "intro": "Loại da, vấn đề da và thành phần — dùng cho bộ lọc trên web khách và gắn ở trang sản phẩm. Mã tag tạo một lần từ tên tiếng Anh, không đổi khi sửa tên.",
+    "kind": {
+      "SKIN_TYPE": "Loại da",
+      "CONCERN": "Vấn đề da",
+      "INGREDIENT": "Thành phần"
+    },
+    "kindHint": {
+      "SKIN_TYPE": "Hiện ở bộ lọc web khách",
+      "CONCERN": "Hiện ở bộ lọc web khách",
+      "INGREDIENT": "Chỉ hiện ở trang sản phẩm"
+    },
+    "create": "Thêm tag",
+    "created": "Đã thêm tag",
+    "kindLabel": "Nhóm",
+    "nameMy": "Tên tiếng Myanmar",
+    "nameEn": "Tên tiếng Anh",
+    "nameVi": "Tên tiếng Việt (không bắt buộc)",
+    "colName": "Tag",
+    "colProducts": "Số SP",
+    "colActions": "Thao tác",
+    "manage": "Sửa / xoá",
+    "save": "Lưu tên",
+    "saved": "Đã lưu",
+    "delete": "Xoá tag",
+    "deleted": "Đã xoá tag",
+    "deleteConfirm": "Xoá tag \"{name}\"? Tag sẽ bị bỏ khỏi {count} sản phẩm đang gắn và biến mất khỏi bộ lọc web khách.",
+    "empty": "Chưa có tag nào trong nhóm này."
   }
 }

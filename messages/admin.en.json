@@ -160,7 +160,8 @@
     "websiteContent": "Website content",
     "aiAgents": "AI assistants",
     "auditLog": "Audit log",
-    "agentDraftsBadge": "draft documents created by AI"
+    "agentDraftsBadge": "draft documents created by AI",
+    "tags": "Tags"
   },
   "Warehouses": {
     "title": "Warehouses",
@@ -3071,5 +3072,35 @@
       "update": "tracking updated"
     },
     "link": "Enter tracking numbers"
+  },
+  "Tags": {
+    "title": "Tags",
+    "intro": "Skin types, concerns and ingredients — used by the storefront filters and set on each product. The tag code is created once from the English name and does not change when you rename.",
+    "kind": {
+      "SKIN_TYPE": "Skin type",
+      "CONCERN": "Skin concern",
+      "INGREDIENT": "Ingredient"
+    },
+    "kindHint": {
+      "SKIN_TYPE": "Shown in storefront filters",
+      "CONCERN": "Shown in storefront filters",
+      "INGREDIENT": "Shown on the product page only"
+    },
+    "create": "Add tag",
+    "created": "Tag added",
+    "kindLabel": "Group",
+    "nameMy": "Myanmar name",
+    "nameEn": "English name",
+    "nameVi": "Vietnamese name (optional)",
+    "colName": "Tag",
+    "colProducts": "Products",
+    "colActions": "Actions",
+    "manage": "Edit / delete",
+    "save": "Save names",
+    "saved": "Saved",
+    "delete": "Delete tag",
+    "deleted": "Tag deleted",
+    "deleteConfirm": "Delete tag \"{name}\"? It will be removed from {count} products and from the storefront filters.",
+    "empty": "No tags in this group yet."
   }
 }

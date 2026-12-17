@@ -18,6 +18,7 @@ import { deleteProducts, moveProductsToWarehouse, restoreProducts, strandedStock
 import { ReadinessError } from "./readiness";
 import { createProduct } from "./product-create";
 import { mergeBrands, renameBrand } from "./brand-admin";
+import { createTag, deleteTag, updateTagNames } from "./tags";
 import { saveProductPricing } from "./product-pricing";
 import { discardChanges, reviewProducts, saveAndApprove, submitProducts, type ReviewResult } from "./review";
 import { finishBatchReview, type BatchReviewView } from "./batch-review-text";
@@ -324,6 +325,50 @@ export async function mergeBrandsAction(_prev: ActionState, formData: FormData):
   }
   brandsChanged();
   return { ok: "merged" };
+}
+
+// ───────────────────────── Tag (P26 Đợt 3) ─────────────────────────
+
+/** Tên tag hiện ở bộ lọc web khách + trang SP → xoá cache catalog. */
+function tagsChanged() {
+  updateTag(CATALOG_TAG);
+  revalidatePath("/admin/tags");
+}
+
+const tagNames = (fd: FormData) => ({ my: fd.get("my") ?? "", en: fd.get("en") ?? "", vi: fd.get("vi") ?? "" });
+
+export async function createTagAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const user = await requirePermission("catalog:manage");
+    await createTag({ kind: formData.get("kind"), ...tagNames(formData) }, user.id);
+  } catch (e) {
+    return { error: message(e) };
+  }
+  tagsChanged();
+  return { ok: "created" };
+}
+
+export async function updateTagAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const user = await requirePermission("catalog:manage");
+    await updateTagNames({ id: formId(40).parse(formData.get("tagId")), ...tagNames(formData) }, user.id);
+  } catch (e) {
+    return { error: message(e) };
+  }
+  tagsChanged();
+  return { ok: "saved" };
+}
+
+export async function deleteTagAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const user = await requirePermission("catalog:manage");
+    await deleteTag({ id: formId(40).parse(formData.get("tagId")) }, user.id);
+  } catch (e) {
+    return { error: message(e) };
+  }
+  tagsChanged();
+  revalidatePath("/admin/products");
+  return { ok: "deleted" };
 }
 
 // ───────────────────────── Ảnh sản phẩm ─────────────────────────

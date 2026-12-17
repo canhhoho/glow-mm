@@ -12,6 +12,7 @@ import {
   Coins,
   FileText,
   Handshake,
+  Hash,
   Folder,
   House,
   Image,
@@ -59,6 +60,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   gear: Settings,
   bot: Bot,
   history: History,
+  hash: Hash,
 };
 
 export type ShellItem = {
