@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { MAX_CATALOG_FILE_BYTES, visibleXlsxSheets } from "@/lib/xlsx-sheets";
 import { BatchReviewOptions, BatchReviewSummary } from "@/components/admin/batch-review";
 import { FormMessage } from "@/components/ui/form-message";
+import { focusQuery } from "@/lib/price-focus";
 
 const ACTION_TONE = { create: "brand", update: "warning", same: "neutral", error: "danger" } as const;
 const FILTERS = ["all", "error", "warning", "create", "update", "same"] as const;
@@ -121,6 +122,15 @@ export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) 
             <p data-testid="catalog-import-planned-note">
               {t("plannedNote", { n: state.result.plannedQty })}{" "}
               <Link className="text-primary underline" href="/admin/inventory/documents/new?type=RECEIVE">{t("createReceipt")}</Link>
+            </p>
+          )}
+          {/* Đề xuất #6 (17/12/2026): SP vừa nhập còn giá 0 → mở trang Giá bán lọc sẵn đúng các SKU đó (tối đa 200 / lần). */}
+          {state.result.unpricedVariantIds.length > 0 && (
+            <p data-testid="catalog-import-price-note">
+              {t("unpricedNote", { n: state.result.unpricedVariantIds.length })}{" "}
+              <Link className="text-primary underline" href={`/admin/selling-prices?${focusQuery({ ids: state.result.unpricedVariantIds.slice(0, 200) })}`}>
+                {t("setPrices", { n: Math.min(state.result.unpricedVariantIds.length, 200) })}
+              </Link>
             </p>
           )}
           {state.review && <BatchReviewSummary review={state.review} />}

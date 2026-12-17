@@ -129,6 +129,9 @@ test("mẫu một sheet: tạo SP hai biến thể + SL dự kiến nhập + n�
   await page.getByRole("button", { name: "Xác nhận nhập", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Đã nhập: 1 SP mới", { timeout: 30_000 });
   await expect(page.getByTestId("catalog-import-planned-note")).toContainText("Đã ghi SL dự kiến nhập cho 1 phân loại");
+  // Đề xuất #6: SP mới giá 0 → lối thẳng sang Giá bán lọc đúng 2 SKU vừa nhập.
+  const priceLink = page.getByTestId("catalog-import-price-note").getByRole("link", { name: "Đặt giá cho 2 SKU vừa nhập" });
+  await expect(priceLink).toHaveAttribute("href", /^\/admin\/selling-prices\?ids=[a-z0-9]+&ids=[a-z0-9]+$/i);
   // Hàng về: phiếu nhập — danh sách gợi ý lọc "có SL dự kiến nhập"; bước 2 điền sẵn SL 3, giá mua 100.000, lô NK + ngày.
   await page.getByRole("link", { name: "Tạo phiếu nhập kho" }).click();
   await expect(page.getByTestId("receive-selection")).toBeVisible();

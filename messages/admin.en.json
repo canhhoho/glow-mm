@@ -2749,7 +2749,9 @@
     "showErrors": "Show error rows",
     "noRows": "No rows match this filter.",
     "plannedNote": "Planned receive qty saved for {n} variants — stock unchanged.",
-    "createReceipt": "Create stock receipt"
+    "createReceipt": "Create stock receipt",
+    "unpricedNote": "{n} imported SKUs have no selling price yet (customers cannot buy them).",
+    "setPrices": "Set prices for {n} imported SKUs"
   },
   "Preorders": {
     "title": "Pre-orders",

@@ -2430,6 +2430,8 @@
     "BulkImages.done",
     "BulkImages.added",
     "BulkImages.approvedNote",
-    "Products.list.bulkImages"
+    "Products.list.bulkImages",
+    "CatalogImport.unpricedNote",
+    "CatalogImport.setPrices"
   ]
 }

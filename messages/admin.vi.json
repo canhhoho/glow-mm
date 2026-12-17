@@ -2749,7 +2749,9 @@
     "showErrors": "Xem các dòng lỗi",
     "noRows": "Không có dòng nào khớp bộ lọc.",
     "plannedNote": "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi.",
-    "createReceipt": "Tạo phiếu nhập kho"
+    "createReceipt": "Tạo phiếu nhập kho",
+    "unpricedNote": "{n} SKU vừa nhập chưa có giá bán (khách chưa mua được).",
+    "setPrices": "Đặt giá cho {n} SKU vừa nhập"
   },
   "Preorders": {
     "title": "Đơn đặt trước",
