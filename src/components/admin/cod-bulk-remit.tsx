@@ -33,6 +33,7 @@ export function CodBulkRemit({ rows }: { rows: CodBulkRow[] }) {
       <p className="text-xs leading-relaxed text-muted-foreground">{t("bulkHelp")}</p>
       <DataTable
         dense
+        stack
         numeric={[2, 3, 4]}
         head={[
           <input key="all" type="checkbox" aria-label={t("bulkSelectAll")} className={checkboxClass} checked={rows.length > 0 && selected.size === rows.length} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} />,
@@ -48,8 +49,8 @@ export function CodBulkRemit({ rows }: { rows: CodBulkRow[] }) {
                 <span className="font-mono font-semibold">{r.code}</span>
                 {(r.carrier || r.trackingNo) && <span className="block text-xs text-muted-foreground">{[r.carrier, r.trackingNo].filter(Boolean).join(" · ")}</span>}
               </Td>
-              <Td numeric className="tabular-nums">{fmtInt(r.totalMmk)}</Td>
-              <Td numeric>
+              <Td label={t("gross")} numeric className="tabular-nums">{fmtInt(r.totalMmk)}</Td>
+              <Td label={t("bulkFee")} numeric>
                 <input
                   name={`fee:${r.id}`}
                   type="number"
@@ -65,7 +66,7 @@ export function CodBulkRemit({ rows }: { rows: CodBulkRow[] }) {
                   className={`${fieldClass} w-28 text-right`}
                 />
               </Td>
-              <Td numeric className="font-semibold tabular-nums">{on ? fmtInt(r.totalMmk - (fees[r.id] ?? 0)) : "—"}</Td>
+              <Td label={t("bulkReceived")} numeric className="font-semibold tabular-nums">{on ? fmtInt(r.totalMmk - (fees[r.id] ?? 0)) : "—"}</Td>
             </tr>
           );
         })}
