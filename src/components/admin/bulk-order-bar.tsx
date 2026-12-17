@@ -56,9 +56,10 @@ export function BulkOrderBar({ transitions }: { transitions: BulkTransition[] })
     for (const id of ids) fd.append("ids", id);
     startTransition(() => action(fd));
   };
+  // Đề xuất #5: "In phiếu soạn + nhãn" = một trang in (phiếu A4 + nhãn A6 ở cuối); "In nhãn" riêng để in lại nhãn.
   const print = (path: "print-labels" | "pick-list") => {
     const ids = checkedIds();
-    if (ids.length > 0) window.open(`/admin/orders/${path}?ids=${ids.join(",")}`, "_blank");
+    if (ids.length > 0) window.open(`/admin/orders/${path}?ids=${ids.join(",")}${path === "pick-list" ? "&labels=1" : ""}`, "_blank");
   };
   const none = count === 0 || pending;
 

@@ -316,7 +316,10 @@
       "publishHint": "Hiển thị sản phẩm trên website"
     },
     "refundDue": "Cần hoàn tiền",
-    "stalePreorders": "Đặt trước đã có hàng, chờ gọi quá {days} ngày"
+    "stalePreorders": "Đặt trước đã có hàng, chờ gọi quá {days} ngày",
+    "toPick": "Cần soạn & in",
+    "toVtp": "Chưa gửi VTP",
+    "toTrack": "Chờ mã vận đơn"
   },
   "Role": {
     "ADMIN": "Quản trị viên",
@@ -1343,7 +1346,7 @@
       "toggleAll": "Chọn / bỏ chọn tất cả",
       "selected": "Đã chọn {count} đơn",
       "printLabels": "In nhãn",
-      "printPick": "In phiếu lấy hàng",
+      "printPick": "In phiếu soạn + nhãn",
       "confirmCod": "Xác nhận đơn COD",
       "carrier": "Hãng vận chuyển",
       "ship": "Đã bàn giao vận chuyển",
@@ -1379,7 +1382,10 @@
       },
       "pickCostEstimated": "Giá vốn tạm",
       "pickCostMissingLot": "Thiếu giá vốn — chưa bàn giao được",
-      "pickCostMissing": "{count} lô trên phiếu chưa có giá vốn — đơn dùng các lô này sẽ không bàn giao được. Kiểm tra phiếu nhập của các lô đó (giá mua + tỷ giá, đã ghi sổ) trước."
+      "pickCostMissing": "{count} lô trên phiếu chưa có giá vốn — đơn dùng các lô này sẽ không bàn giao được. Kiểm tra phiếu nhập của các lô đó (giá mua + tỷ giá, đã ghi sổ) trước.",
+      "pickWithLabels": "Kèm nhãn ship",
+      "pickWithoutLabels": "Chỉ in phiếu (bỏ nhãn)",
+      "pickLabelsNote": "Kèm {count} nhãn ship khổ A6 ở cuối. Nhãn in bằng máy in nhãn riêng → bấm \"Chỉ in phiếu\" rồi dùng nút \"In nhãn\" ở danh sách đơn."
     },
     "shippingPayer": "Người trả cước giao khách",
     "receiverPays": "Người nhận trả cước",
@@ -1421,7 +1427,31 @@
       "saved": "Đã lưu thông tin giao nhận",
       "name": "Tên người nhận"
     },
-    "vtpExported": "Đã xuất VTP"
+    "vtpExported": "Đã xuất VTP",
+    "task": {
+      "call": {
+        "title": "Cần gọi xác nhận",
+        "hint": "Gọi từng khách (bấm số điện thoại), rồi tick các đơn đã chốt → \"Xác nhận đơn COD\"."
+      },
+      "bank": {
+        "title": "Cần kiểm tiền chuyển khoản",
+        "hint": "Mở từng đơn, kiểm tài khoản ngân hàng đúng số tiền → \"Đã nhận tiền\". Không có nút hàng loạt."
+      },
+      "pick": {
+        "title": "Cần soạn & in",
+        "hint": "Chọn tất cả → \"In phiếu soạn + nhãn\" → trên trang in bấm \"Chốt lô & In\"."
+      },
+      "vtp": {
+        "title": "Chưa gửi VTP",
+        "hint": "Xuất file VTP cho các đơn này; giao hàng cho VTP xong thì chọn đơn → \"Đã bàn giao vận chuyển\".",
+        "link": "Mở trang Xuất VTP"
+      },
+      "tracking": {
+        "title": "Chờ mã vận đơn",
+        "hint": "Đơn đã bàn giao nhưng chưa có mã vận đơn — dán danh sách mã từ VTP để cập nhật một lần.",
+        "link": "Mở trang Nhập mã vận đơn"
+      }
+    }
   },
   "Settings": {
     "description": "Quản lý tài khoản và các thiết lập vận hành của cửa hàng.",

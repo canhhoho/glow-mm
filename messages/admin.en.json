@@ -316,7 +316,10 @@
       "publishHint": "Show the product on the website"
     },
     "refundDue": "Refunds due",
-    "stalePreorders": "Pre-orders in stock, awaiting call over {days} days"
+    "stalePreorders": "Pre-orders in stock, awaiting call over {days} days",
+    "toPick": "To pick & print",
+    "toVtp": "Not sent to VTP",
+    "toTrack": "Awaiting tracking no."
   },
   "Role": {
     "ADMIN": "Administrator",
@@ -1343,7 +1346,7 @@
       "toggleAll": "Select / clear all",
       "selected": "{count} orders selected",
       "printLabels": "Print labels",
-      "printPick": "Print pick list",
+      "printPick": "Print pick list + labels",
       "confirmCod": "Confirm COD orders",
       "carrier": "Carrier",
       "ship": "Handed to carrier",
@@ -1379,7 +1382,10 @@
       },
       "pickCostEstimated": "Estimated cost",
       "pickCostMissingLot": "No cost — cannot hand over yet",
-      "pickCostMissing": "{count} lots on the list have no cost yet — orders using these lots cannot be handed over. Check those lots' receipts first (purchase price + rate, posted)."
+      "pickCostMissing": "{count} lots on the list have no cost yet — orders using these lots cannot be handed over. Check those lots' receipts first (purchase price + rate, posted).",
+      "pickWithLabels": "Include shipping labels",
+      "pickWithoutLabels": "Pick list only (no labels)",
+      "pickLabelsNote": "{count} A6 shipping labels at the end. Using a separate label printer → choose \"Pick list only\" and use \"Print labels\" on the order list."
     },
     "shippingPayer": "Delivery charge payer",
     "receiverPays": "Receiver pays delivery",
@@ -1421,7 +1427,31 @@
       "saved": "Delivery details saved",
       "name": "Recipient name"
     },
-    "vtpExported": "Exported to VTP"
+    "vtpExported": "Exported to VTP",
+    "task": {
+      "call": {
+        "title": "Call to confirm",
+        "hint": "Call each customer (tap the phone number), then tick confirmed orders → \"Confirm COD orders\"."
+      },
+      "bank": {
+        "title": "Check bank transfers",
+        "hint": "Open each order, check the bank account for the exact amount → \"Payment received\". No bulk action."
+      },
+      "pick": {
+        "title": "To pick & print",
+        "hint": "Select all → \"Print pick list + labels\" → on the print page press \"Lock lots & print\"."
+      },
+      "vtp": {
+        "title": "Not sent to VTP",
+        "hint": "Export the VTP file for these orders; after handing over to VTP, select them → \"Handed to carrier\".",
+        "link": "Open VTP export"
+      },
+      "tracking": {
+        "title": "Awaiting tracking numbers",
+        "hint": "Handed over but no tracking number yet — paste the code list from VTP to update in one go.",
+        "link": "Open tracking import"
+      }
+    }
   },
   "Settings": {
     "description": "Manage accounts and store operating preferences.",

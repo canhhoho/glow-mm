@@ -10,6 +10,7 @@ import { commissionBaseMmk, commissionMmk, saleCommissionMmk } from "@/server/af
 import { itemProfit } from "./profit";
 import { inventoryCost } from "@/server/inventory/cost";
 import { stalePreorderWhere } from "@/server/orders/preorder-release";
+import { orderTaskWhere } from "@/server/orders/task-queue";
 
 /**
  * Báo cáo (đã chốt P3): doanh thu = tiền hàng của đơn HOÀN TẤT theo ngày hoàn tất (giờ Yangon),
@@ -211,7 +212,7 @@ export async function inboundShipments() {
 
 /** Việc cần làm cho nhân viên (dashboard). */
 export async function workQueue(now = new Date()) {
-  const [byStatus, overdue, longShipping, refundDue, stalePreorders] = await Promise.all([
+  const [byStatus, overdue, longShipping, refundDue, stalePreorders, toPick, toVtp, toTrack] = await Promise.all([
     prisma.order.groupBy({
       by: ["status", "paymentMethod"],
       where: { status: { in: ["AWAITING_STOCK", "PENDING", "PAYMENT_CONFIRMED", "COD_CONFIRMED", "PACKING", "SHIPPING"] } },
@@ -223,6 +224,9 @@ export async function workQueue(now = new Date()) {
     prisma.order.count({ where: { status: "SHIPPING", deliveries: { some: { shippedAt: { lte: new Date(now.getTime() - 7 * 86400000) } } } } }),
     prisma.order.count({ where: REFUND_DUE_WHERE }),
     prisma.order.count({ where: stalePreorderWhere(now) }),
+    prisma.order.count({ where: orderTaskWhere("pick") }),
+    prisma.order.count({ where: orderTaskWhere("vtp") }),
+    prisma.order.count({ where: orderTaskWhere("tracking") }),
   ]);
   const count = (pred: (r: (typeof byStatus)[number]) => boolean) =>
     byStatus.filter(pred).reduce((s, r) => s + r._count, 0);
@@ -239,5 +243,9 @@ export async function workQueue(now = new Date()) {
     refundDue,
     /** Đề xuất #3: đơn đặt trước đã chuyển xử lý (giữ hàng không hạn) mà quá `PREORDER_STALE_DAYS` ngày chưa xác nhận. */
     stalePreorders,
+    /** Đề xuất #5: hàng việc theo bước tiếp theo (cùng bộ lọc `?task=` của danh sách đơn). */
+    toPick,
+    toVtp,
+    toTrack,
   };
 }

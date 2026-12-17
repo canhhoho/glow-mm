@@ -2456,6 +2456,24 @@
     "Preorders.releaseNone",
     "Preorders.releaseNoDoc",
     "Dashboard.stalePreorders",
-    "Preorders.releasedDone"
+    "Preorders.releasedDone",
+    "Orders.bulk.pickWithLabels",
+    "Orders.bulk.pickWithoutLabels",
+    "Orders.bulk.pickLabelsNote",
+    "Orders.task.call.title",
+    "Orders.task.call.hint",
+    "Orders.task.bank.title",
+    "Orders.task.bank.hint",
+    "Orders.task.pick.title",
+    "Orders.task.pick.hint",
+    "Orders.task.vtp.title",
+    "Orders.task.vtp.hint",
+    "Orders.task.vtp.link",
+    "Orders.task.tracking.title",
+    "Orders.task.tracking.hint",
+    "Orders.task.tracking.link",
+    "Dashboard.toPick",
+    "Dashboard.toVtp",
+    "Dashboard.toTrack"
   ]
 }

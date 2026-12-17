@@ -7,17 +7,22 @@ import { listOrdersPageAdmin, sellableLocations } from "@/server/orders/admin-qu
 import { pageNumber } from "@/lib/pagination";
 import { datePresetItems, optionalRange, presetLabels } from "@/lib/date-range";
 import { ORDER_FILTER_STATUSES, PREPARING_STATUSES, TRANSITIONS } from "@/server/orders/state-machine";
-import { BULK_TRANSITIONS } from "@/server/orders/bulk";
+import { BULK_TRANSITIONS, type BulkTransition } from "@/server/orders/bulk";
+import { isOrderTask, type OrderTask } from "@/server/orders/task-queue";
 import { BulkOrderBar } from "@/components/admin/bulk-order-bar";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/admin/order-badges";
 import { ORDER_TAB_STATUSES, OrdersTabs, type OrdersTab } from "@/components/admin/orders-tabs";
-import { AdvancedFilters, Badge, checkboxClass, ClearFilters, DataTable, DateRangeFields, fieldClass, fieldLabelClass, FilterBar, FilterButton, LinkButton, Page, PageHeader, PageNumbers, SearchInput, Td } from "@/components/admin/ui";
+import { AdvancedFilters, Badge, checkboxClass, ClearFilters, DataTable, DateRangeFields, fieldClass, fieldLabelClass, FilterBar, FilterButton, LinkButton, Notice, Page, PageHeader, PageNumbers, SearchInput, Td } from "@/components/admin/ui";
 import { fmtDate, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PhoneLink } from "@/components/admin/phone-link";
 
 const CHANNELS = ["WEB", "FACEBOOK", "VIBER", "PHONE"] as const;
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+
+/** Đề xuất #5: nút hàng loạt hiện ở từng hàng việc (in phiếu soạn + nhãn luôn có trên thanh). */
+const TASK_BULK: Record<OrderTask, readonly BulkTransition[]> = { call: ["confirmCod"], bank: [], pick: [], vtp: ["ship"], tracking: [] };
+const TASK_LINK: Partial<Record<OrderTask, string>> = { vtp: "/admin/orders/export", tracking: "/admin/orders/tracking" };
 
 export default async function OrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   const user = await requirePagePermission("orders:view");
@@ -30,6 +35,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     overdue: sp.overdue === "1",
     refund: sp.refund === "1",
     stalePreorder: sp.stalePreorder === "1",
+    task: isOrderTask(sp.task) ? sp.task : undefined,
     affiliateId: str(sp.affiliate),
     ...optionalRange(sp), locationId: str(sp.locationId), page: pageNumber(sp.page), shippingDays: Number(sp.shippingDays) || undefined,
   };
@@ -38,7 +44,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const pageHref = (page: number) => { const params = new URLSearchParams(); for (const [key,value] of Object.entries(sp)) { if (key !== "page") for (const v of Array.isArray(value) ? value : value ? [value] : []) params.append(key,v); } params.set("page",String(page)); return `/admin/orders?${params}`; };
   const tabStatus = ORDER_TAB_STATUSES.find((s) => s === filter.status);
   const activeTab: OrdersTab | null = tabStatus ?? (filter.status ? null : "all");
-  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.refund || filter.stalePreorder || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
+  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.refund || filter.stalePreorder || filter.task || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
 
   return (
     <Page>
@@ -117,12 +123,25 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             {t("refund.filter")}
           </label>
         </AdvancedFilters>
+        {filter.task && <input type="hidden" name="task" value={filter.task} />}
         <FilterButton>{tc("filter")}</FilterButton>
         {filtered && <ClearFilters href="/admin/orders">{t("clearFilters")}</ClearFilters>}
       </FilterBar>
 
+      {/* Đề xuất #5: mở từ ô "Việc cần làm" → nói rõ bước tiếp theo + chỉ hiện nút hàng loạt hợp với bước đó. */}
+      {filter.task && (
+        <Notice tone="info" data-testid="order-task-hint">
+          <b>{t(`task.${filter.task}.title`)}</b> — {t(`task.${filter.task}.hint`)}{" "}
+          {TASK_LINK[filter.task] && (
+            <Link href={TASK_LINK[filter.task]!} className="underline">
+              {t(`task.${filter.task}.link`)}
+            </Link>
+          )}
+        </Notice>
+      )}
+
       {orders.length > 0 && (
-        <BulkOrderBar key={JSON.stringify({ ...filter, page: result.page })} transitions={BULK_TRANSITIONS.filter((n) => can(user.role, TRANSITIONS[n].permission))} />
+        <BulkOrderBar key={JSON.stringify({ ...filter, page: result.page })} transitions={(filter.task ? TASK_BULK[filter.task] : BULK_TRANSITIONS).filter((n) => can(user.role, TRANSITIONS[n].permission))} />
       )}
       <DataTable
         empty={filtered ? t("emptyFiltered") : t("empty")}
