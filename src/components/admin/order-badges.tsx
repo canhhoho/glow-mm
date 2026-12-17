@@ -27,7 +27,12 @@ export async function OrderStatusBadge({ status }: { status: OrderStatus }) {
   return <Badge tone={STATUS_TONE[status]}>{t(`status.${status}`)}</Badge>;
 }
 
-export async function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+/**
+ * `codAwaiting`: đơn COD đã "Hoàn tất" (hãng đã thu tiền khách → PAID) nhưng tiền chưa đối soát về shop —
+ * hiện "Đã thu hộ — chờ tiền về" cho khớp trang Đối soát COD, không gọi là "Đã thanh toán".
+ */
+export async function PaymentStatusBadge({ status, codAwaiting = false }: { status: PaymentStatus; codAwaiting?: boolean }) {
   const t = await getTranslations("Orders");
+  if (status === "PAID" && codAwaiting) return <Badge tone="warning">{t("pay.codCollected")}</Badge>;
   return <Badge tone={PAY_TONE[status]}>{t(`pay.${status}`)}</Badge>;
 }

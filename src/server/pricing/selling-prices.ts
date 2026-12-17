@@ -15,6 +15,8 @@ export type SellingState = (typeof SELLING_STATES)[number];
 export const SELLING_PAGE_SIZES = [20, 50, 100] as const;
 
 const BASE: Prisma.VariantWhereInput = { product: { archivedAt: null } };
+/** SKU đang bán chưa có giá (≤ 0) — dùng chung cho ô "Chưa có giá" ở đây và ô Tổng quan (cùng số). */
+export const ZERO_PRICE_VARIANT: Prisma.VariantWhereInput = { ...BASE, active: true, priceMmk: { lte: 0 } };
 
 /** Biến thể có giá chờ duyệt (khoá trong `ProductChangeRequest.prices`). Số bản đang sửa nhỏ → đọc hết. */
 async function pendingPrices() {
@@ -66,7 +68,7 @@ async function staleVariantIds(): Promise<string[]> {
 export async function sellingPriceStats() {
   const [total, zero, pending, stale] = await Promise.all([
     prisma.variant.count({ where: BASE }),
-    prisma.variant.count({ where: { ...BASE, active: true, priceMmk: { lte: 0 } } }),
+    prisma.variant.count({ where: ZERO_PRICE_VARIANT }),
     pendingPrices(),
     staleVariantIds(),
   ]);

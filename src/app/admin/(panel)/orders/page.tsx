@@ -160,7 +160,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             <Td label={t("colPayment")}>
               <div className="flex flex-col items-start gap-1">
                 <span className="text-xs">{t(`method.${o.paymentMethod}`)}</span>
-                <PaymentStatusBadge status={o.paymentStatus} />
+                <PaymentStatusBadge status={o.paymentStatus} codAwaiting={o.paymentMethod === "COD" && !o.codRemittedAt} />
                 {o.refundDue && <Badge tone="danger">{t("refund.badge")}</Badge>}
               </div>
             </Td>

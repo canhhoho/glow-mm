@@ -2361,6 +2361,7 @@
     "AuditLog.entities.Tag",
     "AuditLog.entities.User",
     "AuditLog.entities.Variant",
-    "AuditLog.actions.product_unpublish"
+    "AuditLog.actions.product_unpublish",
+    "Orders.pay.codCollected"
   ]
 }

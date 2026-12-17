@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { addDays, dayRange, yangonDayKey, yangonDayStart } from "@/lib/time";
 import { NOT_RECEIVED_VARIANT } from "@/server/inventory/overview";
+import { ZERO_PRICE_VARIANT } from "@/server/pricing/selling-prices";
 import { productName } from "@/server/inventory/queries";
 import { deriveLabel } from "@/server/catalog/approval-rules";
 
@@ -31,11 +32,15 @@ export async function productActivity(days: number, now = new Date()) {
 }
 
 /** Việc cần xử lý về SP (mỗi dòng dẫn tới danh sách đã lọc). */
+/**
+ * Ô "Ngoại lệ" ở Tổng quan. P26: "chưa có giá" và "chưa nhập hàng" đếm **SKU** bằng đúng điều kiện của trang đích
+ * (Giá bán `?state=zero`, Tồn kho `?received=no`) để hai nơi cùng một số; "thiếu hình ảnh" đếm sản phẩm.
+ */
 export async function catalogTasks() {
   const [noImage, noPrice, notReceived] = await Promise.all([
     prisma.product.count({ where: { archivedAt: null, images: { none: {} } } }),
-    prisma.product.count({ where: { archivedAt: null, variants: { some: { active: true, priceMmk: { lte: 0 } } } } }),
-    prisma.product.count({ where: { archivedAt: null, variants: { some: NOT_RECEIVED_VARIANT } } }),
+    prisma.variant.count({ where: ZERO_PRICE_VARIANT }),
+    prisma.variant.count({ where: NOT_RECEIVED_VARIANT }),
   ]);
   return { noImage, noPrice, notReceived };
 }
