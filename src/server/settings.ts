@@ -45,8 +45,11 @@ export async function getNumberSetting(key: NumericSettingKey): Promise<number> 
 /**
  * Cài đặt bật/tắt. `store.checkoutEnabled`: nhận đơn web (tắt khi bảo trì / chuyển server; đơn tạo tay không bị chặn).
  * `orders.requirePickList` (D3-lite): bắt buộc in phiếu soạn (chốt lô) trước khi bàn giao — mặc định tắt.
+ * `catalog.twoStepApproval` (đề xuất #1, 17/12/2026): sửa SP đã duyệt / giá / ảnh phải "Gửi duyệt" rồi "Duyệt" — mặc định
+ * bật (như cũ). Tắt khi chỉ một người làm SP: người có quyền duyệt lưu là áp dụng ngay (hệ thống tự gửi + tự duyệt, vẫn
+ * kiểm điều kiện mở bán và ghi nhật ký) — xem `catalog/single-step.ts`.
  */
-const BOOL_DEFAULTS = { "store.checkoutEnabled": true, "orders.requirePickList": false } as const;
+const BOOL_DEFAULTS = { "store.checkoutEnabled": true, "orders.requirePickList": false, "catalog.twoStepApproval": true } as const;
 export type BoolSettingKey = keyof typeof BOOL_DEFAULTS;
 
 export async function getBoolSetting(key: BoolSettingKey): Promise<boolean> {
@@ -72,8 +75,10 @@ export async function getAllSettings() {
   const bank = byKey.get("payment.bankInstructions");
   const checkout = byKey.get("store.checkoutEnabled");
   const requirePick = byKey.get("orders.requirePickList");
+  const twoStep = byKey.get("catalog.twoStepApproval");
   return {
     requirePickList: typeof requirePick === "boolean" ? requirePick : false,
+    twoStepApproval: typeof twoStep === "boolean" ? twoStep : true,
     numbers,
     bankInstructions: typeof bank === "string" ? bank : "",
     checkoutEnabled: typeof checkout === "boolean" ? checkout : true,
@@ -103,6 +108,7 @@ export const settingsSchema = z
     // Không gửi → giữ nguyên giá trị hiện tại.
     "store.checkoutEnabled": z.boolean().optional(),
     "orders.requirePickList": z.boolean().optional(),
+    "catalog.twoStepApproval": z.boolean().optional(),
   })
   .refine((s) => s["expiry.warnDays"] >= s["expiry.blockDays"], {
     path: ["expiry.warnDays"],
@@ -127,6 +133,10 @@ export async function saveSettings(raw: unknown, userId: string) {
   const requirePick = input["orders.requirePickList"];
   if (requirePick !== undefined && requirePick !== before.requirePickList) {
     changed["orders.requirePickList"] = { from: before.requirePickList, to: requirePick };
+  }
+  const twoStep = input["catalog.twoStepApproval"];
+  if (twoStep !== undefined && twoStep !== before.twoStepApproval) {
+    changed["catalog.twoStepApproval"] = { from: before.twoStepApproval, to: twoStep };
   }
   if (Object.keys(changed).length === 0) return changed;
 

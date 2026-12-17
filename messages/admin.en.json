@@ -107,7 +107,12 @@
       "bulkField": "{field} — apply to rows being edited",
       "bulkKeep": "keep",
       "bulkApply": "Apply to {count} rows being edited",
-      "bulkHint": "Pick rows with the pencil button (or \"Edit all rows\"), fill the fields to change, then Apply — blank fields stay as they are. Check the Price column before saving."
+      "bulkHint": "Pick rows with the pencil button (or \"Edit all rows\"), fill the fields to change, then Apply — blank fields stay as they are. Check the Price column before saving.",
+      "targetPrice": "Target price",
+      "targetBelowCost": "Below cost (purchase + shipping + affiliate) — no profit possible",
+      "targetRounded": "Price will round up to {price}",
+      "lowProfit": "Profit below 10% of purchase price",
+      "bigChangeConfirm": "Prices go live immediately. {count} SKUs change by 20% or more: {list}. Save?"
     }
   },
   "Nav": {
@@ -974,7 +979,8 @@
       "saved": "Prices saved",
       "setPrice": "Set price",
       "whereHelp": "Selling price and CTV commission are set on the Selling prices page (manual entry).",
-      "commission": "Affiliate: {value}"
+      "commission": "Affiliate: {value}",
+      "inlineTitle": "Set prices here"
     },
     "approval": {
       "approve": "Approve",
@@ -1135,7 +1141,17 @@
       "product_approve_backfill": "Approved by system on migration"
     },
     "moveStranded": "{count} SKUs still have stock in the old warehouse and cannot be sold yet: {skus}. Create a transfer to the new warehouse to keep selling.",
-    "moveTransfer": "Create a transfer"
+    "moveTransfer": "Create a transfer",
+    "singleStep": {
+      "publish": "Publish",
+      "approve": "Approve (not published)",
+      "apply": "Apply changes",
+      "publishConfirm": "Publish this product? Customers will see it on the website right away.",
+      "applyConfirm": "Apply the changes so customers see them right away?",
+      "notApplied": "Saved but not applied for customers yet:",
+      "off": "Two-step approval is on — use Submit, then Approve.",
+      "help": "Two-step approval is off (Store settings): saved content, images and prices go live immediately; if the product still has launch errors, the changes are kept until you press \"Apply changes\" after fixing them."
+    }
   },
   "Orders": {
     "exportVtp": "Export VTP Excel",
@@ -1462,13 +1478,17 @@
       },
       "preorder": {
         "defaultLimit": "Default pre-order limit per variant (units, 0 = off)"
+      },
+      "catalog": {
+        "twoStepApproval": "Two-step approval for product edits (submit → approve)"
       }
     },
     "save": "Save settings",
     "saved": "Saved",
     "store": "Web store",
     "checkoutHint": "Untick during maintenance or server migration: customers can browse but cannot place orders. Manual orders in admin are not affected.",
-    "requirePickHint": "Turn on once the warehouse uses pick slips: orders without locked lots cannot be handed over. Off: orders without a slip are issued by FEFO as before."
+    "requirePickHint": "Turn on once the warehouse uses pick slips: orders without locked lots cannot be handed over. Off: orders without a slip are issued by FEFO as before.",
+    "twoStepHint": "Keep on when someone else prepares products so an approver can review. Turn off when only the owner edits products: admins' saved content, images and prices go live immediately (missing price/warehouse/variant is still blocked and everything is logged); price changes of 20% or more ask for confirmation; new products get a one-step \"Publish\" button."
   },
   "Pricing": {
     "rateConfirmed": "Confirmed {count} SKUs keep their price at the new rate",
@@ -2778,7 +2798,8 @@
     "approved": "{n} approved",
     "notReady": "{n} products not submitted (not ready):",
     "approveFailed": "{n} products not approved (still pending):",
-    "needsReview": "{n} product(s) were not approved now because they have other earlier changes (content, images or prices) — open them to review in full:"
+    "needsReview": "{n} product(s) were not approved now because they have other earlier changes (content, images or prices) — open them to review in full:",
+    "singleStepNote": "Applied immediately on save (two-step approval is off in Store settings)."
   },
   "Agents": {
     "description": "Tokens that let AI assistants (OpenClaw) read store data via /api/agent/mcp. One token per agent; effective permissions never exceed the role of the linked account.",

@@ -6,8 +6,10 @@ import type { BatchReviewView } from "@/server/catalog/batch-review-text";
  * §6.4 — hai ô ở form xác nhận lượt nhập Excel / áp bảng tính giá: "Gửi duyệt ngay" (bật sẵn) và
  * "Duyệt luôn" (chỉ người có quyền duyệt; P26 16/12/2026: BẬT sẵn — chủ shop vừa đặt vừa duyệt; không tự đăng SP mới). Server kiểm lại quyền.
  */
-export function BatchReviewOptions({ canApprove, compact = false }: { canApprove: boolean; compact?: boolean }) {
+export function BatchReviewOptions({ canApprove, compact = false, singleStep = false }: { canApprove: boolean; compact?: boolean; singleStep?: boolean }) {
   const t = useTranslations("BatchReview");
+  // Đề xuất #1: chế độ một người duyệt — máy chủ luôn gửi + duyệt luôn, không còn ô chọn.
+  if (singleStep) return <p className="text-sm text-muted-foreground" data-testid="single-step-note">{t("singleStepNote")}</p>;
   // `compact` (trang Đặt giá): các ô xếp ngang trên thanh thao tác cạnh nút Lưu, gợi ý ngắn dưới mỗi ô,
   // giải thích đầy đủ trong phần mở rộng — cùng ô, cùng hành vi.
   return (

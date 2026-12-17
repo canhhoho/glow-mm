@@ -2432,6 +2432,23 @@
     "BulkImages.approvedNote",
     "Products.list.bulkImages",
     "CatalogImport.unpricedNote",
-    "CatalogImport.setPrices"
+    "CatalogImport.setPrices",
+    "Settings.keys.catalog.twoStepApproval",
+    "Settings.twoStepHint",
+    "SellingPrices.manualPage.targetPrice",
+    "SellingPrices.manualPage.targetBelowCost",
+    "SellingPrices.manualPage.targetRounded",
+    "SellingPrices.manualPage.lowProfit",
+    "SellingPrices.manualPage.bigChangeConfirm",
+    "BatchReview.singleStepNote",
+    "Products.singleStep.publish",
+    "Products.singleStep.approve",
+    "Products.singleStep.apply",
+    "Products.singleStep.publishConfirm",
+    "Products.singleStep.applyConfirm",
+    "Products.singleStep.notApplied",
+    "Products.singleStep.off",
+    "Products.priceBlock.inlineTitle",
+    "Products.singleStep.help"
   ]
 }

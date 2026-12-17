@@ -42,7 +42,7 @@ const matches = (r: ImportRowView, f: Filter) =>
   f === "all" ? true : f === "warning" ? r.issues.some((i) => i.level === "warning") : r.action === f;
 
 /** Một luồng cho tạo mới + cập nhật + nhập tồn: tải mẫu → chọn file → xem trước → xác nhận. */
-export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) {
+export function CatalogImport({ canApprove = false, singleStep = false }: { canApprove?: boolean; singleStep?: boolean }) {
   const t = useTranslations("CatalogImport");
   const [actionState, action, pending] = useActionState(catalogImportAction, undefined);
   const [ignoredState, setIgnoredState] = useState<CatalogImportState>();
@@ -112,7 +112,7 @@ export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) 
       {workbook?.status === "error" && <Notice tone="danger">{t(workbook.message)}</Notice>}
       {state?.error && <Notice tone="danger" className="whitespace-pre-line">{state.error}</Notice>}
 
-      {preview && <ImportPreview preview={preview} sheetName={state.sheetName} action={action} pending={pending} canApprove={canApprove} />}
+      {preview && <ImportPreview preview={preview} sheetName={state.sheetName} action={action} pending={pending} canApprove={canApprove} singleStep={singleStep} />}
 
       {state?.result && (
         <Notice tone="success" className="space-y-2 p-4">
@@ -141,7 +141,7 @@ export function CatalogImport({ canApprove = false }: { canApprove?: boolean }) 
   );
 }
 
-function ImportPreview({ preview, sheetName, action, pending, canApprove }: { preview: CatalogImportPreview; sheetName?: string; action: (formData: FormData) => void; pending: boolean; canApprove: boolean }) {
+function ImportPreview({ preview, sheetName, action, pending, canApprove, singleStep }: { preview: CatalogImportPreview; sheetName?: string; action: (formData: FormData) => void; pending: boolean; canApprove: boolean; singleStep: boolean }) {
   const t = useTranslations("CatalogImport");
   const tf = useTranslations("ProductFields");
   const [filter, setFilter] = useState<Filter>("all");
@@ -188,7 +188,7 @@ function ImportPreview({ preview, sheetName, action, pending, canApprove }: { pr
       <form action={action} className="space-y-2">
         <input type="hidden" name="step" value="confirm" />
         <input type="hidden" name="payload" value={JSON.stringify(preview.input)} />
-        <BatchReviewOptions canApprove={canApprove} />
+        <BatchReviewOptions canApprove={canApprove} singleStep={singleStep} />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="lg" disabled={pending || blocked} aria-describedby="catalog-import-confirm-help"><Check aria-hidden />{t("confirm")}</Button>
           {blocked && rc.error > 0 && (

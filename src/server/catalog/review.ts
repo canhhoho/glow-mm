@@ -251,6 +251,24 @@ export async function approveSubmitted(ids: string[], userId: string, seen?: Rec
   return perProduct([...versions.keys()], (tx, id) => approveOne(tx, id, versions.get(id)!, userId, { publish: false, selfApproved: true }));
 }
 
+/**
+ * Đề xuất #1 (17/12/2026, chế độ một người duyệt — `catalog/single-step.ts`): gửi + duyệt ngay các SP (mỗi SP một
+ * transaction, cùng `submitOne` / `approveOne` như quy trình hai bước, ghi vết `selfApproved`). SP đã duyệt mà không
+ * có thay đổi → bỏ qua (ok). `publish`: SP chưa từng duyệt được đăng luôn (giống "Duyệt & Đăng").
+ */
+export async function approveNow(ids: string[], userId: string, opts: { publish: boolean; onlyChanges?: boolean }): Promise<ReviewResult[]> {
+  const targets: string[] = [];
+  for (const p of await prisma.product.findMany({ where: { id: { in: [...new Set(ids)] }, archivedAt: null }, select: { id: true, approvedAt: true, changeRequest: { select: { productId: true } } } })) {
+    // `onlyChanges`: chỉ áp bản đang sửa của SP đã duyệt (lưu form / ảnh / giá) — SP nháp không tự thành "đã duyệt".
+    if (p.approvedAt ? !!p.changeRequest : !opts.onlyChanges) targets.push(p.id);
+  }
+  return perProduct(targets, async (tx, id) => {
+    await submitOne(tx, id, userId);
+    const { approvalVersion } = await tx.product.findUniqueOrThrow({ where: { id }, select: { approvalVersion: true } });
+    return approveOne(tx, id, approvalVersion, userId, { publish: opts.publish, selfApproved: true });
+  });
+}
+
 // ── Huỷ thay đổi / Lưu & Duyệt ──
 
 /** Huỷ bản đang sửa của SP đã duyệt (về đúng bản đang bán). */
