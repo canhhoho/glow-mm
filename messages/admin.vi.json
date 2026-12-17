@@ -315,7 +315,8 @@
       "publish": "Đăng bán",
       "publishHint": "Hiển thị sản phẩm trên website"
     },
-    "refundDue": "Cần hoàn tiền"
+    "refundDue": "Cần hoàn tiền",
+    "stalePreorders": "Đặt trước đã có hàng, chờ gọi quá {days} ngày"
   },
   "Role": {
     "ADMIN": "Quản trị viên",
@@ -2783,7 +2784,13 @@
     "status": "Tình trạng",
     "missing": "Thiếu {n}",
     "ok": "Đủ",
-    "paid": "Đã trả trước"
+    "paid": "Đã trả trước",
+    "releaseButton": "Chuyển {count} đơn đủ hàng sang xử lý",
+    "releaseConfirm": "Chuyển {count} đơn đặt trước đã đủ hàng sang xử lý (theo thứ tự đặt)? Hàng sẽ được giữ cho các đơn này; đơn đã trả trước sang Chuẩn bị giao, đơn khác sang Chờ xác nhận — nhớ gọi khách.",
+    "released": "Đã chuyển {done}/{total} đơn sang xử lý.",
+    "releaseNone": "Không còn đơn đặt trước nào đủ hàng.",
+    "releaseNoDoc": "Phiếu không phải phiếu nhập đã ghi sổ.",
+    "releasedDone": "Đã chuyển {count} đơn đặt trước sang xử lý — nhớ gọi khách xác nhận."
   },
   "BatchReview": {
     "legend": "Gửi duyệt sau lượt này",

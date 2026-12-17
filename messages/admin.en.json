@@ -315,7 +315,8 @@
       "publish": "Publish",
       "publishHint": "Show the product on the website"
     },
-    "refundDue": "Refunds due"
+    "refundDue": "Refunds due",
+    "stalePreorders": "Pre-orders in stock, awaiting call over {days} days"
   },
   "Role": {
     "ADMIN": "Administrator",
@@ -2783,7 +2784,13 @@
     "status": "Status",
     "missing": "Short {n}",
     "ok": "Ready",
-    "paid": "Prepaid"
+    "paid": "Prepaid",
+    "releaseButton": "Move {count} ready orders to processing",
+    "releaseConfirm": "Move {count} ready pre-orders to processing (in order placed)? Stock will be held for them; prepaid orders go to Preparing, others to Awaiting confirmation — remember to call the customers.",
+    "released": "Moved {done}/{total} orders to processing.",
+    "releaseNone": "No ready pre-orders left.",
+    "releaseNoDoc": "Not a posted receipt.",
+    "releasedDone": "Moved {count} pre-orders to processing — remember to call the customers."
   },
   "BatchReview": {
     "legend": "Review after this batch",

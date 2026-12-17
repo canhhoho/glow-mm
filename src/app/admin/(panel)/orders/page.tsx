@@ -29,6 +29,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
     q: str(sp.q),
     overdue: sp.overdue === "1",
     refund: sp.refund === "1",
+    stalePreorder: sp.stalePreorder === "1",
     affiliateId: str(sp.affiliate),
     ...optionalRange(sp), locationId: str(sp.locationId), page: pageNumber(sp.page), shippingDays: Number(sp.shippingDays) || undefined,
   };
@@ -37,7 +38,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
   const pageHref = (page: number) => { const params = new URLSearchParams(); for (const [key,value] of Object.entries(sp)) { if (key !== "page") for (const v of Array.isArray(value) ? value : value ? [value] : []) params.append(key,v); } params.set("page",String(page)); return `/admin/orders?${params}`; };
   const tabStatus = ORDER_TAB_STATUSES.find((s) => s === filter.status);
   const activeTab: OrdersTab | null = tabStatus ?? (filter.status ? null : "all");
-  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.refund || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
+  const filtered = !!(filter.status || filter.paymentMethod || filter.channel || filter.q || filter.overdue || filter.refund || filter.stalePreorder || filter.affiliateId || filter.from || filter.to || filter.locationId || filter.shippingDays);
 
   return (
     <Page>

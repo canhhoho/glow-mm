@@ -6,6 +6,7 @@ import { can } from "@/server/auth/roles";
 import { computeAlerts } from "@/server/alerts/queries";
 import { defaultRange, salesReport, workQueue } from "@/server/reports/queries";
 import { outstandingCodSummary } from "@/server/orders/cod";
+import { PREORDER_STALE_DAYS } from "@/server/orders/preorder-release";
 import { stockExceptions } from "@/server/inventory/overview";
 import { catalogStats } from "@/server/catalog/stats";
 import Link from "next/link";
@@ -122,6 +123,7 @@ async function WorkQueue({ showOrders, showCatalog }: { showOrders: boolean; sho
             <Stat label={t("longShipping", { days: 7 })} value={queue.longShipping} href="/admin/orders?shippingDays=7" tone={tone(queue.longShipping, "danger")} />
             <Stat label={t("overdue")} value={queue.overdue} href="/admin/orders?overdue=1" tone={tone(queue.overdue, "danger")} />
             {queue.refundDue > 0 && <Stat label={t("refundDue")} value={queue.refundDue} href="/admin/orders?refund=1" tone="danger" testId="todo-refund" />}
+            {queue.stalePreorders > 0 && <Stat label={t("stalePreorders", { days: PREORDER_STALE_DAYS })} value={queue.stalePreorders} href="/admin/orders?stalePreorder=1" tone="danger" testId="todo-stale-preorder" />}
           </>
         )}
         {stats && (

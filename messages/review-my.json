@@ -2449,6 +2449,13 @@
     "Products.singleStep.notApplied",
     "Products.singleStep.off",
     "Products.priceBlock.inlineTitle",
-    "Products.singleStep.help"
+    "Products.singleStep.help",
+    "Preorders.releaseButton",
+    "Preorders.releaseConfirm",
+    "Preorders.released",
+    "Preorders.releaseNone",
+    "Preorders.releaseNoDoc",
+    "Dashboard.stalePreorders",
+    "Preorders.releasedDone"
   ]
 }

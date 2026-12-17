@@ -8,6 +8,9 @@ import { can } from "@/server/auth/roles";
 import { prisma } from "@/lib/db";
 import { getDocument, loadDocumentPreview, productName } from "@/server/inventory/queries";
 import { cancelDocumentAction, postDocumentAction, reverseReceiptAction } from "@/server/inventory/actions";
+import { releasePreordersAction } from "@/server/orders/actions";
+import { readyPreorders } from "@/server/orders/preorder-release";
+import { salesBlockDays } from "@/server/inventory/documents";
 import { ActionButton } from "@/components/admin/action-button";
 import { ActionForm } from "@/components/admin/action-form";
 import { Badge, DataTable, LinkButton, Notice, Page, PageHeader, Section, Td, fieldClass, fieldLabelClass } from "@/components/admin/ui";
@@ -22,7 +25,7 @@ const REPLACE_PERMISSION = { TRANSFER: "stock:transfer", ISSUE: "stock:issue", A
 
 export default async function DocumentPage({ params, searchParams }: PageProps<"/admin/inventory/documents/[id]">) {
   const user = await requirePagePermission("stock:view");
-  const [{ id }, { updated }] = await Promise.all([params, searchParams]);
+  const [{ id }, { updated, released }] = await Promise.all([params, searchParams]);
   const [t, ti, tc, doc] = await Promise.all([getTranslations("Docs"), getTranslations("Inventory"), getTranslations("Common"), getDocument(id)]);
   if (!doc) notFound();
   // QT3: phiếu nhập đã ghi sổ có hàng mà đơn đặt trước đang chờ → nhắc mở danh sách chờ.
@@ -30,6 +33,11 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
     doc.type === "RECEIVE" && doc.status === "POSTED"
       ? await prisma.order.count({ where: { status: "AWAITING_STOCK", items: { some: { variantId: { in: doc.lines.map((l) => l.variantId) } } } } })
       : 0;
+  const readyCount =
+    waitingPreorders > 0 && can(user.role, "orders:confirm-payment")
+      ? (await readyPreorders({ now: new Date(), blockDays: await salesBlockDays(), variantIds: doc.lines.map((l) => l.variantId) })).length
+      : 0;
+  const tp = await getTranslations("Preorders");
   // Xem trước ảnh hưởng lên tồn trước khi ghi sổ (chỉ phiếu nháp); phiếu đã ghi sổ / huỷ không cần.
   const preview = doc.status === "DRAFT"
     ? await loadDocumentPreview({ type: doc.type, fromId: doc.fromId, toId: doc.toId, lines: doc.lines.map((l) => ({ variantId: l.variantId, qty: l.qty, stockType: l.stockType })) })
@@ -73,12 +81,21 @@ export default async function DocumentPage({ params, searchParams }: PageProps<"
         actions={doc.type === "RECEIVE" && doc.status === "POSTED" && can(user.role, "pricing:manage") && <LinkButton href={`/admin/selling-prices?${focusQuery({ ids: doc.lines.map((l) => l.variantId) })}`}>{t("priceReceived")}</LinkButton>}
       />
       {updated && <Notice tone="success">{t("updated")}</Notice>}
+      {typeof released === "string" && /^\d+$/.test(released) && <Notice tone="success" data-testid="preorders-released">{tp("releasedDone", { count: Number(released) })}</Notice>}
       {waitingPreorders > 0 && (
-        <Notice tone="warning" data-testid="receipt-preorders">
-          {t("preorderWaiting", { count: waitingPreorders })}{" "}
-          <Link href="/admin/orders/preorders" className="underline">
-            {t("preorderOpen")}
-          </Link>
+        <Notice tone="warning" data-testid="receipt-preorders" className="space-y-2">
+          <p>
+            {t("preorderWaiting", { count: waitingPreorders })}{" "}
+            <Link href="/admin/orders/preorders" className="underline">
+              {t("preorderOpen")}
+            </Link>
+          </p>
+          {/* Đề xuất #3 (17/12/2026): một nút chuyển các đơn đã đủ hàng (thứ tự đặt) — cùng chuyển trạng thái như từng đơn. */}
+          {readyCount > 0 && (
+            <ActionForm action={releasePreordersAction} submitLabel={tp("releaseButton", { count: readyCount })} confirm={tp("releaseConfirm", { count: readyCount })} className="flex flex-wrap items-center gap-2">
+              <input type="hidden" name="documentId" value={doc.id} />
+            </ActionForm>
+          )}
         </Notice>
       )}
       {picked.length > 0 && <Notice tone="warning">{t("pickedWarning", { codes: [...new Set(picked.map(p=>p.pick.order.code))].join(", ") })}</Notice>}

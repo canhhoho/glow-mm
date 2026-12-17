@@ -78,10 +78,11 @@ test("khách đặt trước SP hết hàng → admin thấy ở danh sách ch�
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Ghi sổ" }).click();
     await expect(page.getByTestId("receipt-preorders")).toBeVisible({ timeout: 30_000 });
-    await page.getByTestId("receipt-preorders").getByRole("link").click();
-    await expect(page).toHaveURL(/\/admin\/orders\/preorders$/);
-    await expect(card).toContainText("Đủ hàng");
-    await card.getByRole("button", { name: "Hàng đã về — chuyển xử lý" }).click();
+    // Đề xuất #3: chuyển ngay trên phiếu nhập (một nút cho mọi đơn đủ hàng, theo thứ tự đặt).
+    page.once("dialog", (d) => d.accept());
+    await page.getByTestId("receipt-preorders").getByRole("button", { name: /^Chuyển \d+ đơn đủ hàng sang xử lý$/ }).click();
+    await expect(page.getByTestId("preorders-released")).toContainText(/Đã chuyển \d+ đơn đặt trước sang xử lý/, { timeout: 15_000 });
+    await page.goto("/admin/orders/preorders");
     await expect(page.getByTestId("preorder-order").filter({ hasText: code })).toHaveCount(0, { timeout: 15_000 });
 
     await page.goto(`/admin/orders?q=${code}`);
