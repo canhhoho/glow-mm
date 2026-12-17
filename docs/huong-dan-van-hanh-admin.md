@@ -1015,6 +1015,20 @@ Bấm **Giao thành công · Đã thu tiền** chỉ ghi nhận **khách đã tr
 
 **Nhiều đơn một lần (17/12/2026)** — khi hãng gửi một bảng đối soát chung: ở trang **Đối soát COD** mở khối **Đối soát nhiều đơn cùng lúc**, tick các đơn có trong bảng (hoặc chọn tất cả), nhập **Phí hãng (MMK)** từng đơn (trống = 0; cột **Tiền về** tự tính = COD − phí), điền **Mã giao dịch / bảng đối soát** chung → **Xác nhận tiền về cho {n} đơn** (hỏi lại tổng tiền). Cùng điều kiện như đối soát từng đơn; **một đơn sai thì không đơn nào được ghi** (lỗi ghi kèm mã đơn). Đơn ngoại lệ (có trả hàng/hoàn tiền) vẫn làm ở trang đơn.
 
+**Theo file đối soát VTP (17/12/2026, cách nhanh nhất)** — VTP gửi file Excel "Cash back" (các cột Code, Date, Name, …, Tổng thu (COD), Original Deli Fees, Product Amt, Cash back for customer, Transfer Date):
+1. Trang **Đối soát COD** → khối **Đối soát theo file VTP (Excel)** → **Chọn tệp** (file .xlsx VTP gửi, giữ nguyên tiêu đề) → **Kiểm tra file**. Bước này **chỉ xem**, chưa ghi gì.
+2. Hệ thống ghép từng dòng với đơn theo **mã vận đơn** (cột **Code** = mã vận đơn đã nhập khi bàn giao). Mỗi dòng có cột **Tình trạng**:
+   - **Khớp — sẵn sàng đối soát** (xanh): đơn hoàn tất, tiền hàng VTP = tổng đơn.
+   - **Đang giao — sẽ hoàn tất rồi đối soát** (vàng): VTP đã giao và thu tiền nhưng web chưa bấm **Giao thành công**. Ô **Hoàn tất luôn N đơn đang giao…** (mặc định tick) chuyển các đơn này sang **Hoàn tất** trước khi đối soát; bỏ tick thì chỉ đối soát đơn đã hoàn tất.
+   - **Không thu hộ tiền hàng (chỉ phí ship) — bỏ qua** (xám): dòng Product Amt = 0 — đơn trả trước, VTP chỉ thu phí ship.
+   - **Đã đối soát trước đó** (xám): tải lại file cũ không ghi trùng.
+   - Đỏ, **không** đối soát: **Lệch tiền** (Product Amt ≠ tổng đơn), **Không tìm thấy đơn có mã vận đơn này** (sửa mã vận đơn ở trang đơn rồi kiểm tra lại), **Nhiều đơn cùng mã vận đơn**, **Đơn không thu COD nhưng VTP ghi tiền hàng**, **Có hoàn hàng / hoàn tiền** (làm ngoại lệ ở trang đơn, [11.3](#113-trường-hợp-ngoại-lệ-đơn-có-trả-hànghoàn-tiền)), **Đơn đang ở bước …**.
+3. Dòng tóm tắt: số dòng · **VTP chuyển** (tổng Cash back cả file — đối chiếu với tiền vào tài khoản) · số đơn sẵn sàng và số tiền · số dòng cần xử lý.
+4. **Tiền về** = Cash back for customer; **Phí trừ shop** = Product Amt − Cash back (thường 0 khi người nhận trả phí ship). **Mã bảng đối soát** gợi ý sẵn "VTP <mã khách VTP> <ngày chuyển tiền>", sửa được.
+5. Bỏ tick đơn không muốn đối soát → **Xác nhận đối soát các đơn đã chọn** (hỏi lại tổng tiền và số đơn sẽ hoàn tất). Kết quả: "Đã đối soát N đơn · tiền về … MMK · hoàn tất M đơn đang giao"; bảng tự cập nhật tình trạng.
+
+Lưu ý: đơn nào hoàn tất lỗi thì bỏ qua và báo tên đơn; phần đối soát tiền vẫn là **tất cả hoặc không** như đối soát nhiều đơn. Nhận file .xlsx hoặc .csv, tối đa 500 dòng, 2 MB. Định dạng theo file VTP thật ngày 16/11/2026; VTP đổi tên cột thì hệ thống báo "Không nhận ra bảng đối soát VTP".
+
 ### 11.3. Trường hợp ngoại lệ (đơn có trả hàng/hoàn tiền)
 
 1. Ngoài 3 ô trên, điền **Giảm thu do hoàn hàng / hoàn tiền (MMK)** và **Lý do và ghi chú đối soát** (bắt buộc).

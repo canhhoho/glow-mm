@@ -2472,7 +2472,46 @@
     "bulkReceived": "Tiền về (MMK)",
     "bulkTotal": "{count} đơn · tiền về {received} MMK · phí {fee} MMK",
     "bulkSubmit": "Xác nhận tiền về cho {count} đơn",
-    "bulkConfirm": "Xác nhận cửa hàng đã nhận {received} MMK cho {count} đơn? Đã đối soát thì không sửa lại được."
+    "bulkConfirm": "Xác nhận cửa hàng đã nhận {received} MMK cho {count} đơn? Đã đối soát thì không sửa lại được.",
+    "statement": {
+      "title": "Đối soát theo file VTP (Excel)",
+      "help": "Tải bảng đối soát VTP gửi (file .xlsx có cột Code, Product Amt, Cash back for customer). Hệ thống ghép đơn theo mã vận đơn: tiền về = Cash back, phí hãng = Product Amt − Cash back. Đơn lệch tiền, không tìm thấy hoặc có hoàn hàng được báo đỏ và không đối soát. Bấm Kiểm tra file trước — chưa có gì thay đổi cho đến khi bấm Xác nhận.",
+      "file": "File đối soát VTP",
+      "check": "Kiểm tra file",
+      "tooMany": "File quá 500 dòng. Tách thành nhiều file rồi đối soát từng phần.",
+      "summary": "File {rows} dòng · VTP chuyển {cashBack} MMK · sẵn sàng đối soát {ready} đơn ({readyCashBack} MMK) · cần xử lý {problems} dòng",
+      "pick": "Chọn",
+      "select": "Chọn vận đơn {tracking}",
+      "tracking": "Mã vận đơn",
+      "order": "Đơn",
+      "product": "Tiền hàng VTP thu (MMK)",
+      "fee": "Phí trừ shop (MMK)",
+      "cashBack": "Tiền về (MMK)",
+      "statusCol": "Tình trạng",
+      "reference": "Mã bảng đối soát",
+      "complete": "Hoàn tất luôn {count} đơn đang giao có trong file (VTP đã giao và thu tiền)",
+      "apply": "Xác nhận đối soát các đơn đã chọn",
+      "confirm": "Ghi nhận cửa hàng đã nhận {received} MMK cho {count} đơn?{complete, plural, =0 {} other { # đơn đang giao sẽ chuyển Hoàn tất.}} Đã đối soát thì không sửa lại được.",
+      "done": "Đã đối soát {count} đơn · tiền về {received} MMK{completed, plural, =0 {} other { · hoàn tất # đơn đang giao}}.",
+      "status": {
+        "ready": "Khớp — sẵn sàng đối soát",
+        "complete": "Đang giao — sẽ hoàn tất rồi đối soát",
+        "noCod": "Không thu hộ tiền hàng (chỉ phí ship) — bỏ qua",
+        "notFound": "Không tìm thấy đơn có mã vận đơn này",
+        "ambiguous": "Nhiều đơn cùng mã vận đơn — kiểm tra tay",
+        "remitted": "Đã đối soát trước đó",
+        "notCod": "Đơn không thu COD nhưng VTP ghi tiền hàng {amount}",
+        "mismatch": "Lệch tiền: VTP {vtp} ≠ đơn {order}",
+        "exception": "Có hoàn hàng / hoàn tiền — đối soát riêng ở trang đơn",
+        "status": "Đơn đang ở bước {status}"
+      },
+      "parse": {
+        "noTracking": "Dòng {line}: thiếu mã vận đơn (cột Code) — bỏ qua: {raw}",
+        "badAmount": "Dòng {line} ({raw}): số tiền không hợp lệ",
+        "cashBackOver": "Dòng {line} ({raw}): tiền chuyển shop lớn hơn tiền hàng",
+        "duplicate": "Dòng {line}: mã vận đơn {raw} lặp lại — bỏ qua dòng sau"
+      }
+    }
   },
   "DataHealth": {
     "title": "Sức khoẻ dữ liệu",

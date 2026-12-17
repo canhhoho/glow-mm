@@ -8,6 +8,7 @@ import { Badge, Page, PageHeader, DataTable, TabNav, Td, Stat, focusRing } from 
 import { cn } from "@/lib/utils";
 import { fmtDateTime, fmtInt } from "@/lib/format";
 import { CodBulkRemit } from "@/components/admin/cod-bulk-remit";
+import { CodStatementImport } from "@/components/admin/cod-statement-import";
 
 export default async function CodPage({ searchParams }: PageProps<"/admin/orders/cod">) {
   await requirePagePermission("orders:reconcile-cod");
@@ -67,6 +68,10 @@ export default async function CodPage({ searchParams }: PageProps<"/admin/orders
         </ul>
       </section>
 
+      <details className="rounded-xl border bg-card p-3" data-testid="cod-statement">
+        <summary className="cursor-pointer text-sm font-semibold">{t("statement.title")}</summary>
+        <div className="mt-3"><CodStatementImport /></div>
+      </details>
       <section aria-labelledby="cod-queue" className="min-w-0 rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1">
           <h2 id="cod-queue" className="text-sm font-semibold">{t("queueTitle")}</h2>
