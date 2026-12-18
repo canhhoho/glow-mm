@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Calculator, Pencil } from "lucide-react";
+import { Calculator, ClipboardPaste, Pencil } from "lucide-react";
 import { ActionForm } from "@/components/admin/action-form";
 import { BatchReviewOptions } from "@/components/admin/batch-review";
 import { Badge, DataTable, Td, fieldClass } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { fmtDate, fmtInt } from "@/lib/format";
+import { parsePricePaste } from "@/lib/price-paste";
 import { cn } from "@/lib/utils";
 import { applyManualPricingAction } from "@/server/pricing/actions";
 import { priceMmkManual, priceVndManual, profitForTargetMmk, profitForTargetVnd } from "@/server/pricing/formula";
@@ -84,19 +85,59 @@ export function ManualPriceForm({
   const set = (id: string, patch: Partial<RowState>) => setState((s) => ({ ...s, [id]: { ...s[id], ...patch } }));
   // Đề xuất #2 (17/12/2026): gõ "Giá muốn bán" → điền lãi tương ứng (ngược công thức, máy chủ vẫn tính xuôi khi lưu).
   const [targets, setTargets] = useState<Record<string, string>>({});
-  const setTarget = (r: ManualRow, value: string) => {
-    setTargets((m) => ({ ...m, [r.variantId]: value }));
-    const st = state[r.variantId];
+  /** Lãi cho giá muốn bán theo giá mua / vận chuyển / CTV của dòng; null = thiếu dữ liệu hoặc giá dưới giá vốn. */
+  const profitFor = (r: ManualRow, st: RowState, target: number | null): number | null => {
     const source = r.sources.find((s) => s.lineId === st.sourceLineId);
     const purchase = r.isBundle ? r.comboCost : source ? lotPrice(source) : whole(st.purchase);
-    const target = whole(value);
     const ship = mmk ? 0 : whole(st.ship);
     const ctv = whole(st.ctv);
-    if (target == null || target === 0 || purchase == null || ship == null || ctv == null || (!mmk && !rate)) return;
-    const profit = mmk
+    if (target == null || target === 0 || purchase == null || ship == null || ctv == null || (!mmk && !rate)) return null;
+    return mmk
       ? profitForTargetMmk({ purchaseMmk: purchase, commissionMmk: ctv, targetMmk: target })
       : profitForTargetVnd({ ...rate!, purchaseVnd: purchase, shipMmk: ship, commissionMmk: ctv, targetMmk: target });
+  };
+  const setTarget = (r: ManualRow, value: string) => {
+    setTargets((m) => ({ ...m, [r.variantId]: value }));
+    const profit = profitFor(r, state[r.variantId], whole(value));
     if (profit != null) set(r.variantId, { profit: String(profit) });
+  };
+  // 18/12/2026: dán từ Excel "SKU · Giá muốn bán · CTV · [Vận chuyển]" → điền CTV/vận chuyển rồi lãi theo giá muốn bán,
+  // bật sửa các dòng đó. Chỉ điền ô (như gõ tay) — kiểm cột Giá bán rồi Lưu giá; máy chủ tính lại khi lưu.
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const [pasteMsg, setPasteMsg] = useState<{ filled: number; skipped: string[]; errors: string[] } | null>(null);
+  const applyPaste = () => {
+    const { rows: pasted, skipped, errors } = parsePricePaste(pasteText, rows.map((r) => r.sku));
+    const bySku = new Map(rows.map((r) => [r.sku, r]));
+    const messages = errors.map((e) => t(`pasteErr.${e.code}`, { line: e.line, value: e.value ?? "" }));
+    const nextState = { ...state };
+    const nextTargets = { ...targets };
+    const filled = new Set<string>();
+    for (const p of pasted) {
+      const r = bySku.get(p.sku)!;
+      const st: RowState = { ...nextState[r.variantId] };
+      if (p.ctv != null) st.ctv = String(p.ctv);
+      if (p.ship != null && !mmk) st.ship = String(p.ship);
+      if (p.target != null) {
+        const profit = profitFor(r, st, p.target);
+        if (profit == null) {
+          messages.push(t("pasteErr.belowCost", { line: p.line, value: p.sku }));
+          continue;
+        }
+        st.profit = String(profit);
+        nextTargets[r.variantId] = String(p.target);
+      }
+      nextState[r.variantId] = st;
+      filled.add(r.variantId);
+    }
+    setState(nextState);
+    setTargets(nextTargets);
+    setEditing((ids) => [...new Set([...ids, ...filled])]);
+    setPasteMsg({ filled: filled.size, skipped: skipped.map((s) => s.sku), errors: messages });
+    if (filled.size > 0 && messages.length === 0) {
+      setPasteText("");
+      setPasteOpen(false);
+    }
   };
   // P26 (Q6): áp cùng lãi / vận chuyển / CTV cho mọi dòng đang sửa (bút chì hoặc "Sửa tất cả"); ô trống = giữ nguyên.
   // Chỉ điền ô trên trình duyệt — công thức giữ nguyên, máy chủ tính lại khi lưu.
@@ -241,7 +282,42 @@ export function ManualPriceForm({
         <Button type="button" size="sm" onClick={applyBulk} disabled={editing.length === 0 || Object.keys(bulkPatch).length === 0 || bulkInvalid}>
           {t("bulkApply", { count: editing.length })}
         </Button>
+        <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => setPasteOpen((o) => !o)} aria-expanded={pasteOpen} data-testid="manual-paste-toggle">
+          <ClipboardPaste aria-hidden className="size-4" />
+          {t("paste")}
+        </Button>
         <span className="basis-full text-xs text-muted-foreground">{t("bulkHint")}</span>
+        {pasteOpen && (
+          <div className="basis-full space-y-2 rounded-lg border bg-muted/30 p-3">
+            <p className="text-xs text-muted-foreground">{t(mmk ? "pasteHelpMmk" : "pasteHelp")}</p>
+            {/* Không có name → không gửi kèm form lưu giá. */}
+            <textarea
+              value={pasteText}
+              onChange={(e) => setPasteText(e.target.value)}
+              rows={6}
+              aria-label={t("paste")}
+              placeholder={mmk ? "TC-001\t270000\t6000" : "TC-003\t100000\t8000\t0"}
+              className={cn(fieldClass, "h-auto py-2 font-mono text-xs")}
+              data-testid="manual-paste-text"
+            />
+            <Button type="button" size="sm" onClick={applyPaste} disabled={!pasteText.trim()} data-testid="manual-paste-apply">
+              {t("pasteApply")}
+            </Button>
+          </div>
+        )}
+        {pasteMsg && (
+          <div role="status" className="basis-full space-y-1 text-sm" data-testid="manual-paste-result">
+            <p className={pasteMsg.filled ? "text-success" : "text-muted-foreground"}>{t("pasteDone", { count: pasteMsg.filled })}</p>
+            {pasteMsg.skipped.length > 0 && <p className="text-muted-foreground">{t("pasteSkipped", { count: pasteMsg.skipped.length, list: pasteMsg.skipped.slice(0, 10).join(", ") })}</p>}
+            {pasteMsg.errors.length > 0 && (
+              <ul className="list-inside list-disc text-destructive">
+                {pasteMsg.errors.map((e, i) => (
+                  <li key={i}>{e}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
       <DataTable
         stack

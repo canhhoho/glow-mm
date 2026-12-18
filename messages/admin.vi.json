@@ -112,7 +112,18 @@
       "targetBelowCost": "Thấp hơn giá vốn (giá mua + vận chuyển + CTV) — không tính được lãi",
       "targetRounded": "Giá sẽ làm tròn lên {price}",
       "lowProfit": "Lãi dưới 10% giá mua",
-      "bigChangeConfirm": "Giá áp dụng ngay cho khách. {count} SKU đổi từ 20% trở lên: {list}. Lưu?"
+      "bigChangeConfirm": "Giá áp dụng ngay cho khách. {count} SKU đổi từ 20% trở lên: {list}. Lưu?",
+      "paste": "Dán từ Excel",
+      "pasteHelp": "Copy các cột theo thứ tự: SKU · Giá muốn bán (MMK) · CTV (MMK/sp) · [Vận chuyển (MMK/sp)] rồi dán vào đây. Ô trống = giữ nguyên; dòng tiêu đề và SKU không có trong bảng này được bỏ qua. Lãi được tính theo giá muốn bán — kiểm cột Giá bán rồi bấm Lưu giá.",
+      "pasteHelpMmk": "Copy các cột theo thứ tự: SKU · Giá muốn bán (MMK) · CTV (MMK/sp) rồi dán vào đây (cột vận chuyển nếu có được bỏ qua). Ô trống = giữ nguyên; dòng tiêu đề và SKU không có trong bảng này được bỏ qua. Kiểm cột Giá bán rồi bấm Lưu giá.",
+      "pasteApply": "Điền vào bảng",
+      "pasteDone": "Đã điền {count} dòng vào bảng — kiểm cột Giá bán rồi bấm Lưu giá.",
+      "pasteSkipped": "Bỏ qua {count} SKU không có trong bảng này (kho khác hoặc chưa chọn): {list}",
+      "pasteErr": {
+        "number": "Dòng {line}: \"{value}\" không hợp lệ — nhập số nguyên (giá muốn bán > 0)",
+        "empty": "Dòng {line}: SKU {value} chưa có giá, CTV hay vận chuyển",
+        "belowCost": "Dòng {line}: SKU {value} — giá muốn bán thấp hơn giá vốn, hoặc dòng còn thiếu giá mua / vận chuyển / CTV"
+      }
     }
   },
   "Nav": {

@@ -112,7 +112,18 @@
       "targetBelowCost": "Below cost (purchase + shipping + affiliate) — no profit possible",
       "targetRounded": "Price will round up to {price}",
       "lowProfit": "Profit below 10% of purchase price",
-      "bigChangeConfirm": "Prices go live immediately. {count} SKUs change by 20% or more: {list}. Save?"
+      "bigChangeConfirm": "Prices go live immediately. {count} SKUs change by 20% or more: {list}. Save?",
+      "paste": "Paste from Excel",
+      "pasteHelp": "Copy the columns in this order: SKU · Target price (MMK) · Affiliate (MMK/unit) · [Shipping (MMK/unit)] and paste here. Blank cell = keep; the header row and SKUs not in this table are skipped. Profit is derived from the target price — check the Selling price column, then click Save prices.",
+      "pasteHelpMmk": "Copy the columns in this order: SKU · Target price (MMK) · Affiliate (MMK/unit) and paste here (a shipping column, if any, is ignored). Blank cell = keep; the header row and SKUs not in this table are skipped. Check the Selling price column, then click Save prices.",
+      "pasteApply": "Fill the table",
+      "pasteDone": "Filled {count} rows — check the Selling price column, then click Save prices.",
+      "pasteSkipped": "Skipped {count} SKUs not in this table (other warehouse or not selected): {list}",
+      "pasteErr": {
+        "number": "Line {line}: \"{value}\" is invalid — enter a whole number (target price > 0)",
+        "empty": "Line {line}: SKU {value} has no price, affiliate or shipping",
+        "belowCost": "Line {line}: SKU {value} — target price is below cost, or the row is missing purchase price / shipping / affiliate"
+      }
     }
   },
   "Nav": {

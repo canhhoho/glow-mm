@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
 import { toCsv } from "../../src/lib/csv";
-import { convertVndToMmk, priceVndManual } from "../../src/server/pricing/formula";
+import { convertVndToMmk, priceVndManual, profitForTargetVnd } from "../../src/server/pricing/formula";
 import { login, openProductTab } from "./helpers";
 
 // 16/11: trang Giá bán là nơi đặt giá chính — chọn SKU → Thủ công (công thức VND) / Tự động.
@@ -157,4 +157,71 @@ test("thủ công kho VND: SP mới từ Excel → ghi sổ → Đặt giá (lô
   await page.goto("/admin/selling-prices/manual?scope=rate");
   await expect(page).toHaveURL(/\/admin\/selling-prices\?scope=rate$/);
   await expect(page.getByTestId("manual-row").filter({ hasText: name, visible: true })).toHaveCount(0);
+});
+
+test("thủ công: dán từ Excel (SKU · giá muốn bán · CTV · vận chuyển) điền cả bảng kho VND lẫn kho MMK", async ({ page }) => {
+  test.setTimeout(180_000);
+  const suffix = Date.now();
+  const skuV = `PP-${suffix}-V`;
+  const skuM = `PP-${suffix}-M`;
+  await login(page, "admin@glow.local");
+
+  // Hai SP mới qua Excel: một kho nhập VN (giá mua VND), một kho mua MMK (Kho Chi) — chưa cần phiếu nhập (giá mua hiện tại).
+  await page.goto("/admin/products/import");
+  const csv = toCsv([
+    ["name_en", "brand", "category", "sku", "warehouse_code", "unit_cost"],
+    [`Paste price V ${suffix}`, "Sen Việt", "skincare", skuV, "THAM", "300000"],
+    [`Paste price M ${suffix}`, "Sen Việt", "skincare", skuM, "CHI", "40000"],
+  ]);
+  await page.getByLabel("File Excel nhập sản phẩm", { exact: true }).setInputFiles({ name: `paste-${suffix}.csv`, mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.getByRole("button", { name: "Xem trước", exact: true }).click();
+  await expect(page.getByTestId("catalog-import-preview")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Xác nhận nhập", exact: true }).click();
+  // Đúng luồng thật: nút "Đặt giá cho N SKU vừa nhập" mở trang Giá bán lọc sẵn các SKU đó (hai bảng theo kho).
+  await page.getByRole("link", { name: "Đặt giá cho 2 SKU vừa nhập" }).click({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/admin\/selling-prices\?ids=/);
+  const vnd = page.getByTestId("manual-vnd");
+  const mmk = page.getByTestId("manual-mmk");
+  // Cùng một đoạn dán cho cả hai bảng: có dòng tiêu đề, số có phân cách nghìn; SKU của bảng kia được bỏ qua.
+  const text = `SKU\tGiá bán\tCTV\tVận chuyển\n${skuV}\t100,000\t8,000\t0\n${skuM}\t50000\t5000\n`;
+
+  await vnd.getByTestId("manual-paste-toggle").click();
+  await vnd.getByTestId("manual-paste-text").fill(text);
+  await vnd.getByTestId("manual-paste-apply").click();
+  await expect(vnd.getByTestId("manual-paste-result")).toContainText("Đã điền 1 dòng");
+  await expect(vnd.getByTestId("manual-paste-result")).toContainText(skuM);
+  const lineV = vnd.getByTestId("manual-row").filter({ hasText: skuV });
+  await expect(lineV.getByRole("spinbutton", { name: /^CTV/ })).toHaveValue("8000");
+  await expect(lineV.getByRole("spinbutton", { name: /^Vận chuyển/ })).toHaveValue("0");
+  const { rate, roundTo } = await db(async (c) => {
+    const r = await c.query(`SELECT "mmkPerVnd", "mmkPerUsd", "vndPerUsd" FROM "ExchangeRate" WHERE "effectiveAt" <= now() ORDER BY "effectiveAt" DESC, id DESC LIMIT 1`);
+    const s = await c.query(`SELECT value FROM "Setting" WHERE key = 'pricing.roundTo'`);
+    return { rate: r.rows[0], roundTo: Number(s.rows[0]?.value ?? 100) };
+  });
+  const r = { mmkPerVnd: rate.mmkPerVnd, mmkPerUsd: rate.mmkPerUsd, vndPerUsd: rate.vndPerUsd };
+  const profit = profitForTargetVnd({ ...r, purchaseVnd: 300_000, shipMmk: 0, commissionMmk: 8_000, targetMmk: 100_000 })!;
+  await expect(lineV.getByRole("spinbutton", { name: /^Lãi/ })).toHaveValue(String(profit));
+  const expectedV = priceVndManual({ ...r, purchaseVnd: 300_000, profitVnd: profit, shipMmk: 0, commissionMmk: 8_000, roundTo });
+  await expect(lineV.getByTestId("manual-final")).toHaveText(expectedV.toLocaleString("en-US"));
+
+  await mmk.getByTestId("manual-paste-toggle").click();
+  await mmk.getByTestId("manual-paste-text").fill(text);
+  await mmk.getByTestId("manual-paste-apply").click();
+  await expect(mmk.getByTestId("manual-paste-result")).toContainText("Đã điền 1 dòng");
+  const lineM = mmk.getByTestId("manual-row").filter({ hasText: skuM });
+  await expect(lineM.getByRole("spinbutton", { name: /^Lãi/ })).toHaveValue("5000"); // 50.000 − giá mua 40.000 − CTV 5.000
+  await expect(lineM.getByTestId("manual-final")).toHaveText("50,000");
+  await page.screenshot({ path: "test-results/screens/selling-prices-paste.png", fullPage: true });
+
+  // Giá muốn bán dưới giá vốn → báo lỗi theo dòng, không điền.
+  await mmk.getByTestId("manual-paste-toggle").click();
+  await mmk.getByTestId("manual-paste-text").fill(`${skuM}\t1000\t5000`);
+  await mmk.getByTestId("manual-paste-apply").click();
+  await expect(mmk.getByTestId("manual-paste-result")).toContainText("thấp hơn giá vốn");
+  await expect(lineM.getByRole("spinbutton", { name: /^Lãi/ })).toHaveValue("5000");
+
+  const submitNow = mmk.getByRole("checkbox", { name: "Gửi duyệt ngay" });
+  if (await submitNow.isChecked()) await submitNow.uncheck();
+  await mmk.getByRole("button", { name: /^Lưu giá/ }).click();
+  await expect(mmk.getByText(/Đã áp dụng 1 giá/)).toBeVisible({ timeout: 30_000 });
 });
