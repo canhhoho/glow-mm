@@ -2899,7 +2899,7 @@
     "needsReview": "{n} product(s) were not approved now because they have other earlier changes (content, images or prices) — open them to review in full:",
     "singleStepNote": "Applied immediately on save (two-step approval is off in Store settings).",
     "publishNow": "Publish now",
-    "publishNowHint": "New products that are ready (selling price, weight, warehouse…) are approved and shown on the store at once; products still missing something stay hidden and are listed below with the reason. Previously approved products keep their visibility.",
+    "publishNowHint": "New products that are ready (selling price, warehouse…) are approved and shown on the store at once; products still missing something stay hidden and are listed below with the reason. Previously approved products keep their visibility.",
     "published": "{n} published"
   },
   "Agents": {

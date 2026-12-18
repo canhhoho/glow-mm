@@ -134,7 +134,7 @@ describe("Nhập / cập nhật sản phẩm một sheet", () => {
     await prisma.variant.update({ where: { id: f.variantId }, data: { weightGrams: 100 } });
     const brand = `Pub ${f.tag}`;
     const preview = await previewCatalogImport(sheet([
-      { name: `Ready ${f.tag}`, brand, category: cat, warehouse_code: f.mm.code, weight_g: 100, price_mmk: 30000 },
+      { name: `Ready ${f.tag}`, brand, category: cat, warehouse_code: f.mm.code, price_mmk: 30000 }, // không khối lượng: chỉ cảnh báo
       { name: `NoPrice ${f.tag}`, brand, category: cat, warehouse_code: f.mm.code, weight_g: 100 },
       { sku: `IT-${f.tag}` },
     ]));

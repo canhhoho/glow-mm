@@ -460,7 +460,7 @@ Dấu * = bắt buộc khi tạo sản phẩm mới.
 | Thương hiệu * | Chọn hoặc gõ tên mới (tự tạo thương hiệu) |
 | Danh mục * | Tên hoặc mã danh mục — danh mục phải có sẵn |
 | Phân loại (dung tích/màu) | Màu/dung tích. Trống = "Tiêu chuẩn" |
-| Khối lượng (g) | Số nguyên gam. Kho Hàng nhập VN bắt buộc có trước khi gửi duyệt/đăng |
+| Khối lượng (g) | Số nguyên gam. **Không bắt buộc** (giá tự động đang tắt → thiếu chỉ là cảnh báo, không chặn duyệt/đăng); khi xuất file VTP thì nhập khối lượng gói hàng |
 | Mô tả Myanmar / Mô tả tiếng Anh | Tuỳ chọn |
 | Cách dùng, Thành phần, Bảo quản, Hạn sau mở nắp (tháng) | Tuỳ chọn; hạn sau mở nắp tối đa 120 tháng. **Đây là nơi duy nhất sửa các trường này** (form sản phẩm không có ô) |
 | Kho bán | Mã kho (19/11/2026: **không còn tự lấy kho mặc định**). **Bắt buộc** với sản phẩm chưa có kho khi dòng có SL dự kiến nhập > 0 hoặc Giá mua; sản phẩm chưa có kho được **gán kho này khi xác nhận** (kể cả dòng chỉ tạo sản phẩm). Không đổi được kho của sản phẩm đã có |
@@ -480,7 +480,7 @@ Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nh�
 2. Ở trang nhập: chọn file → bấm **Xem trước**. **Xem trước chỉ đọc, chưa lưu gì.** Từ 18/11/2026, file .xlsx **có nhiều sheet** hiện ô **Sheet nhập dữ liệu** để chọn sheet cần nhập (chỉ liệt kê sheet đang hiện; file một sheet và file CSV chọn sẵn). Kết quả ghi rõ "Xem trước sheet: …"; đổi sheet thì xem trước lại, không cần chọn lại file.
 3. Đọc kết quả: tóm tắt số dòng tạo mới / cập nhật / không đổi / lỗi, kèm "{n} phân loại ghi SL dự kiến nhập · {m} dòng cập nhật giá mua"; từng dòng có nhãn **Tạo mới** / **Cập nhật** / **Không đổi**. Mục **Cần sửa trong file trước khi nhập:** là lỗi bắt buộc sửa; mục **Lưu ý:** là cảnh báo.
 4. Sửa file và **Xem trước** lại cho đến khi hết lỗi.
-5. Chọn tuỳ chọn: **Gửi duyệt ngay** (đã tick sẵn) và **Duyệt luôn** (chỉ người có quyền duyệt; **tick sẵn** từ 16/12/2026 — bỏ tick nếu muốn người khác duyệt). **Đăng bán luôn** (18/12/2026, tick sẵn; cần quyền đăng bán; chỉ có tác dụng cùng **Duyệt luôn** — tắt Duyệt hai bước thì chỉ còn ô này): sản phẩm **mới** đủ điều kiện (giá bán > 0, khối lượng, kho bán… — thiếu ảnh chỉ là cảnh báo) được duyệt và **hiện trên web ngay**; sản phẩm còn thiếu giữ ẩn, liệt kê lý do. Sản phẩm đã từng duyệt **giữ nguyên trạng thái hiển thị** (đang ẩn thì bật ở danh sách sản phẩm).
+5. Chọn tuỳ chọn: **Gửi duyệt ngay** (đã tick sẵn) và **Duyệt luôn** (chỉ người có quyền duyệt; **tick sẵn** từ 16/12/2026 — bỏ tick nếu muốn người khác duyệt). **Đăng bán luôn** (18/12/2026, tick sẵn; cần quyền đăng bán; chỉ có tác dụng cùng **Duyệt luôn** — tắt Duyệt hai bước thì chỉ còn ô này): sản phẩm **mới** đủ điều kiện (giá bán > 0, có kho bán… — thiếu ảnh, thiếu khối lượng chỉ là cảnh báo) được duyệt và **hiện trên web ngay**; sản phẩm còn thiếu giữ ẩn, liệt kê lý do. Sản phẩm đã từng duyệt **giữ nguyên trạng thái hiển thị** (đang ẩn thì bật ở danh sách sản phẩm).
 6. Bấm **Xác nhận nhập**. Nút bị khoá khi còn lỗi ("Chưa thể xác nhận vì file còn lỗi…"). Hệ thống kiểm tra lại toàn bộ trong một lần ghi duy nhất.
 
 ### 6.4. Điều gì thay đổi

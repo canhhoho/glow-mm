@@ -261,7 +261,8 @@ test("18/12/2026 mức 2: tạo SP có Giá bán + Hoa hồng CTV, tick Đăng b
   await page.goto("/admin/products/import");
   const template = await download(page, "Tải file mẫu trống");
   await upload(page, "dang-ban.xlsx", fillCatalogTemplate(template.bytes, [
-    { name, brand: "Sen Việt", category: "skincare", weight_g: 80, warehouse_code: "THAM", unit_cost: "100.000", price_mmk: "31.000", affiliate_commission_mmk: 1500 },
+    // Không điền khối lượng: không bắt buộc khi đăng (giá tự động tắt → chỉ cảnh báo).
+    { name, brand: "Sen Việt", category: "skincare", warehouse_code: "THAM", unit_cost: "100.000", price_mmk: "31.000", affiliate_commission_mmk: 1500 },
   ]));
   const preview = page.getByTestId("catalog-import-preview");
   await expect(preview.getByTestId("catalog-import-row-kind")).toContainText("giá bán 31,000 MMK · hoa hồng CTV 1,500 MMK");

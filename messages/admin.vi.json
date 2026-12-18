@@ -2899,7 +2899,7 @@
     "needsReview": "Chưa duyệt luôn {n} sản phẩm vì có thay đổi khác từ trước (nội dung, ảnh hoặc giá) — mở xem đầy đủ rồi duyệt:",
     "singleStepNote": "Áp dụng ngay khi lưu (đang tắt duyệt hai bước ở Cấu hình cửa hàng).",
     "publishNow": "Đăng bán luôn",
-    "publishNowHint": "Sản phẩm mới đủ điều kiện (giá bán, khối lượng, kho bán…) được duyệt và hiện trên web ngay; sản phẩm còn thiếu giữ ẩn, liệt kê lý do bên dưới. Sản phẩm đã từng duyệt giữ nguyên trạng thái hiển thị.",
+    "publishNowHint": "Sản phẩm mới đủ điều kiện (có giá bán, kho bán…) được duyệt và hiện trên web ngay; sản phẩm còn thiếu giữ ẩn, liệt kê lý do bên dưới. Sản phẩm đã từng duyệt giữ nguyên trạng thái hiển thị.",
     "published": "đã đăng bán {n}"
   },
   "Agents": {
