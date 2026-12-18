@@ -27,9 +27,10 @@ describe("Bộ trường SP dùng chung (form + Excel)", () => {
     }
   });
 
-  it("cột Excel = trường có `excel`; không còn tên Myanmar, giá, hoa hồng, 'Có hạn dùng'", () => {
+  it("cột Excel = trường có `excel`; không còn tên Myanmar, 'Có hạn dùng'; Giá bán / Hoa hồng CTV có lại (18/12/2026), không có trên form", () => {
     expect(CATALOG_COLUMNS.map((c) => c.key)).toEqual(PRODUCT_FIELDS.filter((f) => f.excel).map((f) => f.key));
-    for (const gone of ["name_my", "name_en", "price_mmk", "affiliate_commission_mmk", "has_expiry"]) expect(CATALOG_COLUMNS.map((c) => c.key)).not.toContain(gone);
+    for (const gone of ["name_my", "name_en", "has_expiry"]) expect(CATALOG_COLUMNS.map((c) => c.key)).not.toContain(gone);
+    for (const key of ["price_mmk", "affiliate_commission_mmk"]) expect(PRODUCT_FIELDS.find((f) => f.key === key)).toMatchObject({ excel: true, form: false });
   });
 
   it("tiêu đề nhận cả 3 ngôn ngữ và nhãn/khoá của mẫu cũ", () => {
@@ -76,6 +77,8 @@ describe("File Excel nhập/cập nhật sản phẩm (một sheet)", () => {
       // 19/11/2026: cờ hạn dùng tắt → không còn cột Hạn sử dụng.
       // 19/11/2026: Số lượng = SL dự kiến nhập; bỏ cột Số lô (Excel không tạo phiếu nhập).
       "warehouse_code", "qty", "unit_cost",
+      // 18/12/2026 (mức 2): Giá bán + Hoa hồng CTV.
+      "price_mmk", "affiliate_commission_mmk",
     ]);
   });
 
@@ -92,7 +95,7 @@ describe("File Excel nhập/cập nhật sản phẩm (một sheet)", () => {
       const header = (await headerOf(bytes)).map(sheetHeaderKey);
       const colTags = [...sheet.matchAll(/<col\s[^>]*\/>/g)].map((m) => m[0]);
       const visible = header.filter((_, i) => !colTags[i].includes('hidden="1"'));
-      expect(visible).toEqual(["name", "brand", "category", "variant_label", ...(rows.length ? ["sku"] : []), "weight_g", "description_my", "description_en", "warehouse_code", "qty", "unit_cost"]);
+      expect(visible).toEqual(["name", "brand", "category", "variant_label", ...(rows.length ? ["sku"] : []), "weight_g", "description_my", "description_en", "warehouse_code", "qty", "unit_cost", "price_mmk", "affiliate_commission_mmk"]);
       expect(sheet).toContain('outlineLevel="1"');
     }
   });

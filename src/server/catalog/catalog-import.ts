@@ -16,6 +16,8 @@ import { PRODUCT_EDIT_INCLUDE, toProductEditData, type ProductEditData } from ".
 import { saveProduct } from "./products";
 import { IMPORT_PRICE_PREFIX } from "./product-pricing";
 import { ZERO_PRICE_VARIANT } from "@/server/pricing/selling-prices";
+import { effectivePricingOf } from "./change-request";
+import { commissionOverPrice } from "./price-write";
 import { brandSlug } from "./brands";
 import { MAX_SHEET_ROWS } from "./catalog-sheet-read";
 import { isStandardVariantLabel } from "@/lib/variant-label";
@@ -26,6 +28,9 @@ import { isStandardVariantLabel } from "@/lib/variant-label";
  * - Không có SKU → tạo SP mới (ẩn); các dòng cùng tên + thương hiệu là các biến thể của một SP.
  * - Cột Số lượng = SL DỰ KIẾN NHẬP của phân loại (19/11/2026) — KHÔNG tạo phiếu, không đổi tồn. Phiếu nhập (Kho hàng → Phiếu kho)
  *   gợi ý sẵn số này + giá mua hiện tại; ghi sổ phiếu → SL dự kiến về 0. Cột Giá mua = giá mua hiện tại của phân loại.
+ * - Cột Giá bán / Hoa hồng CTV (18/12/2026, mức 2): ô trống = giữ; có giá trị → ghi qua `saveProduct` (SP chưa duyệt: ghi thẳng
+ *   + lịch sử giá "import:<mã file>"; SP đã duyệt: vào bản đang sửa — áp khi duyệt / ngay ở chế độ một bước). So với giá HIỆU LỰC
+ *   (gồm giá đang chờ duyệt) → nhập lại file SP hiện có không đổi gì. Cần quyền `pricing:manage` (`allowPrices`).
  * Xem trước chỉ đọc; xác nhận chạy lại toàn bộ kiểm tra trên dữ liệu hiện tại trong một transaction.
  */
 
@@ -42,7 +47,7 @@ export type ImportIssue = { level: "error" | "warning"; text: string };
 /** Trường bị đổi trên một dòng (khoá ổn định, UI dịch qua `CatalogImport.field.*`). */
 export type ImportChange =
   | "name" | "brand" | "category" | "description" | "usage" | "ingredients" | "storage" | "pao" | "expiry"
-  | "label" | "weight";
+  | "label" | "weight" | "price" | "commission";
 
 /**
  * Một dòng của file (đủ mọi dòng có dữ liệu, kể cả dòng lỗi) — xem trước hiện đúng như file:
@@ -66,6 +71,9 @@ export type ImportRowView = {
   planned: number | null;
   /** Dòng có Giá mua → cập nhật giá mua hiện tại của phân loại (19/11/2026). */
   purchase: { amount: number; currency: "VND" | "MMK"; location: string } | null;
+  /** Giá bán / hoa hồng CTV ghi từ file (null = ô trống, giữ nguyên). */
+  price: number | null;
+  commission: number | null;
   issues: ImportIssue[];
 };
 
@@ -74,8 +82,8 @@ export type CatalogImportPreview = {
   errors: string[];
   warnings: string[];
   rows: ImportRowView[];
-  /** `purchasePrices`: số dòng cập nhật giá mua hiện tại; `plannedQty`: số phân loại ghi SL dự kiến nhập. */
-  counts: { createdProducts: number; updatedProducts: number; unchangedProducts: number; plannedQty: number; purchasePrices: number };
+  /** `purchasePrices`: số dòng cập nhật giá mua hiện tại; `plannedQty`: số phân loại ghi SL dự kiến nhập; `prices`: số phân loại đặt / đổi giá bán hoặc hoa hồng CTV. */
+  counts: { createdProducts: number; updatedProducts: number; unchangedProducts: number; plannedQty: number; purchasePrices: number; prices: number };
   /** Số dòng file theo trạng thái (bảng xem trước). */
   rowCounts: { create: number; update: number; same: number; error: number };
   /** Lỗi không thuộc dòng nào (vd chưa có tỷ giá) — luôn hiện trên bảng. */
@@ -86,7 +94,10 @@ export type CatalogImportPreview = {
 type PurchasePlan = { sku: string; currency: "VND" | "MMK"; amount: number };
 type PlannedPlan = { sku: string; qty: number };
 type AssignPlan = { sku: string; locationId: string };
-type Plan = { preview: CatalogImportPreview; saves: Record<string, unknown>[]; purchases: PurchasePlan[]; planned: PlannedPlan[]; assigns: AssignPlan[] };
+/** `fileProductIds`: SP có sẵn được file nhắc tới (kể cả không đổi) — "Đăng bán luôn" gửi duyệt + đăng cả những SP này. */
+type Plan = { preview: CatalogImportPreview; saves: Record<string, unknown>[]; purchases: PurchasePlan[]; planned: PlannedPlan[]; assigns: AssignPlan[]; fileProductIds: string[] };
+/** `allowPrices`: người nhập có quyền đặt giá (`pricing:manage`) — không có mà file có Giá bán / Hoa hồng CTV → lỗi dòng. */
+export type CatalogImportOpts = { allowPrices?: boolean };
 
 const money = z.coerce.number({ message: "phải là số" }).int("phải là số nguyên").min(0, "không được âm").max(2_147_483_647, "số quá lớn");
 const positive = z.coerce.number({ message: "phải là số" }).int("phải là số nguyên").positive("phải lớn hơn 0").max(2_147_483_647, "số quá lớn");
@@ -125,7 +136,8 @@ function shared(rows: Row[], key: string, what: string): string {
   return [...values.values()][0] ?? "";
 }
 
-async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
+async function buildPlan(raw: unknown, db: Tx, opts: CatalogImportOpts = {}): Promise<Plan> {
+  const allowPrices = opts.allowPrices ?? true;
   const input = catalogImportInputSchema.parse(raw);
   const records = parseCsvObjects(input.csv);
   if (records.length === 0) throw new Error("File chưa có dữ liệu.");
@@ -179,6 +191,8 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
         changes: [],
         planned: null,
         purchase: null,
+        price: null,
+        commission: null,
         issues: [],
       } satisfies ImportRowView];
     }),
@@ -199,6 +213,8 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
   const products = new Map(owners.map((p) => [p.id, { data: toProductEditData(p), archived: !!p.archivedAt, brandName: p.brand.name }]));
   const variantOwner = new Map(owners.flatMap((p) => p.variants.map((v) => [v.sku, { productId: p.id, isBundle: v.isBundle }] as const)));
   const productBySlug = new Map(owners.map((p) => [p.slug, p.id]));
+  // Giá / hoa hồng hiệu lực (SP đã duyệt: gồm giá đang chờ duyệt) — mốc so "có đổi" của cột Giá bán / Hoa hồng CTV.
+  const effective = await effectivePricingOf(db, owners.flatMap((p) => p.variants.map((v) => v.id)));
   const locationById = new Map(locations.map((l) => [l.id, l]));
   const locationByCode = new Map(locations.map((l) => [l.code, l]));
 
@@ -262,7 +278,8 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
   };
 
   const saves: Record<string, unknown>[] = [];
-  const counts = { createdProducts: 0, updatedProducts: 0, unchangedProducts: 0, plannedQty: 0, purchasePrices: 0 };
+  const counts = { createdProducts: 0, updatedProducts: 0, unchangedProducts: 0, plannedQty: 0, purchasePrices: 0, prices: 0 };
+  const fileProductIds: string[] = [];
   const purchases: PurchasePlan[] = [];
   const planned: PlannedPlan[] = [];
   /** File cũ còn cột Số lô / Loại hàng (Excel không còn tạo phiếu nhập) → bỏ qua, một lưu ý. */
@@ -276,6 +293,7 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
     try {
       const base = g.existing;
       const rowsOf = g.rows;
+      if (base?.id) fileProductIds.push(base.id);
       // Thông tin chung của SP.
       // Một tên dùng cho mọi ngôn ngữ (16/11/2026); mẫu cũ chỉ có Tên Myanmar thì lấy tên đó.
       const nameText = shared(rowsOf, "name", "Tên sản phẩm") || shared(rowsOf, "name_my", "Tên Myanmar");
@@ -341,11 +359,14 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
       }
       const baseVariants = base?.variants ?? [];
       let nextIndex = baseVariants.length;
-      // Giá / hoa hồng không nhập qua Excel (16/11/2026): SKU có sẵn giữ nguyên (undefined), SKU mới giá 0 (nháp).
+      // Giá / hoa hồng (18/12/2026): ô trống / bằng giá hiệu lực → undefined (giữ nguyên); SKU mới không có giá → 0 (nháp).
       type ImportVariant = Omit<ProductEditData["variants"][number], "priceMmk" | "affiliateCommissionMmk"> & {
         priceMmk: number | undefined;
         affiliateCommissionMmk: number | null | undefined;
         autoSku?: boolean;
+        /** Giá bán / hoa hồng CTV ghi trong file (bảng xem trước). */
+        filePrice: number | null;
+        fileCommission: number | null;
         rows: Row[];
         isNew: boolean;
         changed: boolean;
@@ -372,10 +393,27 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
         const weight = weightText ? num(positive, weightText, "Khối lượng") : current?.weightGrams ?? null;
         const labelChanged = !!current && current.label !== (label || current.label);
         const weightChanged = !!current && (current.weightGrams ?? null) !== weight;
+        // Giá bán / hoa hồng CTV: nhiều dòng cùng SKU phải cùng giá; so với giá hiệu lực của SKU có sẵn.
+        const priceText = shared(vRows, "price_mmk", "Giá bán");
+        const commissionText = shared(vRows, "affiliate_commission_mmk", "Hoa hồng CTV");
+        if ((priceText || commissionText) && !allowPrices) throw new Error("Bạn không có quyền đặt giá bán — xoá cột Giá bán / Hoa hồng CTV hoặc nhờ người có quyền nhập");
+        const price = priceText ? num(positive, priceText, "Giá bán") : undefined;
+        const commission = commissionText ? num(money, commissionText, "Hoa hồng CTV") : undefined;
+        const eff = current ? effective.get(current.id) : undefined;
+        const curPrice = eff?.priceMmk ?? 0;
+        const curCommission = eff?.commission ?? null;
+        if (commissionOverPrice(price ?? curPrice, commission ?? curCommission)) {
+          throw new Error(`Hoa hồng CTV ${commission ?? curCommission} lớn hơn giá bán ${price ?? curPrice}`);
+        }
+        const priceChanged = price !== undefined && price !== curPrice;
+        const commissionChanged = commission !== undefined && commission !== curCommission;
+        if (priceChanged || commissionChanged) counts.prices++;
         const variantChanges: ImportChange[] = current
           ? [
               ...(labelChanged ? (["label"] as const) : []),
               ...(weightChanged ? (["weight"] as const) : []),
+              ...(priceChanged ? (["price"] as const) : []),
+              ...(commissionChanged ? (["commission"] as const) : []),
             ]
           : [];
         const next = {
@@ -383,9 +421,11 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
           sku: current?.sku ?? sku,
           autoSku: !current && !sku,
           label: label || current?.label || input.standardLabel,
-          priceMmk: current ? undefined : 0,
+          priceMmk: current ? (priceChanged ? price : undefined) : (price ?? 0),
           weightGrams: weight,
-          affiliateCommissionMmk: current ? undefined : null,
+          affiliateCommissionMmk: current ? (commissionChanged ? commission : undefined) : (commission ?? null),
+          filePrice: price ?? null,
+          fileCommission: commission ?? null,
           lowStockAt: current?.lowStockAt ?? 5,
           leadTimeDays: current?.leadTimeDays ?? 21,
           safetyStock: current?.safetyStock ?? 0,
@@ -465,6 +505,8 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
             skuAuto: !!v.autoSku,
             label: v.label,
             weight: v.weightGrams,
+            price: v.filePrice,
+            commission: v.fileCommission,
             changes: [...productChanges, ...v.changes],
           } satisfies Partial<ImportRowView>);
           if (!FEATURES.expiry && ["expiry_date", "mfg_date", "expiry_status"].some((k) => (r[k] ?? "").trim())) expiryIgnoredRows.push(r);
@@ -510,9 +552,6 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
   if (expiryIgnoredRows.length) warn([...new Set(expiryIgnoredRows)], "cột Hạn sử dụng / Ngày sản xuất không còn dùng — đã bỏ qua.");
   if (stockColumnRows.length) warn(stockColumnRows, "cột Số lô / Loại hàng không còn dùng — Excel không tạo phiếu nhập; Số lượng là SL dự kiến nhập, tạo phiếu ở Kho hàng → Phiếu kho.");
   const general: string[] = [];
-  // File cũ còn cột Giá bán / Hoa hồng CTV: bỏ qua (giá chỉ đặt ở trang Giá bán — 16/11/2026).
-  const pricedRows = rows.filter((r) => (r.price_mmk ?? "").trim() || (r.affiliate_commission_mmk ?? "").trim());
-  if (pricedRows.length) warn(pricedRows, "cột Giá bán / Hoa hồng CTV không còn nhập qua Excel — đã bỏ qua. Đặt giá ở trang Giá bán.");
   // File cũ còn cột "Phí đưa về kho": không còn dùng (giá vốn = giá mua × tỷ giá) — bỏ qua kèm một lưu ý.
   const feeRows = rows.filter((r) => (r.inbound_unit_vnd ?? "").trim());
   if (feeRows.length) warn(feeRows, "cột Phí đưa về kho không còn dùng (giá vốn lô = giá mua × tỷ giá) — đã bỏ qua.");
@@ -538,26 +577,28 @@ async function buildPlan(raw: unknown, db: Tx): Promise<Plan> {
     purchases,
     planned,
     assigns,
+    fileProductIds,
   };
 }
 
 /** Xem trước: chỉ đọc. */
-export async function previewCatalogImport(raw: unknown, db: Tx = prisma): Promise<CatalogImportPreview> {
-  return (await buildPlan(raw, db)).preview;
+export async function previewCatalogImport(raw: unknown, db: Tx = prisma, opts: CatalogImportOpts = {}): Promise<CatalogImportPreview> {
+  return (await buildPlan(raw, db, opts)).preview;
 }
 
 const LOCK = "catalog.product-identifiers";
 
 /**
  * `submit` (§6.4 "Gửi duyệt ngay"): gửi duyệt luôn các SP lượt này tạo / sửa (chỉ SP đủ điều kiện), cùng transaction.
- * Mặc định tắt — form nhập bật sẵn ô này.
+ * Mặc định tắt — form nhập bật sẵn ô này. `publish` ("Đăng bán luôn", 18/12/2026): gửi duyệt cả SP có sẵn trong file dù không
+ * đổi gì (vd nhập lại file SP hiện có để đăng hàng loạt) — người gọi duyệt + đăng sau commit (`finishBatchReview`).
  */
-export async function commitCatalogImport(raw: unknown, userId: string, opts: { submit?: boolean } = {}) {
+export async function commitCatalogImport(raw: unknown, userId: string, opts: { submit?: boolean; publish?: boolean } & CatalogImportOpts = {}) {
   const input = catalogImportInputSchema.parse(raw);
   return prisma.$transaction(async (tx) => {
     // Cùng khoá với saveProduct → mã tự sinh đã xem trước không bị lần lưu khác chiếm mất.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${LOCK}))`;
-    const { preview, saves, purchases, planned, assigns } = await buildPlan(input, tx);
+    const { preview, saves, purchases, planned, assigns, fileProductIds } = await buildPlan(input, tx, opts);
     if (preview.errors.length) throw new Error(preview.errors.join("\n"));
     const receiptId = createHash("sha256").update(input.csv).digest("hex");
     // P1-D (H6): mọi file đã xác nhận đều ghi dấu — nhập lại đúng file đó bị chặn (dòng không SKU sẽ tạo SP trùng).
@@ -568,8 +609,9 @@ export async function commitCatalogImport(raw: unknown, userId: string, opts: { 
 
     const fileTag = receiptId.slice(0, 8);
     const touched: string[] = [];
-    const before = await changedBefore(tx, saves.flatMap((p) => (typeof p.id === "string" ? [p.id] : [])));
-    for (const payload of saves) touched.push((await saveProduct(payload, userId, tx, { priceReason: `${IMPORT_PRICE_PREFIX}${fileTag}` })).id);
+    // SP có thay đổi từ trước lượt này (kể cả SP không đổi mà "Đăng bán luôn" gửi duyệt) → không duyệt luôn, để người duyệt xem.
+    const before = await changedBefore(tx, [...saves.flatMap((p) => (typeof p.id === "string" ? [p.id] : [])), ...(opts.publish ? fileProductIds : [])]);
+    for (const payload of saves) touched.push((await saveProduct(payload, userId, tx, { priceReason: `${IMPORT_PRICE_PREFIX}${fileTag}`, historyOnCreate: true })).id);
 
     // Kho bán từ cột Kho bán (SP chưa có kho) rồi giá mua hiện tại — cùng hàm với trang SP / trang Giá bán (19/11/2026).
     const owners = new Map((await tx.variant.findMany({ where: { sku: { in: [...assigns, ...purchases, ...planned].map((x) => x.sku) } }, select: { id: true, sku: true, productId: true } })).map((v) => [v.sku, v]));
@@ -580,7 +622,7 @@ export async function commitCatalogImport(raw: unknown, userId: string, opts: { 
 
     // SL dự kiến nhập: không phải tồn kho — phiếu nhập gợi ý số này, ghi sổ phiếu thì về 0.
     for (const p of planned) await tx.variant.update({ where: { id: owners.get(p.sku)!.id }, data: { plannedReceiveQty: p.qty } });
-    const review = opts.submit ? await submitTouched(tx, touched, userId, { changedBefore: before }) : null;
+    const review = opts.submit ? await submitTouched(tx, opts.publish ? [...touched, ...fileProductIds] : touched, userId, { changedBefore: before }) : null;
     const result = { ...preview.counts };
     await tx.catalogOpeningImport.create({ data: { id: receiptId, userId, result } });
     await tx.auditLog.create({

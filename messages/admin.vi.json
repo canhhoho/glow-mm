@@ -2785,6 +2785,14 @@
       "label": "Giá mua/đv",
       "hint": "Giá mua thật hiện tại theo kho: VND (kho hàng nhập Việt Nam) hoặc MMK (kho mua tại Myanmar). Cập nhật giá mua hiện tại của phân loại; phiếu nhập gợi ý sẵn giá này. Không phải giá bán."
     },
+    "price_mmk": {
+      "label": "Giá bán (MMK)",
+      "hint": "Giá khách trả (MMK, số nguyên > 0). Trống = giữ giá hiện tại. SP đã duyệt: giá mới vào bản chờ duyệt (hoặc áp ngay nếu tắt Duyệt hai bước). Cần quyền đặt giá."
+    },
+    "affiliate_commission_mmk": {
+      "label": "Hoa hồng CTV (MMK/sp)",
+      "hint": "Hoa hồng cố định cho CTV mỗi sản phẩm bán ra (MMK, ≥ 0, không lớn hơn giá bán). Trống = giữ nguyên (SP mới: không có hoa hồng)."
+    },
     "priceReadonly": "Giá bán và hoa hồng CTV đặt ở trang Giá bán.",
     "currentPrice": "Giá đang bán",
     "setPrice": "Đặt giá bán",
@@ -2799,7 +2807,7 @@
   },
   "CatalogImport": {
     "title": "Nhập / cập nhật sản phẩm bằng Excel",
-    "help": "Tải file mẫu, điền thông tin sản phẩm rồi tải lên. Ô trống = giữ nguyên; giá bán đặt ở trang Giá bán.",
+    "help": "Tải file mẫu, điền thông tin sản phẩm (có thể kèm giá bán, hoa hồng CTV) rồi tải lên. Ô trống = giữ nguyên.",
     "templateBlank": "Tải file mẫu trống",
     "templateCurrent": "Tải danh sách sản phẩm hiện có (để cập nhật)",
     "file": "File Excel nhập sản phẩm",
@@ -2824,7 +2832,7 @@
       "same": "Không đổi",
       "error": "Lỗi"
     },
-    "confirmHelp": "Sản phẩm mới được tạo ở trạng thái ẩn.",
+    "confirmHelp": "Sản phẩm mới được tạo ở trạng thái ẩn — tick \"Đăng bán luôn\" để hiện ngay sản phẩm đủ điều kiện.",
     "confirm": "Xác nhận nhập",
     "confirmBlocked": "Chưa thể xác nhận vì file còn lỗi. Sửa các lỗi phía trên, chọn lại file rồi bấm Xem trước.",
     "success": "Đã nhập: {created} SP mới, {updated} SP cập nhật.",
@@ -2852,7 +2860,10 @@
     "plannedNote": "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi.",
     "createReceipt": "Tạo phiếu nhập kho",
     "unpricedNote": "{n} SKU vừa nhập chưa có giá bán (khách chưa mua được).",
-    "setPrices": "Đặt giá cho {n} SKU vừa nhập"
+    "setPrices": "Đặt giá cho {n} SKU vừa nhập",
+    "rowPrice": "giá bán {price} MMK",
+    "rowCommission": "hoa hồng CTV {commission} MMK",
+    "summaryPrices": "{n} phân loại đặt / đổi giá bán hoặc hoa hồng CTV (SP đã duyệt: vào bản chờ duyệt, hoặc áp ngay nếu tắt Duyệt hai bước)."
   },
   "Preorders": {
     "title": "Đơn đặt trước",
@@ -2886,7 +2897,10 @@
     "notReady": "Chưa gửi được {n} sản phẩm (chưa đủ điều kiện):",
     "approveFailed": "Duyệt chưa được {n} sản phẩm (vẫn chờ duyệt):",
     "needsReview": "Chưa duyệt luôn {n} sản phẩm vì có thay đổi khác từ trước (nội dung, ảnh hoặc giá) — mở xem đầy đủ rồi duyệt:",
-    "singleStepNote": "Áp dụng ngay khi lưu (đang tắt duyệt hai bước ở Cấu hình cửa hàng)."
+    "singleStepNote": "Áp dụng ngay khi lưu (đang tắt duyệt hai bước ở Cấu hình cửa hàng).",
+    "publishNow": "Đăng bán luôn",
+    "publishNowHint": "Sản phẩm mới đủ điều kiện (giá bán, khối lượng, kho bán…) được duyệt và hiện trên web ngay; sản phẩm còn thiếu giữ ẩn, liệt kê lý do bên dưới. Sản phẩm đã từng duyệt giữ nguyên trạng thái hiển thị.",
+    "published": "đã đăng bán {n}"
   },
   "Agents": {
     "description": "Token để trợ lý AI (OpenClaw) đọc dữ liệu web qua cổng /api/agent/mcp. Mỗi agent một token; quyền thực tế không vượt quá vai trò của tài khoản gắn token.",

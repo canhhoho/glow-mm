@@ -2516,6 +2516,16 @@
     "SellingPrices.manualPage.pasteSkipped",
     "SellingPrices.manualPage.pasteErr.number",
     "SellingPrices.manualPage.pasteErr.empty",
-    "SellingPrices.manualPage.pasteErr.belowCost"
+    "SellingPrices.manualPage.pasteErr.belowCost",
+    "ProductFields.price_mmk.label",
+    "ProductFields.price_mmk.hint",
+    "ProductFields.affiliate_commission_mmk.label",
+    "ProductFields.affiliate_commission_mmk.hint",
+    "CatalogImport.rowPrice",
+    "CatalogImport.rowCommission",
+    "CatalogImport.summaryPrices",
+    "BatchReview.publishNow",
+    "BatchReview.publishNowHint",
+    "BatchReview.published"
   ]
 }

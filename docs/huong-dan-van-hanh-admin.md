@@ -436,7 +436,7 @@ Xử lý đơn đặt trước: [mục 10.9](#109-đơn-đặt-trước).
 
 **Mục đích:** tạo nhiều sản phẩm cùng lúc, cập nhật thông tin/giá sản phẩm đã có, và nhập tồn đầu kỳ.
 
-**Ai làm được:** Quản trị viên. Quyền cần có tuỳ nội dung file: cột giá mua cần quyền quản lý giá; **Duyệt luôn** cần quyền duyệt.
+**Ai làm được:** Quản trị viên. Quyền cần có tuỳ nội dung file: cột giá mua / **Giá bán** / **Hoa hồng CTV** cần quyền quản lý giá; **Duyệt luôn** cần quyền duyệt; **Đăng bán luôn** cần quyền đăng bán.
 
 **Cần chuẩn bị trước:** Danh mục · Kho bán · Tỷ giá (khi nhập tồn hàng VND). Thiếu tỷ giá: "Cần thiết lập tỷ giá đang có hiệu lực (Giá bán › tab Tỷ giá) trước khi nhập tồn hàng VND."
 
@@ -444,7 +444,7 @@ Xử lý đơn đặt trước: [mục 10.9](#109-đơn-đặt-trước).
 
 **Sản phẩm › Danh sách sản phẩm › Nhập Excel** (trang "Nhập từ Excel / CSV"). Có hai file:
 - **Tải file mẫu trống** → `mau-nhap-san-pham.xlsx`: để **tạo sản phẩm mới**.
-- **Tải danh sách sản phẩm hiện có (để cập nhật)** → `san-pham-hien-co-YYYYMMDD.xlsx`: có sẵn dữ liệu hiện tại và SKU. File **không có** cột giá bán / hoa hồng CTV — giá chỉ đặt ở trang Giá bán ([mục 7](#7-giá-bán-và-tỷ-giá)).
+- **Tải danh sách sản phẩm hiện có (để cập nhật)** → `san-pham-hien-co-YYYYMMDD.xlsx`: có sẵn dữ liệu hiện tại và SKU, kèm **Giá bán** và **Hoa hồng CTV** đang có hiệu lực (18/12/2026; sản phẩm đã duyệt có giá chờ duyệt thì ghi giá chờ duyệt — nhập lại file không đổi gì, không huỷ giá chờ duyệt).
 
 Nút **Xuất Excel** ở danh sách sản phẩm cũng tải danh sách hiện có.
 
@@ -467,8 +467,10 @@ Dấu * = bắt buộc khi tạo sản phẩm mới.
 | SKU | **Trống = tạo mới; có SKU đã tồn tại = cập nhật sản phẩm đó** |
 | SL dự kiến nhập (tên cũ "Số lượng nhập") | 19/11/2026: **số lượng dự kiến nhập** của phân loại (số nguyên ≥ 0; **0 vẫn ghi 0**; trống = giữ số cũ, SP mới = 0). **Không tạo phiếu, không lô, không đổi tồn** — khi hàng về, phiếu nhập kho điền sẵn số này ([8.2](#82-phiếu-nhập-kho)). Âm, số lẻ, chữ → báo lỗi. Nhiều dòng cùng SKU (file cũ) → cộng dồn |
 | Giá mua/đv | Giá mua thật theo kho: **VND** (kho hàng nhập VN) / **MMK** (kho mua tại Myanmar) → **cập nhật giá mua hiện tại của phân loại** (dùng để đặt giá, kể cả hàng đặt trước; phiếu nhập điền sẵn giá này). Cột tiền khác kho → lỗi |
+| Giá bán (MMK) | 18/12/2026: giá khách trả của phân loại (số nguyên **> 0**; 0 → lỗi). **Trống = giữ giá hiện tại** (SKU mới: giá 0, lưu nháp). Nhiều dòng cùng SKU phải cùng giá. Ghi giống trang Giá bán: sản phẩm **chưa duyệt** → đổi ngay; **đã duyệt** → vào bản chờ duyệt (khách vẫn thấy giá cũ tới khi duyệt; tắt Duyệt hai bước thì áp ngay). Lịch sử giá ghi nguồn **"Excel"**. Excel không tính giá từ giá mua — muốn tính theo lãi / vận chuyển thì dùng trang Giá bán ([7.3](#73-thủ-công--kho-hàng-nhập-vn-công-thức-vnd)) |
+| Hoa hồng CTV (MMK/sp) | 18/12/2026: hoa hồng cố định mỗi sản phẩm bán ra (số nguyên ≥ 0, **không lớn hơn giá bán**). Trống = giữ nguyên. Không xoá được hoa hồng bằng Excel (đặt ở trang Giá bán). Đổi cùng lúc với giá (sản phẩm đã duyệt: chờ duyệt cùng giá) |
 
-**Cột cũ bị bỏ qua** (file cũ còn cột thì xem trước hiện lưu ý, không chặn): **Giá bán (MMK)**, **Hoa hồng CTV** (16/11/2026 — đặt ở trang Giá bán; SKU mới giá 0, lưu nháp), **Phí đưa về kho** (giá vốn = giá mua × tỷ giá), **Có hạn dùng** (hạn dùng đang tắt).
+**Cột cũ bị bỏ qua** (file cũ còn cột thì xem trước hiện lưu ý, không chặn): **Phí đưa về kho** (giá vốn = giá mua × tỷ giá), **Có hạn dùng** (hạn dùng đang tắt). Cột **Giá bán / Hoa hồng CTV** bị bỏ qua từ 16/11 đến 18/12/2026, nay nhập lại bình thường.
 
 Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nhận. Tối đa **2 MB** và **5000 dòng** mỗi lần.
 
@@ -478,16 +480,17 @@ Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nh�
 2. Ở trang nhập: chọn file → bấm **Xem trước**. **Xem trước chỉ đọc, chưa lưu gì.** Từ 18/11/2026, file .xlsx **có nhiều sheet** hiện ô **Sheet nhập dữ liệu** để chọn sheet cần nhập (chỉ liệt kê sheet đang hiện; file một sheet và file CSV chọn sẵn). Kết quả ghi rõ "Xem trước sheet: …"; đổi sheet thì xem trước lại, không cần chọn lại file.
 3. Đọc kết quả: tóm tắt số dòng tạo mới / cập nhật / không đổi / lỗi, kèm "{n} phân loại ghi SL dự kiến nhập · {m} dòng cập nhật giá mua"; từng dòng có nhãn **Tạo mới** / **Cập nhật** / **Không đổi**. Mục **Cần sửa trong file trước khi nhập:** là lỗi bắt buộc sửa; mục **Lưu ý:** là cảnh báo.
 4. Sửa file và **Xem trước** lại cho đến khi hết lỗi.
-5. Chọn tuỳ chọn: **Gửi duyệt ngay** (đã tick sẵn) và **Duyệt luôn** (chỉ người có quyền duyệt; **tick sẵn** từ 16/12/2026 — bỏ tick nếu muốn người khác duyệt; không bao giờ tự đăng sản phẩm mới).
+5. Chọn tuỳ chọn: **Gửi duyệt ngay** (đã tick sẵn) và **Duyệt luôn** (chỉ người có quyền duyệt; **tick sẵn** từ 16/12/2026 — bỏ tick nếu muốn người khác duyệt). **Đăng bán luôn** (18/12/2026, tick sẵn; cần quyền đăng bán; chỉ có tác dụng cùng **Duyệt luôn** — tắt Duyệt hai bước thì chỉ còn ô này): sản phẩm **mới** đủ điều kiện (giá bán > 0, khối lượng, kho bán… — thiếu ảnh chỉ là cảnh báo) được duyệt và **hiện trên web ngay**; sản phẩm còn thiếu giữ ẩn, liệt kê lý do. Sản phẩm đã từng duyệt **giữ nguyên trạng thái hiển thị** (đang ẩn thì bật ở danh sách sản phẩm).
 6. Bấm **Xác nhận nhập**. Nút bị khoá khi còn lỗi ("Chưa thể xác nhận vì file còn lỗi…"). Hệ thống kiểm tra lại toàn bộ trong một lần ghi duy nhất.
 
 ### 6.4. Điều gì thay đổi
 
 - **SKU có sẵn** → cập nhật. **Ô trống = giữ nguyên** (không xoá được dữ liệu bằng Excel). Không đổi kho, không sửa combo.
-- **SKU mới hoặc không có SKU** → tạo sản phẩm **ẩn, chưa duyệt** 👁 (khách chưa thấy), giá 0 (lưu nháp) — đặt giá ở trang Giá bán. Nếu tên trùng sản phẩm đã có, hệ thống cảnh báo "đã có sản phẩm cùng tên … Muốn cập nhật sản phẩm đó thì điền SKU của nó."
-- **Sản phẩm đã duyệt:** nội dung đổi qua Excel đi vào **bản đang sửa** chờ duyệt ([9.4](#94-sửa-sản-phẩm-đã-duyệt)); khối lượng áp dụng ngay. Excel không đổi giá / hoa hồng.
+- **SKU mới hoặc không có SKU** → tạo sản phẩm **ẩn, chưa duyệt** 👁 (khách chưa thấy); giá theo cột **Giá bán** (trống = 0, lưu nháp — đặt giá ở trang Giá bán). Tick **Đăng bán luôn** thì sản phẩm đủ điều kiện hiện ngay. Nếu tên trùng sản phẩm đã có, hệ thống cảnh báo "đã có sản phẩm cùng tên … Muốn cập nhật sản phẩm đó thì điền SKU của nó."
+- **Sản phẩm đã duyệt:** nội dung, **giá bán và hoa hồng CTV** đổi qua Excel đi vào **bản đang sửa** chờ duyệt ([9.4](#94-sửa-sản-phẩm-đã-duyệt)); khối lượng áp dụng ngay. Tắt Duyệt hai bước → áp dụng ngay.
+- **Đăng hàng loạt sản phẩm đã có (18/12/2026):** tải **danh sách sản phẩm hiện có**, sửa / điền giá nếu cần, nhập lại với **Đăng bán luôn** → mọi sản phẩm mới (chưa từng duyệt) trong file — kể cả dòng không đổi gì — được gửi duyệt, duyệt và đăng nếu đủ điều kiện. Kết quả ghi "đã đăng bán {n}".
 - **Excel chỉ là giai đoạn tạo sản phẩm (19/11/2026):** bảng xem trước ghi dưới nhãn trạng thái từng dòng: **"Chỉ hồ sơ sản phẩm"**, **"Hồ sơ sản phẩm · giá mua … · SL dự kiến nhập N"**. Cột **Số lô / Loại hàng / Hạn sử dụng / Ngày sản xuất** của file cũ được bỏ qua kèm lưu ý (file mẫu mới không còn các cột này). File "danh sách sản phẩm hiện có" điền sẵn Giá mua hiện tại và SL dự kiến nhập (0 = để trống).
-- 📦 **Excel không tạo phiếu nhập:** hộp kết quả ghi "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi." kèm link **Tạo phiếu nhập kho**. Khi hàng về, tạo phiếu ở [8.2](#82-phiếu-nhập-kho) — số lượng và giá mua được điền sẵn.
+- 📦 **Excel không tạo phiếu nhập:** hộp kết quả ghi "Đã ghi SL dự kiến nhập cho {n} phân loại — tồn kho chưa đổi." kèm link **Tạo phiếu nhập kho**. Bảng xem trước ghi thêm "giá bán … MMK · hoa hồng CTV … MMK" ở dòng có giá và tóm tắt "{n} phân loại đặt / đổi giá bán hoặc hoa hồng CTV". Khi hàng về, tạo phiếu ở [8.2](#82-phiếu-nhập-kho) — số lượng và giá mua được điền sẵn.
 - **Đặt giá ngay sau khi nhập (17/12/2026):** nếu lượt nhập còn SKU giá 0, hộp kết quả có nút **Đặt giá cho {n} SKU vừa nhập**. Nút mở trang Giá bán lọc sẵn đúng các SKU đó (tối đa 200).
 - **Gửi duyệt ngay** bỏ qua sản phẩm chưa đủ điều kiện (vd chưa có giá): "Chưa gửi được {n} sản phẩm (chưa đủ điều kiện): … Giá bán ≤ 0". Đặt giá ([mục 7](#7-giá-bán-và-tỷ-giá)) rồi gửi duyệt.
 - **Duyệt luôn** chỉ duyệt sản phẩm mà lượt nhập này là thay đổi duy nhất. Sản phẩm đã có thay đổi / đang chờ duyệt từ trước được liệt kê "Chưa duyệt luôn … — mở xem đầy đủ rồi duyệt".
@@ -497,7 +500,8 @@ Dấu phân cách hàng nghìn kiểu 150,000 hoặc 150.000 đều được nh�
 - **Nhập lại cùng một file:** "File này đã được nhập lúc … (UTC). Không nhập lại — sửa file nếu cần cập nhật tiếp." Chỉ khi file có tồn mới bị chặn lặp.
 - **Tỷ giá đổi giữa lúc xem trước và xác nhận:** "Tỷ giá vừa thay đổi. Tải file lên xem trước lại trước khi xác nhận."
 - **Giá đã bị sửa ở nơi khác giữa chừng:** "Giá bán của {skus} vừa thay đổi ở nơi khác. Tải file lên xem trước lại…"
-- **Thiếu quyền giá:** "File có đổi giá bán / hoa hồng CTV — cần quyền quản lý giá…"
+- **Thiếu quyền giá:** dòng có Giá bán / Hoa hồng CTV báo lỗi "Bạn không có quyền đặt giá bán — xoá cột Giá bán / Hoa hồng CTV hoặc nhờ người có quyền nhập".
+- **Hoa hồng lớn hơn giá:** "Hoa hồng CTV {x} lớn hơn giá bán {y}" (so với giá trong file, hoặc giá hiện tại nếu ô giá trống).
 
 ### 6.6. Lỗi thường gặp (hiện kèm "Dòng N:")
 
@@ -526,7 +530,7 @@ Cảnh báo (không chặn) về lô: đã hết hạn, còn dưới ngưỡng n
 
 Chỉ **Quản trị viên** làm. 💰 Mọi thao tác trong mục này ảnh hưởng đến giá khách trả.
 
-**Nơi đặt giá chính là trang Sản phẩm › Giá bán** (cập nhật 16/11/2026). Ở đây tick các SKU rồi chọn **Nhập thủ công** hoặc **Tính tự động**. Ngoài ra chỉ còn **Excel** nhập thẳng giá ([mục 6](#6-nhập-và-cập-nhật-sản-phẩm-bằng-excel)). Bước 3 trang sản phẩm, phiếu nhập ("Tính giá SKU vừa nhập") đều dẫn về trang Giá bán. Trang **Giá & tỷ giá** cũ đã gộp vào đây (16/11/2026): tỷ giá và lịch sử giá là hai tab **Tỷ giá**, **Lịch sử giá** của trang Giá bán; đường dẫn cũ tự chuyển sang đúng tab.
+**Nơi đặt giá chính là trang Sản phẩm › Giá bán** (cập nhật 16/11/2026). Ở đây tick các SKU rồi chọn **Nhập thủ công** hoặc **Tính tự động**. Ngoài ra **Excel** nhập thẳng giá + hoa hồng CTV (cột Giá bán / Hoa hồng CTV — có lại từ 18/12/2026, [mục 6](#6-nhập-và-cập-nhật-sản-phẩm-bằng-excel)). Bước 3 trang sản phẩm, phiếu nhập ("Tính giá SKU vừa nhập") đều dẫn về trang Giá bán. Trang **Giá & tỷ giá** cũ đã gộp vào đây (16/11/2026): tỷ giá và lịch sử giá là hai tab **Tỷ giá**, **Lịch sử giá** của trang Giá bán; đường dẫn cũ tự chuyển sang đúng tab.
 
 Nguyên tắc chung:
 - **Giá áp dụng chung cho SKU.** "Lô nguồn" chỉ là lần nhập dùng để tính; khách không chọn lô, không có giá riêng theo lô.
@@ -805,7 +809,7 @@ Bước 5: **Bật hiển thị trên web** (chỉ hiện khi các bước trư�
 17/12/2026. Bỏ tick **Duyệt hai bước khi sửa sản phẩm** ở **Cấu hình cửa hàng** ([15.1](#151-cấu-hình-cửa-hàng)). **Từ 18/12/2026 đây là mặc định** (ô bỏ tick sẵn) — web nào đã từng lưu trang Cấu hình với ô đang tick thì vẫn giữ giá trị đã lưu, bỏ tick một lần rồi Lưu. Chế độ này **chỉ áp cho Quản trị viên** (người có quyền duyệt). Người không có quyền duyệt vẫn **Gửi duyệt** như cũ.
 - **Trang sản phẩm:** không còn **Gửi duyệt** / **Lưu & Gửi duyệt**, chỉ có **Lưu**. Sửa sản phẩm đã duyệt (tên, mô tả, ảnh, giá…) thì 👁 **khách thấy ngay**, không tạo bản chờ duyệt. Nếu sản phẩm còn lỗi mở bán (thiếu giá/kho/phân loại), thay đổi được giữ lại kèm thông báo "Đã lưu nhưng chưa áp dụng cho khách: …". Sửa xong lỗi thì bấm **Áp dụng thay đổi**.
 - **Sản phẩm mới:** nút **Đăng bán** (duyệt + bật hiển thị trong một lần bấm, có hộp xác nhận). Người không có quyền đăng bán thấy **Duyệt (chưa đăng)**.
-- **Giá bán / nhập Excel / áp bảng giá:** không còn ô **Gửi duyệt ngay** / **Duyệt luôn**; dòng ghi chú cho biết thay đổi áp dụng ngay. Khi giá đổi **từ 20% trở lên** so với giá đang bán, **Lưu giá** hỏi lại kèm danh sách SKU.
+- **Giá bán / nhập Excel / áp bảng giá:** không còn ô **Gửi duyệt ngay** / **Duyệt luôn**; dòng ghi chú cho biết thay đổi áp dụng ngay. Nhập Excel vẫn còn ô **Đăng bán luôn** ([6.3](#63-các-bước)). Khi giá đổi **từ 20% trở lên** so với giá đang bán, **Lưu giá** hỏi lại kèm danh sách SKU.
 - Mọi thay đổi vẫn ghi **Nhật ký thao tác**. Tắt/bật cài đặt cũng được ghi lại.
 
 ---

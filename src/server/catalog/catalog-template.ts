@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { productName } from "@/server/inventory/queries";
 import type { SheetLocale } from "@/lib/catalog-sheet";
 import { buildCatalogWorkbook, type TemplateRow } from "./catalog-workbook";
+import { effectivePricingOf } from "./change-request";
 
 /** Danh sách thả xuống từ DB; tên danh mục trùng nhau thì dùng mã (slug) để không nhầm. */
 async function loadLists() {
@@ -21,8 +22,8 @@ async function loadLists() {
 }
 
 /**
- * File mẫu trống / file SP hiện có — cùng bộ cột với form SP (16/11/2026: không còn cột giá, tên Myanmar, "Có hạn dùng";
- * giá đặt ở trang Giá bán). `locale`: ngôn ngữ tiêu đề theo admin. Cột Kho nhập của file SP hiện có ghi kho bán đang có.
+ * File mẫu trống / file SP hiện có — cùng bộ cột với form SP + cột kho/giá (16/11/2026: không còn tên Myanmar, "Có hạn dùng";
+ * 18/12/2026: có lại Giá bán / Hoa hồng CTV). `locale`: ngôn ngữ tiêu đề theo admin. Cột Kho nhập của file SP hiện có ghi kho bán đang có.
  */
 export async function catalogTemplateFile(withProducts: boolean, opts: { locale?: SheetLocale } = {}): Promise<Uint8Array> {
   const { lists, categoryLabel, warehouseCode } = await loadLists();
@@ -42,6 +43,8 @@ export async function catalogTemplateFile(withProducts: boolean, opts: { locale?
       variants: { where: { isBundle: false }, orderBy: { sku: "asc" }, select: { id: true, sku: true, label: true, weightGrams: true, purchasePriceVnd: true, purchasePriceMmk: true, plannedReceiveQty: true } },
     },
   });
+  // Giá / hoa hồng HIỆU LỰC (gồm giá đang chờ duyệt) — cùng mốc so với bộ nhập → nhập lại file không đổi / không huỷ giá chờ duyệt.
+  const pricing = await effectivePricingOf(prisma, products.flatMap((p) => p.variants.map((v) => v.id)));
   const rows: TemplateRow[] = products.flatMap((p) => {
     const tr = (l: string) => p.translations.find((t) => t.locale === l);
     return p.variants.map((v) => ({
@@ -63,6 +66,9 @@ export async function catalogTemplateFile(withProducts: boolean, opts: { locale?
       unit_cost: (p.stockLocation?.pricingMode === "LOCAL_MMK" ? v.purchasePriceMmk : v.purchasePriceVnd) ?? undefined,
       // SL dự kiến nhập hiện tại (0 = để trống, nhập lại file không đổi gì).
       qty: v.plannedReceiveQty || undefined,
+      // Giá 0 (chưa đặt) = ô trống; hoa hồng null (theo % của CTV) = ô trống.
+      price_mmk: pricing.get(v.id)?.priceMmk || undefined,
+      affiliate_commission_mmk: pricing.get(v.id)?.commission ?? undefined,
       sku: v.sku,
     }));
   });

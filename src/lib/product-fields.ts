@@ -3,8 +3,8 @@
  * Một định nghĩa: thứ tự, nhóm, bắt buộc, nơi xuất hiện. Nhãn + gợi ý nằm ở `messages/admin.*.json` → `ProductFields.<key>`.
  * Không import server/JSON (form client dùng được).
  *
- * Không có trong thông tin SP: giá bán, hoa hồng CTV, lãi cố định (trang Giá bán), kho bán (gán khi nhập hàng),
- * hạn dùng (theo lô ở phần nhập kho).
+ * Không có trong form SP: giá bán, hoa hồng CTV (chỉ cột Excel — 18/12/2026, mức 2; form đặt giá ở trang Giá bán),
+ * lãi cố định (trang Giá bán), kho bán (gán khi nhập hàng), hạn dùng (theo lô ở phần nhập kho).
  */
 import { FEATURES } from "./features";
 
@@ -58,6 +58,10 @@ export const PRODUCT_FIELDS: ProductField[] = [
   // 19/11/2026: cờ hạn dùng tắt → file Excel không còn cột Hạn sử dụng (file cũ có cột này: bỏ qua kèm lưu ý — catalog-sheet LEGACY).
   { key: "expiry_date", section: "stock", level: "stock", type: "date", form: false, excel: FEATURES.expiry, width: 15 },
   { key: "unit_cost", section: "stock", level: "stock", type: "money", form: false, excel: true, width: 15 },
+  // 18/12/2026 (mức 2): Giá bán + Hoa hồng CTV nhập lại qua Excel — ghi cùng đường với trang Giá bán (SP đã duyệt → bản đang
+  // sửa, theo Duyệt hai bước / một bước). Ô trống = giữ nguyên.
+  { key: "price_mmk", section: "stock", level: "variant", type: "money", form: false, excel: true, width: 15 },
+  { key: "affiliate_commission_mmk", section: "stock", level: "variant", type: "money", form: false, excel: true, width: 16 },
 ];
 
 export const fieldsOf = (section: ProductSection) => PRODUCT_FIELDS.filter((f) => f.section === section);

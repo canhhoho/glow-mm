@@ -460,10 +460,15 @@ export async function catalogImportAction(_prev: CatalogImportState, formData: F
       const submit = single || formData.get("submitNow") === "on";
       const approve = single || (submit && formData.get("approveNow") === "on");
       if (approve) await requirePermission("catalog:approve");
-      const { review, ...result } = await commitCatalogImport(input, user.id, { submit });
+      // 18/12/2026 (mức 2): "Đăng bán luôn" — chỉ có nghĩa khi duyệt luôn; SP mới đủ điều kiện được duyệt + đăng (như "Duyệt & Đăng").
+      const publish = approve && formData.get("publishNow") === "on";
+      if (publish) await requirePermission("catalog:publish");
+      // Cột Giá bán / Hoa hồng CTV: cùng quyền với trang Giá bán (không có quyền → dòng có giá báo lỗi).
+      const allowPrices = can(user.role, "pricing:manage");
+      const { review, ...result } = await commitCatalogImport(input, user.id, { submit, publish, allowPrices });
       // 16/11: xoá cache ngay sau commit (trước bước duyệt luôn) — bước sau lỗi thì web vẫn không giữ giá cũ.
       refreshPrices();
-      const reviewView = review ? await finishBatchReview(review, user.id, approve) : undefined;
+      const reviewView = review ? await finishBatchReview(review, user.id, approve, { publish }) : undefined;
       refreshPrices();
       return { result, review: reviewView };
     }
@@ -471,7 +476,7 @@ export async function catalogImportAction(_prev: CatalogImportState, formData: F
     const sheetName = selectedSheet === null ? undefined : z.string().min(1).max(128).parse(selectedSheet);
     const file = await readCatalogFile(formData.get("file"), sheetName);
     const standardLabel = (await getTranslations("Products"))("standardVariant");
-    const preview = await previewCatalogImport({ csv: file.csv, lines: file.lines, standardLabel });
+    const preview = await previewCatalogImport({ csv: file.csv, lines: file.lines, standardLabel }, undefined, { allowPrices: can(user.role, "pricing:manage") });
     return { preview, sheetName: file.sheetName };
   } catch (e) {
     return { error: message(e) };

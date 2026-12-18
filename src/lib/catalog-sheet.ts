@@ -35,6 +35,9 @@ const OLD_LABELS: Record<string, string[]> = {
   unit_cost: ["Purchase price/unit", "ဝယ်ဈေး/ခု"],
   // 19/11/2026: "Số lượng nhập" → "SL dự kiến nhập" (Excel không tạo phiếu) — file mẫu cũ vẫn nhận.
   qty: ["Số lượng", "Số lượng nhập", "Quantity in", "လက်ခံအရေအတွက်"],
+  // 18/12/2026: Giá bán / Hoa hồng CTV trở lại thành cột chính — nhãn của mẫu trước 16/11 vẫn nhận.
+  price_mmk: ["Giá bán (MMK)", "Giá bán"],
+  affiliate_commission_mmk: ["Hoa hồng CTV (MMK/cái)", "Hoa hồng CTV"],
 };
 
 export const CATALOG_COLUMNS: SheetColumn[] = PRODUCT_FIELDS.filter((f) => f.excel).map((f) => ({
@@ -53,12 +56,10 @@ export const CATALOG_COLUMNS: SheetColumn[] = PRODUCT_FIELDS.filter((f) => f.exc
 
 /**
  * Cột của mẫu cũ: không có trên file mới nhưng file cũ có thì vẫn đọc. Tên Myanmar = tên dự phòng khi thiếu cột Tên;
- * "Có hạn dùng" = mặc định hạn dùng của lô trống; Giá bán / Hoa hồng CTV bị bỏ qua (đặt ở trang Giá bán).
+ * "Có hạn dùng" = mặc định hạn dùng của lô trống.
  */
 export const LEGACY_COLUMNS: SheetColumn[] = [
   { key: "name_my", type: "text", width: 0, group: "product", aliases: ["Tên Myanmar", "Tên tiếng Myanmar"] },
-  { key: "price_mmk", type: "money", width: 0, group: "product", aliases: ["Giá bán (MMK)", "Giá bán"] },
-  { key: "affiliate_commission_mmk", type: "money", width: 0, group: "product", aliases: ["Hoa hồng CTV (MMK/cái)", "Hoa hồng CTV"] },
   { key: "has_expiry", type: "yesno", width: 0, group: "product", aliases: ["Có hạn dùng", "expiry_policy", "Quản lý hạn sử dụng"] },
   // Phí đưa về kho đã bỏ (16/11/2026): file cũ còn cột này vẫn đọc được, nhập bỏ qua kèm lưu ý.
   { key: "inbound_unit_vnd", type: "money", width: 0, group: "stock", aliases: ["Phí đưa về kho (VND/đv)", "Phí đưa về kho", "Inbound fee (VND/unit)", "ဂိုဒေါင်ရောက်စရိတ် (VND/ခု)"] },

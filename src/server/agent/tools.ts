@@ -277,7 +277,7 @@ async function importPreview(i: z.infer<typeof importPreviewInput>) {
     general: p.general,
     counts: p.counts,
     rowCounts: p.rowCounts,
-    rows: p.rows.map((r) => ({ line: r.line, action: r.action, sku: r.sku, skuAuto: r.skuAuto, name: r.name, brand: r.brand, category: r.category, label: r.label, changes: r.changes, planned: r.planned, purchase: r.purchase, issues: r.issues })),
+    rows: p.rows.map((r) => ({ line: r.line, action: r.action, sku: r.sku, skuAuto: r.skuAuto, name: r.name, brand: r.brand, category: r.category, label: r.label, changes: r.changes, planned: r.planned, purchase: r.purchase, price: r.price, commission: r.commission, issues: r.issues })),
   };
 }
 

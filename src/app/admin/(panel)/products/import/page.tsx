@@ -11,7 +11,7 @@ export default async function ImportPage() {
   return (
     <Page>
       <PageHeader title={t("import")} back={{ href: "/admin/products", label: td("back") }} />
-      <CatalogImport canApprove={can(user.role, "catalog:approve")} singleStep={await singleStepApproval(user.role)} />
+      <CatalogImport canApprove={can(user.role, "catalog:approve")} singleStep={await singleStepApproval(user.role)} canPublish={can(user.role, "catalog:publish")} />
     </Page>
   );
 }

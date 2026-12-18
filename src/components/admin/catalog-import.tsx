@@ -29,9 +29,10 @@ type WorkbookChoice =
  * Nhãn cột / trường đổi dùng chung `ProductFields` (cùng tên với form và tiêu đề Excel). Riêng mô tả, cách dùng
  * (gộp hai ngôn ngữ trong một thay đổi) dùng `CatalogImport.field.*`.
  */
-type ProductFieldKey = "name" | "brand" | "category" | "ingredients" | "storage_note" | "pao_months" | "expiry_date" | "variant_label" | "sku" | "weight_g";
+type ProductFieldKey = "name" | "brand" | "category" | "ingredients" | "storage_note" | "pao_months" | "expiry_date" | "variant_label" | "sku" | "weight_g" | "price_mmk" | "affiliate_commission_mmk";
 const CHANGE_FIELD: Record<Exclude<ImportChange, "description" | "usage">, ProductFieldKey> = {
   name: "name", brand: "brand", category: "category", ingredients: "ingredients", storage: "storage_note", pao: "pao_months", expiry: "expiry_date", label: "variant_label", weight: "weight_g",
+  price: "price_mmk", commission: "affiliate_commission_mmk",
 };
 function useChangeLabel() {
   const t = useTranslations("CatalogImport");
@@ -42,7 +43,7 @@ const matches = (r: ImportRowView, f: Filter) =>
   f === "all" ? true : f === "warning" ? r.issues.some((i) => i.level === "warning") : r.action === f;
 
 /** Một luồng cho tạo mới + cập nhật + nhập tồn: tải mẫu → chọn file → xem trước → xác nhận. */
-export function CatalogImport({ canApprove = false, singleStep = false }: { canApprove?: boolean; singleStep?: boolean }) {
+export function CatalogImport({ canApprove = false, singleStep = false, canPublish = false }: { canApprove?: boolean; singleStep?: boolean; canPublish?: boolean }) {
   const t = useTranslations("CatalogImport");
   const [actionState, action, pending] = useActionState(catalogImportAction, undefined);
   const [ignoredState, setIgnoredState] = useState<CatalogImportState>();
@@ -112,7 +113,7 @@ export function CatalogImport({ canApprove = false, singleStep = false }: { canA
       {workbook?.status === "error" && <Notice tone="danger">{t(workbook.message)}</Notice>}
       {state?.error && <Notice tone="danger" className="whitespace-pre-line">{state.error}</Notice>}
 
-      {preview && <ImportPreview preview={preview} sheetName={state.sheetName} action={action} pending={pending} canApprove={canApprove} singleStep={singleStep} />}
+      {preview && <ImportPreview preview={preview} sheetName={state.sheetName} action={action} pending={pending} canApprove={canApprove} singleStep={singleStep} canPublish={canPublish} />}
 
       {state?.result && (
         <Notice tone="success" className="space-y-2 p-4">
@@ -141,7 +142,7 @@ export function CatalogImport({ canApprove = false, singleStep = false }: { canA
   );
 }
 
-function ImportPreview({ preview, sheetName, action, pending, canApprove, singleStep }: { preview: CatalogImportPreview; sheetName?: string; action: (formData: FormData) => void; pending: boolean; canApprove: boolean; singleStep: boolean }) {
+function ImportPreview({ preview, sheetName, action, pending, canApprove, singleStep, canPublish }: { preview: CatalogImportPreview; sheetName?: string; action: (formData: FormData) => void; pending: boolean; canApprove: boolean; singleStep: boolean; canPublish: boolean }) {
   const t = useTranslations("CatalogImport");
   const tf = useTranslations("ProductFields");
   const [filter, setFilter] = useState<Filter>("all");
@@ -161,6 +162,10 @@ function ImportPreview({ preview, sheetName, action, pending, canApprove, single
         <p className="text-sm text-muted-foreground" data-testid="catalog-import-stock-summary">
           {t("summaryPlanned", { planned: preview.counts.plannedQty, purchase: preview.counts.purchasePrices })}
         </p>
+      )}
+      {/* 18/12/2026: cột Giá bán / Hoa hồng CTV — SP đã duyệt vào bản chờ duyệt (hoặc áp ngay ở chế độ một bước). */}
+      {preview.counts.prices > 0 && (
+        <p className="text-sm text-muted-foreground" data-testid="catalog-import-price-summary">{t("summaryPrices", { n: preview.counts.prices })}</p>
       )}
 
       {preview.general.length > 0 && (
@@ -188,7 +193,7 @@ function ImportPreview({ preview, sheetName, action, pending, canApprove, single
       <form action={action} className="space-y-2">
         <input type="hidden" name="step" value="confirm" />
         <input type="hidden" name="payload" value={JSON.stringify(preview.input)} />
-        <BatchReviewOptions canApprove={canApprove} singleStep={singleStep} />
+        <BatchReviewOptions canApprove={canApprove} singleStep={singleStep} publishOption={canPublish} />
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="lg" disabled={pending || blocked} aria-describedby="catalog-import-confirm-help"><Check aria-hidden />{t("confirm")}</Button>
           {blocked && rc.error > 0 && (
@@ -220,8 +225,10 @@ function PreviewRow({ r }: { r: ImportRowView }) {
         {r.action !== "error" && (
           <div className={cn("mt-1 text-xs", muted)} data-testid="catalog-import-row-kind">
             {[
-              r.purchase ? t("rowPurchase", { amount: fmtInt(r.purchase.amount), currency: r.purchase.currency, location: r.purchase.location }) : r.planned != null ? t("rowProfileBase") : t("rowProfile"),
+              r.purchase ? t("rowPurchase", { amount: fmtInt(r.purchase.amount), currency: r.purchase.currency, location: r.purchase.location }) : r.planned != null || r.price != null || r.commission != null ? t("rowProfileBase") : t("rowProfile"),
               r.planned != null && t("rowPlanned", { qty: fmtInt(r.planned) }),
+              r.price != null && t("rowPrice", { price: fmtInt(r.price) }),
+              r.commission != null && t("rowCommission", { commission: fmtInt(r.commission) }),
             ].filter(Boolean).join(" · ")}
           </div>
         )}

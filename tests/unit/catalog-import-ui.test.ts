@@ -15,9 +15,9 @@ vi.mock("react", async (importOriginal) => ({
   useActionState: () => [actionState.state, async () => {}, actionState.pending],
 }));
 
-function render() {
+function render(over: ComponentProps<typeof CatalogImport> = {}) {
   const props: ComponentProps<typeof NextIntlClientProvider> = {
-    locale: "vi", timeZone: "UTC", messages, children: createElement(CatalogImport),
+    locale: "vi", timeZone: "UTC", messages, children: createElement(CatalogImport, over),
   };
   return renderToStaticMarkup(createElement(NextIntlClientProvider, props));
 }
@@ -31,7 +31,7 @@ beforeEach(() => {
   actionState.state = { preview: {
     input: { csv: "name_en,brand,category\nCream,Brand,skincare", standardLabel: "Tiêu chuẩn" },
     errors: [], warnings: [], rows: [], general: [],
-    counts: { createdProducts: 1, updatedProducts: 0, unchangedProducts: 0, plannedQty: 0, purchasePrices: 0 },
+    counts: { createdProducts: 1, updatedProducts: 0, unchangedProducts: 0, plannedQty: 0, purchasePrices: 0, prices: 0 },
     rowCounts: { create: 1, update: 0, same: 0, error: 0 },
   } };
 });
@@ -77,7 +77,7 @@ describe("Xác nhận nhập Excel", () => {
 const row = (over: Partial<ImportRowView>): ImportRowView => ({
   line: 7, action: "create", name: "Cream", nameFromFile: true, brand: "Brand", category: "Skincare",
   sku: "CREAM-1", skuAuto: true, label: "", labelFromFile: false, weight: null, weightFromFile: false,
-  changes: [], planned: null, purchase: null, issues: [], ...over,
+  changes: [], planned: null, purchase: null, price: null, commission: null, issues: [], ...over,
 });
 
 describe("Bảng xem trước nhập Excel", () => {
@@ -122,11 +122,30 @@ describe("Bảng xem trước nhập Excel", () => {
     expect(html).toContain(messages.CatalogImport.standardLabel);
   });
 
-  it("không còn cột giá bán (giá đặt ở trang Giá bán); dòng cập nhật ghi rõ trường đổi", () => {
+  it("18/12/2026: cột Giá bán / Hoa hồng CTV — dòng phụ ghi giá, trường đổi dùng nhãn chung, có tóm tắt số phân loại đổi giá", () => {
+    const preview = actionState.state!.preview!;
+    preview.counts.prices = 1;
+    preview.rows = [row({ action: "update", changes: ["price", "commission"], price: 25000, commission: 2000 })];
+    const html = render();
+    expect(html).toContain(`Hồ sơ sản phẩm · giá bán ${fmtInt(25000)} MMK · hoa hồng CTV ${fmtInt(2000)} MMK`);
+    expect(html).toContain("đổi: Giá bán (MMK), Hoa hồng CTV (MMK/sp)");
+    expect(html).toContain('data-testid="catalog-import-price-summary"');
+  });
+
+  it("ô Đăng bán luôn: chỉ hiện khi có quyền đăng + (duyệt luôn hoặc chế độ một bước), bật sẵn", () => {
+    expect(render()).not.toContain('name="publishNow"');
+    expect(render({ canPublish: true })).not.toContain('name="publishNow"'); // hai bước, không có quyền duyệt
+    const twoStep = render({ canPublish: true, canApprove: true });
+    expect(twoStep).toMatch(/name="publishNow"[^>]*checked=""/);
+    const single = render({ canPublish: true, canApprove: true, singleStep: true });
+    expect(single).toContain('data-testid="single-step-note"');
+    expect(single).toContain(messages.BatchReview.publishNow);
+  });
+
+  it("dòng cập nhật ghi rõ trường đổi", () => {
     const preview = actionState.state!.preview!;
     preview.rows = [row({ action: "update", changes: ["name", "weight"] })];
     const html = render();
-    expect(html).not.toContain("Giá bán (MMK)");
     // Nhãn trường đổi dùng chung ProductFields (cùng tên với form sửa / tiêu đề Excel).
     expect(html).toContain("đổi: Tên sản phẩm, Khối lượng (g)");
     expect(html).toContain(">Phân loại (dung tích/màu)</th>");
