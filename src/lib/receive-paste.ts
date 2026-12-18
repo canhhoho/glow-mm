@@ -17,7 +17,8 @@ export type PastedRow = {
 export type PasteResult = { rows: PastedRow[]; errors: { line: number; code: PasteErrorCode; value?: string }[] };
 export type PasteErrorCode = "sku" | "qty" | "date" | "cost" | "stockType";
 
-function splitLine(line: string): string[] {
+/** Tách một dòng copy từ Excel/Google Sheets (tab; hoặc `;` / `,` khi không có tab). Dùng chung với `price-paste.ts`. */
+export function splitLine(line: string): string[] {
   const sep = line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",";
   return line.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, "$1").trim());
 }

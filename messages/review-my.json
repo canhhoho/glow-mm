@@ -2507,6 +2507,15 @@
     "Cod.statement.parse.noTracking",
     "Cod.statement.parse.badAmount",
     "Cod.statement.parse.cashBackOver",
-    "Cod.statement.parse.duplicate"
+    "Cod.statement.parse.duplicate",
+    "SellingPrices.manualPage.paste",
+    "SellingPrices.manualPage.pasteHelp",
+    "SellingPrices.manualPage.pasteHelpMmk",
+    "SellingPrices.manualPage.pasteApply",
+    "SellingPrices.manualPage.pasteDone",
+    "SellingPrices.manualPage.pasteSkipped",
+    "SellingPrices.manualPage.pasteErr.number",
+    "SellingPrices.manualPage.pasteErr.empty",
+    "SellingPrices.manualPage.pasteErr.belowCost"
   ]
 }
