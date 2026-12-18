@@ -215,7 +215,7 @@ test("mẫu một sheet: tạo SP hai biến thể + SL dự kiến nhập + n�
   await expect(page.getByRole("main")).toContainText("နေ့စဉ် လိမ်းပါ။");
 });
 
-test("file SP hiện có: cùng cột với mẫu, một cột tên, không còn cột giá; file cũ có cột giá → lưu ý, không đổi giá", async ({ page }) => {
+test("file SP hiện có: cùng cột với mẫu, một cột tên, có Giá bán / Hoa hồng CTV hiện tại; đổi giá → dòng Cập nhật", async ({ page }) => {
   test.setTimeout(150_000);
   const slug = "sen-viet-sunscreen-spf50";
   await login(page, "admin@glow.local");
@@ -233,18 +233,46 @@ test("file SP hiện có: cùng cột với mẫu, một cột tên, không còn
   expect(current.name).toMatch(/^san-pham-hien-co-\d{8}\.xlsx$/);
   const header = async (bytes: Uint8Array) => (await readSheet(Buffer.from(bytes), CATALOG_SHEET))[CATALOG_HEADER_ROW - 1].map(sheetHeaderKey);
   const keys = await header(current.bytes);
-  // Tiêu đề ở dòng 1, file mẫu và file SP hiện có cùng bộ cột; không còn tên Myanmar / giá / hoa hồng / "Có hạn dùng".
+  // Tiêu đề ở dòng 1, file mẫu và file SP hiện có cùng bộ cột; không còn tên Myanmar / "Có hạn dùng"; 18/12/2026: có lại giá / hoa hồng.
   expect(keys).toEqual(await header(blank.bytes));
   expect(keys).toContain("name");
-  for (const gone of ["name_my", "name_en", "price_mmk", "affiliate_commission_mmk", "has_expiry"]) expect(keys).not.toContain(gone);
+  for (const gone of ["name_my", "name_en", "has_expiry"]) expect(keys).not.toContain(gone);
+  for (const back of ["price_mmk", "affiliate_commission_mmk"]) expect(keys).toContain(back);
   const rows = await readSheet(Buffer.from(current.bytes), CATALOG_SHEET);
   const mine = rows.find((r) => r[keys.indexOf("sku")] === sku)!;
   expect(mine[keys.indexOf("name")]).toBe(name);
+  expect(Number(mine[keys.indexOf("price_mmk")])).toBe(original);
 
-  // CSV kiểu cũ có cột giá: chỉ lưu ý, dòng "Không đổi" (không xác nhận — không ghi gì).
-  await upload(page, "gia-cu.csv", Buffer.from(toCsv([["sku", "brand", "category", "price_mmk"], [sku, "", "", String(original + 1000)]])));
+  // Cùng giá → "Không đổi"; giá khác → "Cập nhật · đổi: Giá bán (MMK)" (không xác nhận — không ghi gì).
   const preview = page.getByTestId("catalog-import-preview");
+  await upload(page, "gia-giu.csv", Buffer.from(toCsv([["sku", "price_mmk"], [sku, String(original)]])));
   await expect(preview.getByTestId("catalog-import-summary")).toHaveText("1 dòng: 0 tạo mới · 0 cập nhật · 1 không đổi · 0 lỗi");
-  await expect(preview.getByRole("row").filter({ hasText: sku })).toContainText("Không đổi");
-  await expect(preview).toContainText("không còn nhập qua Excel");
+  await upload(page, "gia-moi.csv", Buffer.from(toCsv([["sku", "brand", "category", "price_mmk"], [sku, "", "", String(original + 1000)]])));
+  await expect(preview.getByTestId("catalog-import-summary")).toHaveText("1 dòng: 0 tạo mới · 1 cập nhật · 0 không đổi · 0 lỗi");
+  await expect(preview.getByRole("row").filter({ hasText: sku })).toContainText("đổi: Giá bán (MMK)");
+  await expect(preview.getByTestId("catalog-import-price-summary")).toContainText("1 phân loại");
+});
+
+test("18/12/2026 mức 2: tạo SP có Giá bán + Hoa hồng CTV, tick Đăng bán luôn → hiện trên web ngay", async ({ page }) => {
+  test.setTimeout(150_000);
+  const suffix = Date.now();
+  const name = `Excel publish ${suffix}`;
+  await login(page, "admin@glow.local");
+  await page.goto("/admin/products/import");
+  const template = await download(page, "Tải file mẫu trống");
+  await upload(page, "dang-ban.xlsx", fillCatalogTemplate(template.bytes, [
+    // Không điền khối lượng: không bắt buộc khi đăng (giá tự động tắt → chỉ cảnh báo).
+    { name, brand: "Sen Việt", category: "skincare", warehouse_code: "THAM", unit_cost: "100.000", price_mmk: "31.000", affiliate_commission_mmk: 1500 },
+  ]));
+  const preview = page.getByTestId("catalog-import-preview");
+  await expect(preview.getByTestId("catalog-import-row-kind")).toContainText("giá bán 31,000 MMK · hoa hồng CTV 1,500 MMK");
+  await expect(preview.getByTestId("publish-now")).toBeChecked();
+  await page.screenshot({ path: "test-results/screens/catalog-import-publish.png", fullPage: true });
+  await preview.getByRole("button", { name: "Xác nhận nhập", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Đã nhập: 1 SP mới", { timeout: 30_000 });
+  await expect(page.getByTestId("batch-published")).toContainText("đã đăng bán 1");
+  await expect(page.getByTestId("catalog-import-price-note")).toHaveCount(0); // đã có giá → không cần lối "Đặt giá"
+  await page.goto(`/en/p/excel-publish-${suffix}`);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(page.getByRole("main")).toContainText("31,000");
 });

@@ -52,16 +52,19 @@ describe("A2 Excel không xoá ngầm, không vượt quyền", () => {
     expect((await variant(f.variantId)).priceMmk).toBe(10_000);
   });
 
-  it("file cũ có cột giá / hoa hồng: bỏ qua kèm lưu ý — giá đang bán và giá chờ duyệt giữ nguyên", async () => {
+  it("18/12/2026 cột Giá bán / Hoa hồng CTV, SP đã duyệt: vào bản chờ duyệt (khách vẫn thấy giá cũ); so với giá hiệu lực", async () => {
     const f = await ready();
     await approve(f);
     await saveProductPricing({ productId: f.productId, reason: "Tăng", variants: [{ id: f.variantId, priceMmk: 12_000, expectedPriceMmk: 10_000 }] }, f.userId);
+    // Bằng giá đang chờ duyệt → không đổi (nhập lại file SP hiện có không huỷ giá chờ duyệt).
+    const same = await previewCatalogImport(csv([{ sku: `IT-${f.tag}`, price_mmk: 12000 }]));
+    expect(same.rows[0].action).toBe("same");
     const p = await previewCatalogImport(csv([{ sku: `IT-${f.tag}`, price_mmk: 15000, affiliate_commission_mmk: 1500 }]));
     expect(p.errors).toEqual([]);
-    expect(p.warnings.join("\n")).toContain("không còn nhập qua Excel");
+    expect(p.rows[0]).toMatchObject({ action: "update", changes: ["price", "commission"] });
     await commitCatalogImport(p.input, f.userId);
     expect(await variant(f.variantId)).toMatchObject({ priceMmk: 10_000, affiliateCommissionMmk: null });
-    expect((await pending(f))[f.variantId]?.priceMmk).toBe(12_000);
+    expect((await pending(f))[f.variantId]).toMatchObject({ priceMmk: 15_000, commission: { value: 1500 } });
   });
 
 });

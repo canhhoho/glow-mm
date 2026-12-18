@@ -237,10 +237,11 @@ export async function reviewProducts(raw: unknown, userId: string) {
 
 /**
  * §6.4 "Duyệt luôn" (người có quyền duyệt): chạy SAU khi lượt nhập / áp giá đã commit, mỗi SP một transaction
- * (một SP lỗi không ảnh hưởng lượt và SP khác — SP lỗi giữ Chờ duyệt). Không bao giờ tự đăng SP mới;
- * SP đang bán chỉ được áp thay đổi. Ghi vết tự duyệt (`selfApproved`).
+ * (một SP lỗi không ảnh hưởng lượt và SP khác — SP lỗi giữ Chờ duyệt). Mặc định không tự đăng SP mới; `publish` ("Đăng bán
+ * luôn" của lượt nhập Excel, 18/12/2026) = như "Duyệt & Đăng": SP chưa từng duyệt được đăng. SP đang bán chỉ được áp thay đổi.
+ * Ghi vết tự duyệt (`selfApproved`).
  */
-export async function approveSubmitted(ids: string[], userId: string, seen?: Record<string, number>): Promise<ReviewResult[]> {
+export async function approveSubmitted(ids: string[], userId: string, seen?: Record<string, number>, opts: { publish?: boolean } = {}): Promise<ReviewResult[]> {
   if (ids.length === 0) return [];
   // 16/11: có phiên bản của lượt → duyệt ĐÚNG phiên bản đó (đổi xen giữa → lỗi "vừa thay đổi"), không đọc lại.
   const versions = seen
@@ -248,7 +249,7 @@ export async function approveSubmitted(ids: string[], userId: string, seen?: Rec
     : new Map(
         (await prisma.product.findMany({ where: { id: { in: ids }, approvalStatus: "PENDING" }, select: { id: true, approvalVersion: true } })).map((p) => [p.id, p.approvalVersion]),
       );
-  return perProduct([...versions.keys()], (tx, id) => approveOne(tx, id, versions.get(id)!, userId, { publish: false, selfApproved: true }));
+  return perProduct([...versions.keys()], (tx, id) => approveOne(tx, id, versions.get(id)!, userId, { publish: !!opts.publish, selfApproved: true }));
 }
 
 /**

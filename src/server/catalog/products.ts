@@ -89,6 +89,8 @@ export type SaveProductOpts = {
   priceReason?: string;
   /** "apply": áp bản đang sửa đã được duyệt vào live (không định tuyến lại vào bản đang sửa). */
   mode?: "apply";
+  /** Ghi lịch sử giá cả cho phân loại MỚI có giá (nhập Excel cột Giá bán, 18/12/2026). */
+  historyOnCreate?: boolean;
 };
 
 /** Khoá chung cho mọi lần lưu / nhập / duyệt SP (mã tự sinh + thứ tự khoá: advisory trước, dòng Product sau). */
@@ -256,15 +258,15 @@ export async function writeProduct(tx: Tx, parsed: ProductInput, userId: string,
         ? await tx.variant.update({ where: { id: existing.id }, data: vData })
         : await tx.variant.create({ data: { ...vData, productId: product.id } });
       // Ghi cùng các trường khác của biến thể (đã giữ khoá catalog + dòng Product) → chỉ dùng phần ghi lịch sử chung.
-      if (existing) {
-        await recordPriceChange(tx, {
-          variantId: saved.id,
-          from: { priceMmk: existing.priceMmk, commission: existing.affiliateCommissionMmk },
-          to: { priceMmk: price, commission: saved.affiliateCommissionMmk },
-          reason: opts.priceReason ?? "manual",
-          userId,
-        });
-      }
+      // Phân loại mới có giá từ Excel (cột Giá bán, 18/12/2026 — `priceReason` "import:…") → cũng ghi lịch sử (0 → giá) để trang
+      // Giá bán biết nguồn giá. Tạo bằng form / seed / sao chép giữ như cũ (không ghi).
+      if (existing || opts.historyOnCreate) await recordPriceChange(tx, {
+        variantId: saved.id,
+        from: { priceMmk: existing?.priceMmk ?? 0, commission: existing ? existing.affiliateCommissionMmk : null },
+        to: { priceMmk: price, commission: saved.affiliateCommissionMmk },
+        reason: opts.priceReason ?? "manual",
+        userId,
+      });
       savedIds.set(v.sku, saved.id);
     }
 

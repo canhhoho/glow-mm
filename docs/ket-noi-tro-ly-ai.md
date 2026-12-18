@@ -109,7 +109,7 @@ Hạ tầng: web chạy trên server `vcm-sw` sau nginx edge dùng chung (từ 1
 | `order_get` (gói B2) | `code` | Hàng (SKU, SL, giá bán, trả lại), tổng, trạng thái + lịch sử, vận chuyển, mốc COD, khách **đã ẩn**, ghi chú khách cắt ≤ 200 ký tự kèm cảnh báo | `getOrderAdmin` (bỏ lô/giá vốn, hoa hồng, tài khoản khách, địa chỉ chi tiết) |
 | `reorder_suggestions` | — | Gợi ý đặt hàng: SKU, tồn, nhu cầu, số gợi ý + ngưỡng Cài đặt | `computeAlerts` (đúng hàm của `/admin/alerts`) |
 | `pricing_get` | `skus[] ≤ 100` | Giá bán MMK, giá mua hiện tại (VND hoặc MMK theo kho), ngày đổi giá mua, cờ giá cũ (`PRICE_STALE`) | Truy vấn `Variant.purchasePrice*` + `loadReadiness` (cờ `PRICE_STALE`) |
-| `import_preview` | `csv` (nội dung file, tiêu đề theo mẫu — nhận nhãn vi/en/my như khi tải file) | Đúng bản xem trước của `/admin/products/import`: số SP tạo/sửa, từng dòng, **tiền tệ giá mua theo kho**, lỗi/cảnh báo; kèm `previewHash` | `sheetRowsToCsv(parseCsv(csv))` → `previewCatalogImport` (chỉ đọc) |
+| `import_preview` | `csv` (nội dung file, tiêu đề theo mẫu — nhận nhãn vi/en/my như khi tải file) | Đúng bản xem trước của `/admin/products/import`: số SP tạo/sửa, từng dòng, **tiền tệ giá mua theo kho**, giá bán / hoa hồng CTV trong file (18/12/2026), lỗi/cảnh báo; kèm `previewHash` | `sheetRowsToCsv(parseCsv(csv))` → `previewCatalogImport` (chỉ đọc) |
 
 `import_preview` là điểm lợi lớn nhất của GĐ 3: agent kiểm file **bằng chính quy tắc của web** trước khi chủ shop tải lên (bắt lỗi kho/tiền tệ, danh mục chưa có, SKU sai) — thay phần đối chiếu dựa vào `PRODUCTS.md`.
 

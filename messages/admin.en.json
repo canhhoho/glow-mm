@@ -2785,6 +2785,14 @@
       "label": "Unit purchase price",
       "hint": "Current actual purchase price by warehouse: VND (Vietnam import warehouse) or MMK (Myanmar warehouse). Updates the variant's current purchase price; stock receipts pre-fill it. Not the selling price."
     },
+    "price_mmk": {
+      "label": "Selling price (MMK)",
+      "hint": "Price the customer pays (MMK, whole number > 0). Blank = keep the current price. Approved products: the new price goes to the pending version (or applies at once when two-step approval is off). Requires pricing permission."
+    },
+    "affiliate_commission_mmk": {
+      "label": "Affiliate commission (MMK/item)",
+      "hint": "Fixed affiliate commission per item sold (MMK, ≥ 0, not above the selling price). Blank = keep (new products: no commission)."
+    },
     "priceReadonly": "Selling price and CTV commission are set on the Selling prices page.",
     "currentPrice": "Current price",
     "setPrice": "Set selling price",
@@ -2799,7 +2807,7 @@
   },
   "CatalogImport": {
     "title": "Import / update products from Excel",
-    "help": "Download the template, fill in product details and upload it. Blank cells keep the current value; selling prices are set on the Selling prices page.",
+    "help": "Download the template, fill in product details (optionally selling price and affiliate commission), then upload. Blank cells = keep.",
     "templateBlank": "Download blank template",
     "templateCurrent": "Download current products (to update)",
     "file": "Product import Excel file",
@@ -2824,7 +2832,7 @@
       "same": "No change",
       "error": "Error"
     },
-    "confirmHelp": "New products are created hidden.",
+    "confirmHelp": "New products are created hidden — tick \"Publish now\" to show ready products right away.",
     "confirm": "Confirm import",
     "confirmBlocked": "You cannot confirm while the file has errors. Fix the errors above, select the corrected file and click Preview again.",
     "success": "Imported: {created} new, {updated} updated products.",
@@ -2852,7 +2860,10 @@
     "plannedNote": "Planned receive qty saved for {n} variants — stock unchanged.",
     "createReceipt": "Create stock receipt",
     "unpricedNote": "{n} imported SKUs have no selling price yet (customers cannot buy them).",
-    "setPrices": "Set prices for {n} imported SKUs"
+    "setPrices": "Set prices for {n} imported SKUs",
+    "rowPrice": "price {price} MMK",
+    "rowCommission": "affiliate commission {commission} MMK",
+    "summaryPrices": "{n} variant(s) get a new selling price or affiliate commission (approved products: pending approval, or applied at once when two-step approval is off)."
   },
   "Preorders": {
     "title": "Pre-orders",
@@ -2886,7 +2897,10 @@
     "notReady": "{n} products not submitted (not ready):",
     "approveFailed": "{n} products not approved (still pending):",
     "needsReview": "{n} product(s) were not approved now because they have other earlier changes (content, images or prices) — open them to review in full:",
-    "singleStepNote": "Applied immediately on save (two-step approval is off in Store settings)."
+    "singleStepNote": "Applied immediately on save (two-step approval is off in Store settings).",
+    "publishNow": "Publish now",
+    "publishNowHint": "New products that are ready (selling price, warehouse…) are approved and shown on the store at once; products still missing something stay hidden and are listed below with the reason. Previously approved products keep their visibility.",
+    "published": "{n} published"
   },
   "Agents": {
     "description": "Tokens that let AI assistants (OpenClaw) read store data via /api/agent/mcp. One token per agent; effective permissions never exceed the role of the linked account.",

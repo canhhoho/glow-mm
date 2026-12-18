@@ -83,6 +83,7 @@ test("tắt duyệt hai bước: giá muốn bán ở tab Giá → Đăng bán m
       .poll(() => db(async (c) => (await c.query(`SELECT max("priceMmk") AS p FROM "Variant" WHERE "productId" = $1`, [productId])).rows[0].p), { timeout: 20_000 })
       .toBe(40000);
   } finally {
-    await db((c) => c.query(`DELETE FROM "Setting" WHERE key = 'catalog.twoStepApproval'`));
+    // Trả về giá trị seed (bật hai bước) — không xoá dòng: mặc định code là tắt (18/12/2026).
+    await db((c) => c.query(`INSERT INTO "Setting" (key, value, "updatedAt") VALUES ('catalog.twoStepApproval', 'true'::jsonb, now()) ON CONFLICT (key) DO UPDATE SET value = 'true'::jsonb, "updatedAt" = now()`));
   }
 });
