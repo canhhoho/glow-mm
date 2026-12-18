@@ -45,11 +45,12 @@ export async function getNumberSetting(key: NumericSettingKey): Promise<number> 
 /**
  * Cài đặt bật/tắt. `store.checkoutEnabled`: nhận đơn web (tắt khi bảo trì / chuyển server; đơn tạo tay không bị chặn).
  * `orders.requirePickList` (D3-lite): bắt buộc in phiếu soạn (chốt lô) trước khi bàn giao — mặc định tắt.
- * `catalog.twoStepApproval` (đề xuất #1, 17/12/2026): sửa SP đã duyệt / giá / ảnh phải "Gửi duyệt" rồi "Duyệt" — mặc định
- * bật (như cũ). Tắt khi chỉ một người làm SP: người có quyền duyệt lưu là áp dụng ngay (hệ thống tự gửi + tự duyệt, vẫn
- * kiểm điều kiện mở bán và ghi nhật ký) — xem `catalog/single-step.ts`.
+ * `catalog.twoStepApproval` (đề xuất #1, 17/12/2026): sửa SP đã duyệt / giá / ảnh phải "Gửi duyệt" rồi "Duyệt". Mặc định
+ * TẮT từ 18/12/2026 (chủ shop: chỉ một người làm SP) → người có quyền duyệt lưu là áp dụng ngay (hệ thống tự gửi + tự duyệt,
+ * vẫn kiểm điều kiện mở bán và ghi nhật ký) — xem `catalog/single-step.ts`. Bật lại khi có người khác soạn SP.
+ * Seed (DB dev/test) ghi sẵn `true` để E2E giữ luồng hai bước; production không chạy seed.
  */
-const BOOL_DEFAULTS = { "store.checkoutEnabled": true, "orders.requirePickList": false, "catalog.twoStepApproval": true } as const;
+const BOOL_DEFAULTS = { "store.checkoutEnabled": true, "orders.requirePickList": false, "catalog.twoStepApproval": false } as const;
 export type BoolSettingKey = keyof typeof BOOL_DEFAULTS;
 
 export async function getBoolSetting(key: BoolSettingKey): Promise<boolean> {
@@ -78,7 +79,7 @@ export async function getAllSettings() {
   const twoStep = byKey.get("catalog.twoStepApproval");
   return {
     requirePickList: typeof requirePick === "boolean" ? requirePick : false,
-    twoStepApproval: typeof twoStep === "boolean" ? twoStep : true,
+    twoStepApproval: typeof twoStep === "boolean" ? twoStep : BOOL_DEFAULTS["catalog.twoStepApproval"],
     numbers,
     bankInstructions: typeof bank === "string" ? bank : "",
     checkoutEnabled: typeof checkout === "boolean" ? checkout : true,

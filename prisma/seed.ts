@@ -49,6 +49,8 @@ async function seedCatalog() {
     "cod.confirmHours": 24,
     "pricing.roundTo": 100,
     "payment.bankInstructions": "KBZ Bank · 999-000-0000 · T&C Cosmetics (mẫu)",
+    // Mặc định code = tắt (18/12/2026); DB dev/test giữ duyệt hai bước vì phần lớn E2E kiểm luồng gửi duyệt → duyệt.
+    "catalog.twoStepApproval": true,
   };
   // upsert không ghi đè: giữ giá trị đã có (đã sửa ở /admin/settings hoặc do test ghi trước).
   for (const [key, value] of Object.entries(settings)) {

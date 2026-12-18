@@ -802,7 +802,7 @@ Bước 5: **Bật hiển thị trên web** (chỉ hiện khi các bước trư�
 
 ### 9.7. Chế độ một bước (tắt duyệt hai bước)
 
-17/12/2026. Bỏ tick **Duyệt hai bước khi sửa sản phẩm** ở **Cấu hình cửa hàng** ([15.1](#151-cấu-hình-cửa-hàng)). Chế độ này **chỉ áp cho Quản trị viên** (người có quyền duyệt). Người không có quyền duyệt vẫn **Gửi duyệt** như cũ.
+17/12/2026. Bỏ tick **Duyệt hai bước khi sửa sản phẩm** ở **Cấu hình cửa hàng** ([15.1](#151-cấu-hình-cửa-hàng)). **Từ 18/12/2026 đây là mặc định** (ô bỏ tick sẵn) — web nào đã từng lưu trang Cấu hình với ô đang tick thì vẫn giữ giá trị đã lưu, bỏ tick một lần rồi Lưu. Chế độ này **chỉ áp cho Quản trị viên** (người có quyền duyệt). Người không có quyền duyệt vẫn **Gửi duyệt** như cũ.
 - **Trang sản phẩm:** không còn **Gửi duyệt** / **Lưu & Gửi duyệt**, chỉ có **Lưu**. Sửa sản phẩm đã duyệt (tên, mô tả, ảnh, giá…) thì 👁 **khách thấy ngay**, không tạo bản chờ duyệt. Nếu sản phẩm còn lỗi mở bán (thiếu giá/kho/phân loại), thay đổi được giữ lại kèm thông báo "Đã lưu nhưng chưa áp dụng cho khách: …". Sửa xong lỗi thì bấm **Áp dụng thay đổi**.
 - **Sản phẩm mới:** nút **Đăng bán** (duyệt + bật hiển thị trong một lần bấm, có hộp xác nhận). Người không có quyền đăng bán thấy **Duyệt (chưa đăng)**.
 - **Giá bán / nhập Excel / áp bảng giá:** không còn ô **Gửi duyệt ngay** / **Duyệt luôn**; dòng ghi chú cho biết thay đổi áp dụng ngay. Khi giá đổi **từ 20% trở lên** so với giá đang bán, **Lưu giá** hỏi lại kèm danh sách SKU.
@@ -1188,7 +1188,7 @@ Chỉ **Quản trị viên**.
 |---|---|---|---|
 | **Cửa hàng web** | **Nhận đơn trên web** | bật | 👁 **Tắt** → khách vẫn xem hàng nhưng không đặt được ("Đang tạm ngừng nhận đơn trên web"). **Đơn tạo trong admin không bị ảnh hưởng.** Dùng khi nghỉ lễ, kiểm kê, sự cố |
 | | **Bắt buộc in phiếu soạn (chốt lô) trước khi bàn giao** | tắt | Bật → không bàn giao được nếu chưa **Chốt lô & In** |
-| | **Duyệt hai bước khi sửa sản phẩm (gửi duyệt → duyệt)** | bật | 17/12/2026. **Tắt** khi chỉ chủ shop làm sản phẩm → chế độ **một bước** ([9.7](#97-chế-độ-một-bước-tắt-duyệt-hai-bước)). Bật lại khi có người khác soạn sản phẩm |
+| | **Duyệt hai bước khi sửa sản phẩm (gửi duyệt → duyệt)** | **tắt** (18/12/2026; trước đó bật) | 17/12/2026. Tắt = chế độ **một bước** khi chỉ chủ shop làm sản phẩm ([9.7](#97-chế-độ-một-bước-tắt-duyệt-hai-bước)). **Bật** lại khi có người khác soạn sản phẩm |
 | **Hạn dùng** | **Ngừng bán khi còn hạn dưới (ngày)** | 90 | 📦 Lô cận hạn hơn mức này không bán/xuất, không tính vào **Còn bán** |
 | | **Cảnh báo cận date dưới (ngày)** | 180 | Hiện cảnh báo "Cận date". Phải ≥ ngưỡng ngừng bán, nếu không: "Ngưỡng cảnh báo phải ≥ ngưỡng ngừng bán" |
 | **Đơn hàng** | **Giữ hàng chờ chuyển khoản (giờ)** | 24 (1–168) | Quá giờ → tự huỷ đơn chuyển khoản |
