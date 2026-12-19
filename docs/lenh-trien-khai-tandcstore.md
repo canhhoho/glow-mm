@@ -7,7 +7,7 @@
 > | SSH | `ssh vcm@43.231.65.93` (không cần VPN; `sudo -i` để thành root) |
 > | IP web | `43.231.65.17` → NAT → nginx **edge** dùng chung (container `edge-proxy`, `/data/platform/edge`) → app `127.0.0.1:3000` |
 > | Mã nguồn + `.env.prod` | `/data/platform/apps/tandc` (git, deploy key chỉ đọc), project compose `tandc`. `.env.prod` có `APP_URL=https://beauty.tandcstore.com` (không phải `tandcstore.com` như PHẦN 1 cũ): link tuyệt đối/sitemap dùng nó và `ops/smoke.sh` gọi URL này — sai thì smoke báo `301`. Deploy PR #64 (17/12/2026 20:02) đỏ vì `deploy.sh` chạy `smoke.sh` của **bản đang chạy trước đó** (mặc định cứng `tandcstore.com`), không phải do `APP_URL`; app vẫn chạy đúng, smoke bản mới chạy tay 18/12 đạt |
-> | Edge | `conf.d/40-beauty.tandcstore.com.conf` (bản gốc `ops/edge/`), `41-tandcstore.com-redirect.conf` (301 `tandcstore.com`/`www` → `beauty`, giữ đường dẫn + `?ref=`). Sửa xong chạy `bin/reload.sh` (tự `nginx -t`) |
+> | Edge | `conf.d/40-beauty.tandcstore.com.conf` (bản gốc `ops/edge/`), `41-tandcstore.com.conf` (từ 19/12/2026 — web mẹ T&C Store: `/` là trang tĩnh ở `certbot/www/tandc-home`; `?ref=` + mọi đường dẫn khác 301 → `beauty`; `www` → apex; bản gốc + lệnh: repo `D:\projects\TANDC-HOME`; thay `41-tandcstore.com-redirect.conf`). Sửa xong chạy `bin/reload.sh` (tự `nginx -t`) |
 > | HTTPS | Let's Encrypt cert `beauty.tandcstore.com` và `tandcstore.com` (+ `www`); tự gia hạn bằng `edge-certbot-renew.timer` (cài 17/12/2026) |
 > | Cron + backup | crontab root (5 dòng từ `ops/cron.example`), `/opt/glow/cron.env`, backup local `/data/backups/glow` (chưa có off-site) |
 > | Deploy | runner `vcm-sw-tandc` (nhãn `tandc-production`) → `/usr/local/sbin/tandc-deploy` → `ops/deploy.sh` |
@@ -651,7 +651,7 @@ tail -n 5 /var/log/glow-backup.log; ls -lt /data/backups/glow 2>/dev/null | head
 | `docker compose down -v`, `docker volume rm …`, `docker volume prune` | **Xoá toàn bộ đơn hàng, tồn kho, ảnh** |
 | `docker system prune`, `docker network prune` | Có thể xoá dữ liệu hoặc mạng của **app khác** |
 | `systemctl restart docker` | Khởi động lại **mọi** app chạy bằng Docker trên server |
-| Sửa/xoá file trong `/data/platform/edge/conf.d/` (trừ `40-beauty…`, `41-tandcstore…`) | Làm hỏng web VCM/deals hoặc app khác |
+| Sửa/xoá file trong `/data/platform/edge/conf.d/` (trừ `40-beauty…`; `41-tandcstore.com.conf` quản lý ở repo TANDC-HOME) | Làm hỏng web VCM/deals hoặc app khác |
 | Đổi múi giờ, tường lửa (`ufw`), SSH, PostgreSQL, PM2 của server | Ảnh hưởng app khác |
 | Sửa `BETTER_AUTH_SECRET`, `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` trong `.env.prod` | Khách bị đăng xuất, hoặc bấm nút bị lỗi |
 
