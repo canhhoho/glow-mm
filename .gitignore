@@ -65,3 +65,6 @@ scripts/github-release.mjs
 
 # Bản sao lưu DB/ảnh local (không commit)
 /backups
+
+# File làm việc của skill 100x (trạng thái, ảnh chụp, biên nhận)
+/.100x/

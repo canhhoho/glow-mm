@@ -31,6 +31,14 @@ Web bán mỹ phẩm B2C **T&C Cosmetics** (tên cũ Glow VN) nhập từ Việt
 - In/commit secret hoặc nội dung `.env*`. Test chỉ dùng giá trị `.env.test`.
 - **Trước mọi thao tác ghi DB:** xác minh `DATABASE_URL` trỏ vào DB dev/test/tạm (không phải dữ liệu thật). Test integration/E2E chạy trên DB test (`glow_test`, hoặc DB tạm do mình tạo); script có `--apply` (vd `db:backfill-lot-cost`) chạy thử trước, người dùng tự `--apply` sau khi sao lưu.
 
+## Skill 100x (cài 25/12/2026)
+14 skill ở `.claude/skills/100x*` (chép nguyên từ `DeadInternetStudios/100x-engineer-skill` **v0.2.0**, MIT — không sửa tay) + CLI `100x` cài riêng từng máy. **Luật trong file này luôn thắng mặc định của skill.**
+- **Dùng cho việc hằng ngày:** `/100x <lỗi hoặc tính năng>` (tái hiện lỗi → sửa → chạy lại đúng các bước → biên nhận), `/100x-judge` (soi lại phần đã làm), `/100x-adhd` (làm rõ ý tưởng, chưa code). `cook`, `grind`, `overnight` chạy nhiều giờ, tốn quota → chỉ khi người dùng gõ đúng tên; `mockup` bỏ qua review → không dùng cho code sẽ lên production.
+- **Không deploy, kể cả preview; không push/PR/tag phát hành** — "Cần được phép" ở trên giữ nguyên. Không đặt `review.command`, `deploy.previewCommand`; giám khảo chạy bằng subagent.
+- Lệnh trong `100x proof try` / `verify/ledger.tsv` chỉ ghi vào `glow_test` hoặc DB tạm, không in secret (biên nhận chép lại dòng cuối của output). Kiểm tra của dự án (`--check`) = `npm run check` + test bị ảnh hưởng theo mục Kiểm thử; biên nhận **không** thay báo cáo 4 dòng hay full E2E trước khi merge `main`.
+- Trả lời, biên nhận, báo cáo: tiếng Việt. `.100x/` là file làm việc, không commit.
+- **Máy chưa có CLI** (`100x --version` báo lỗi) hoặc nâng bản: tải `.tgz` + đối chiếu SHA-256 theo `docs/install.md` của repo đó, chỉ chạy `npm install -g <file>.tgz`; bỏ bước `100x install` (nó gắn skill cho mọi dự án). Nâng bản thì chép lại `skills/` cùng phiên bản với CLI.
+
 ## Stack
 Next.js App Router (TS, `output: "standalone"`) · Tailwind + shadcn/ui · PostgreSQL + Prisma · Better Auth + RBAC tự viết · next-intl · PWA · Vitest · Playwright · npm · Node 24 (`.nvmrc`).
 Next.js 16 có API mới (proxy thay middleware, Cache Components bật) → đọc `node_modules/next/dist/docs/` trước khi viết code Next (xem `AGENTS.md`; khối trong đó do `next dev` tự ghi, không sửa tay).
